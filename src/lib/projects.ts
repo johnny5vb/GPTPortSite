@@ -72,7 +72,16 @@ export type WorkMoment =
   | { kind: "detail"; image: WorkImage; caption?: string }
   | { kind: "gallery"; images: WorkImage[]; caption?: string }
   /** A playable film with controls and sound — loads nothing until pressed. */
-  | { kind: "video"; src: string; poster: string; alt: string; aspect?: string; caption?: string };
+  | {
+      kind: "video";
+      src: string;
+      poster: string;
+      alt: string;
+      aspect?: string;
+      caption?: string;
+      /** WebVTT captions, offered in the player's CC menu (off by default). */
+      captions?: string;
+    };
 
 export type CaseStudy = {
   overview: { label: string; value: string }[];
@@ -2237,6 +2246,129 @@ export const PROJECTS: Project[] = [
           },
           caption:
             "Preview before you copy. The saved project fills in at the top, the highlighted brackets show where your material goes, and the task comes last, so the same prompt works in Claude, ChatGPT or Gemini.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "mara",
+    num: "S03",
+    tier: "systems",
+    title: "Mara",
+    client: "Self-initiated",
+    year: "2026",
+    category: "Animated Explainer / Motion",
+    tags: ["Motion", "AI Video", "Storytelling"],
+    blurb:
+      "A short animated explainer that follows one wave from a hurricane 1,100 miles offshore to the sand at Virginia Beach, and teaches the physics of the trip along the way.",
+    oneLiner: "One wave, 1,100 miles, about two days.",
+    brief:
+      "Every wave that reaches Virginia Beach has already crossed an ocean. Mara gives one of them a name and follows her home: born in a hurricane, sorted out of the storm's jumble, carried past Bermuda and across the Gulf Stream, slowed by the shelf, and finally tripped by a sandbar. The science is real, and it is told as a story.",
+    process: [
+      {
+        label: "A story first",
+        body: "One wave with a name gives the viewer someone to follow. Each beat of her trip carries one idea: wind builds waves, longer waves pull ahead, the water turns in circles while the energy moves on, the shelf slows her, the sandbar breaks her.",
+      },
+      {
+        label: "One look across every tool",
+        body: "Stills and clips came from Firefly, Gemini and Higgsfield, and the narration from ElevenLabs. Every shot was held to one target, somewhere between realistic and animated, and the ones that drifted were directed again until the film read as one piece.",
+      },
+      {
+        label: "Graphics that explain",
+        body: "A map that counts her miles and hours, a tank that shows water turning in circles, a cross-section of the shelf, and a progress line from storm to beach. Each appears when the narration needs it and leaves when it doesn't.",
+      },
+    ],
+    services: ["Concept & script", "Art direction", "AI image & video", "Motion graphics", "Edit & sound"],
+    palette: ["#123b5a", "#2a9d8f", "#e8735a", "#f3e6cf"],
+    display: "MARA",
+    cover: "/work/mara/cover.jpg",
+    coverAspect: "16 / 9",
+    gallery: [],
+    caseStudy: {
+      overview: [
+        { label: "Project", value: "Self-initiated" },
+        { label: "Role", value: "Concept, direction, production" },
+        { label: "Year", value: "2026" },
+        { label: "Format", value: "Animated explainer, 1:29" },
+        { label: "Tools", value: "Firefly, Gemini, Higgsfield, ElevenLabs, Claude" },
+      ],
+      challenge:
+        "Explainers about the ocean tend to pick a lane: beautiful footage that teaches nothing, or diagrams nobody remembers. How a wave crosses an ocean is genuinely surprising, and it deserved both the clarity of a diagram and the pull of a story.",
+      mandate:
+        "Make a short film that a curious kid and a seasoned surfer would both watch to the end, accurate where it counts, and finished to the standard of the rest of the work here.",
+      context:
+        "Built on my own time as a portfolio piece, and as a test of a full AI-assisted production: script, generated footage, narration, motion graphics, grade and sound.",
+      role: [
+        "Defined the concept: one named wave, followed from the storm that made her to the beach where she ends",
+        "Set the visual direction and held every shot to it, sending back the ones that drifted",
+        "Directed the generated stills and clips in Firefly, Gemini and Higgsfield",
+        "Produced the narration in ElevenLabs",
+        "Directed the edit, grade, motion graphics and sound",
+      ],
+      team: ["Self-initiated. Concept and direction by John Carman; script, motion graphics, edit and sound built with Claude"],
+      decisions: [
+        {
+          title: "Give the wave a name",
+          body: "A named wave turns a physics lesson into a journey. Mara is introduced in the first ten seconds, frozen just before she breaks, and everything after that is how she got there.",
+        },
+        {
+          title: "Somewhere between real and animated",
+          body: "Fully realistic footage felt cold, and fully animated felt young. The film sits in between, and holding that line across three image and video tools was most of the work.",
+        },
+        {
+          title: "Graphics only when they earn it",
+          body: "Every overlay answers the question the narration has just raised, then gets out of the way. The progress line along the bottom is the only thing that stays, so you always know where she is.",
+        },
+        {
+          title: "Real numbers, said plainly",
+          body: "The distance, the travel time and the physics are real: a hurricane about 1,100 miles out, swells that travel faster the longer they are, and a wave that breaks when the water is barely deeper than she is tall.",
+        },
+      ],
+      outcomes: [
+        "A finished film, a minute and a half long, narrated, scored and captioned",
+        "Five ideas from wave physics, each carried by a single scene",
+        "A production approach I can reuse for the next explainers",
+      ],
+      reflection:
+        "The look took three tries. It started hand-drawn, moved toward something closer to Pixar, and landed in between, because the realistic shots felt cold and the animated ones felt young. Once that line was set, the job was holding it. The map was redrawn and the opening storm regenerated late in the process because they had drifted toward cartoon. Most of the craft in an AI-assisted film turns out to be knowing which shot to send back.",
+      work: [
+        {
+          kind: "video",
+          src: "/work/mara/mara-film-v7.mp4",
+          poster: "/work/mara/poster.jpg",
+          alt: "Mara: The Long Way to Virginia Beach, the full animated film with narration",
+          captions: "/work/mara/captions.vtt",
+          caption: "The full film, with sound. Captions are in the player.",
+        },
+        {
+          kind: "full",
+          aspect: "16 / 9",
+          image: {
+            src: "/work/mara/crossing.jpg",
+            alt: "A tilted map of the western Atlantic, with Mara's coral route running from a hurricane past Bermuda toward Virginia Beach",
+          },
+          caption:
+            "The crossing. The map counts her miles and hours as she passes Bermuda and crosses the Gulf Stream.",
+        },
+        {
+          kind: "full",
+          aspect: "16 / 9",
+          image: {
+            src: "/work/mara/shelf.jpg",
+            alt: "A cross-section of a wave rising as the seafloor climbs onto the continental shelf",
+          },
+          caption:
+            "About sixty miles out, the seafloor rises onto the shelf. She slows down, her crests crowd closer, and she grows taller.",
+        },
+        {
+          kind: "full",
+          aspect: "16 / 9",
+          image: {
+            src: "/work/mara/break.jpg",
+            alt: "A surfer riding the green face of a breaking wave",
+          },
+          caption:
+            "A sandbar trips her. When the water is barely deeper than she is tall, she breaks.",
         },
       ],
     },

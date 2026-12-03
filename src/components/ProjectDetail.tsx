@@ -762,7 +762,11 @@ function WorkMomentView({
             preload="none"
             aria-label={m.alt}
             className="absolute inset-0 h-full w-full object-contain bg-ink-2"
-          />
+          >
+            {m.captions && (
+              <track kind="captions" src={m.captions} srcLang="en" label="English" />
+            )}
+          </video>
         </div>
         <Caption text={m.caption} />
       </motion.figure>

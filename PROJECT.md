@@ -126,7 +126,7 @@ and `projects.ts` palettes are **data**, not chrome, and stay put.
 | `/leadership` | `LeadershipPage` | Career context: experience, what John can lead, flagship case studies, leadership proof, testimonials, philosophy, résumé/contact CTAs. Neutral in tone since the copy-deck pass — it's background, not a pitch |
 | `/resume` | `ResumePage` | Print-friendly on-page résumé ("Print / Save as PDF"). No PDF committed yet — `PROFILE.resumePdf` is `null` with a TODO |
 | `/lab` | `LabPage` (renders all 4 AI systems with sticky tab nav) | AI & Creative Systems — status-labeled demos on *fictional* brands. **Unlinked since #79**: off the nav, out of the sitemap, and no longer in the footer either. The route still serves for anyone sent the link. The real AI work is the Systems shelf in Work |
-| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S02** (self-initiated, own shelf) — `premier-friends-club`, `carman-os`. **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
+| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S03** (self-initiated, own shelf) — `premier-friends-club`, `carman-os`, `mara` (added in #88). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
 | `/capabilities` | `CapabilitiesDeck` | Snap-scrolling capabilities deck, **six slides since #83** (cover, hello, services, selected work, process, contact). Unlinked from the site since #79; share the URL directly |
 
 Project data is sourced from `src/lib/projects.ts` (note: **`src/lib/`**, not
@@ -2224,3 +2224,30 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       library system") is placeholder data, not a client.
     - **Gotcha:** `sips -c` crops from the centre whatever `--cropOffset`
       says; to trim a frame, recapture at the right viewport height instead.
+
+88. **Mara added as S03, the first film on the site (2026-12-03).** A
+    self-initiated animated explainer (1:29) that follows one wave from a
+    hurricane about 1,100 miles out to Virginia Beach. Systems shelf, after
+    Carman OS. Assets in `public/work/mara/`: `mara-film-v7.mp4` (1080p,
+    two-pass H.264 at ~2.9 Mbps, faststart, 34 MB), `poster.jpg` (the title
+    card), `cover.jpg` (the storm), three 16:9 stills and `captions.vtt`.
+    - The `video` work moment gained an optional `captions` field; when set,
+      `ProjectDetail` adds a `<track kind="captions">` (off by default, in the
+      player's CC menu). The film loads nothing until pressed
+      (`preload="none"`), so 34 MB costs nothing on page load.
+    - Team line, in the same honest form as Carman OS: "Concept and direction
+      by John Carman; script, motion graphics, edit and sound built with
+      Claude." Role verbs are "defined / set / directed / produced".
+    - No `coverVideo` loop yet; the hero is the still storm frame. A muted
+      720p excerpt can be added later if the page wants motion up top.
+    - The narration is ElevenLabs (Eleven v4, voice "Daniel", stability 50,
+      similarity 75). Every take of the original script whispered "she
+      breaks" in vocal fry, about 9 dB under the rest of the line, which
+      played as a mistake. The sandbar sentence was re-generated with a
+      `[confidently]` tag in front of "she breaks", and only that sentence was
+      spliced in; plain re-runs, a `[steady]` tag and caps emphasis all
+      whispered it again. The tag also lifted the following line's pitch, so
+      "Two days of travel" stays on the earlier take. If the narration is ever
+      redone, keep that tag on that phrase.
+    - Never published as v6; the first live file is v7. Bump the filename
+      again if the film changes (see #50).
