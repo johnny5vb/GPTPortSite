@@ -1040,8 +1040,128 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    slug: "special-forces-trust",
+    slug: "spikes-k9-fund",
     num: "03",
+    tier: "independent",
+    title: "Spike's K9 Fund",
+    client: "Spike's K9 Fund",
+    year: "2023",
+    category: "Nonprofit / Web",
+    duration: "",
+    tags: ["Web", "Nonprofit", "Collateral"],
+    blurb:
+      "The website and collateral that got Spike's K9 Fund off the ground, a local Norfolk/VB nonprofit founded by a retired special-ops veteran on a mission to protect and rehome service dogs.",
+    oneLiner:
+      "A dog saved his life, now he's saving theirs.",
+    brief:
+      "Spike's K9 Fund is a Norfolk/Virginia Beach nonprofit founded by Jim Hatch, a retired special-ops veteran whose life was saved by a dog. He's on a mission to protect service dogs and help rehome them when they retire, and to build a space where dog lovers can support the work. I created their website and collateral and helped get them off the ground.",
+    process: [
+      {
+        label: "Research",
+        body: "Research centered on the needs of working K9 units and their handlers, alongside the informational expectations of donors and advocates. This included evaluating how nonprofit audiences seek impact metrics, program descriptions, and ways to contribute.",
+      },
+      {
+        label: "Concept",
+        body: "The concept focused on a clear, organized digital experience that balances emotional connection with operational clarity, showcasing the mission and tangible impact while making critical actions like donating, applying for assistance, or learning about programs immediately visible.",
+      },
+      {
+        label: "Design",
+        body: "Design emphasized a structured layout, strong hierarchy, and an approachable visual language that reinforces trust and transparency. Program highlights help users quickly understand the five key campaign areas and how they can join the support community.",
+      },
+      {
+        label: "Development",
+        body: "The site was built to prioritize accessibility, performance, and easy content updates for the internal team. Donation and application paths were made intuitive on desktop and mobile, with scalable components that let the fund grow its campaigns over time.",
+      },
+    ],
+    services: [
+      "Web design",
+      "Collateral",
+      "Brand & launch",
+    ],
+    palette: ["#0c0c0c", "#b5302b", "#9aa3a0", "#f0ece3"],
+    display: "SPIKE'S",
+    cover: "/work/spikes-k9-fund/cover.png",
+    gallery: [
+      { src: "/work/spikes-k9-fund/gallery-1.png", alt: "Spike's K9 Fund, About Spike's" },
+      { src: "/work/spikes-k9-fund/gallery-2.png", alt: "Spike's K9 Fund, the K9 Spike story" },
+      { src: "/work/spikes-k9-fund/gallery-3.png", alt: "Spike's K9 Fund, the online shop" },
+    ],
+    externalUrl: "https://www.carmancreative.com/work/spikes",
+    caseStudy: {
+      overview: [
+        { label: "Client", value: "Spike's K9 Fund, Jim Hatch" },
+        { label: "Role", value: "Website & collateral (Carman Creative)" },
+        { label: "Location", value: "Norfolk / Virginia Beach" },
+        { label: "Scope", value: "Website, collateral, launch" },
+        { label: "Status", value: "Launched, off the ground" },
+      ],
+      challenge:
+        "Jim Hatch, a retired special-ops veteran whose life was saved by a dog, wanted to protect service dogs and help rehome them when they retire, and to give dog lovers a real place to support the mission. Spike's needed a home online and the materials to get off the ground.",
+      mandate:
+        "Create the website and collateral to launch Spike's, a clear, welcoming platform that carries Jim's mission and makes it easy for supporters to show up.",
+      context:
+        "A brand-new, founder-driven nonprofit with a deeply personal mission, local to the Norfolk/Virginia Beach area, that needed to look credible and established from day one.",
+      role: [
+        "Designed and built the Spike's website",
+        "Created the collateral to support the launch",
+        "Helped get the organization off the ground",
+      ],
+      team: [
+        "Jim Hatch, founder, retired special ops",
+        "A direct client relationship",
+      ],
+      decisions: [
+        {
+          title: "Lead with the mission and the dogs",
+          body: "Jim's story, a dog saved his life, is the heart of it, so the platform puts the mission and the dogs front and center rather than burying them under nonprofit boilerplate.",
+        },
+        {
+          title: "Make it easy for dog lovers to show up",
+          body: "A young, founder-driven nonprofit lives on how easily people can rally to it, so the site is built as a clear, welcoming place for supporters to get involved.",
+        },
+      ],
+      outcomes: [
+        "Launched Spike's and got the organization off the ground",
+        "A platform and space for dog lovers to support the mission",
+      ],
+      reflection:
+        "I don't work with Spike's anymore, but I loved this one, a local mission with real heart, led by someone who lived it. I was stoked to help Jim get it started.",
+      work: [
+        {
+          kind: "browser",
+          image: {
+            src: "/work/spikes-k9-fund/gallery-1.png",
+            alt: "Spike's K9 Fund website, About Spike's, founder Jim Hatch's story and a working dog",
+          },
+          caption:
+            "The site that got Spike's off the ground, Jim Hatch's story and the working dogs at the heart of it, mission front and center.",
+        },
+        {
+          kind: "full",
+          aspect: "2 / 1",
+          image: {
+            src: "/work/spikes-k9-fund/gallery-2.png",
+            alt: "Spike's K9 Fund, the K9 Spike story section",
+          },
+          caption:
+            "K9 Spike, the founder's first working dog, the partner who saved his life, and the fund's namesake.",
+        },
+        {
+          kind: "full",
+          aspect: "2 / 1",
+          image: {
+            src: "/work/spikes-k9-fund/gallery-3.png",
+            alt: "Spike's K9 Fund, the online shop of branded products",
+          },
+          caption:
+            "The shop, branded collateral and merch that give supporters an easy way to show up for the mission.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "special-forces-trust",
+    num: "04",
     tier: "independent",
     title: "Special Forces Trust",
     client: "Special Forces Trust",
@@ -1157,126 +1277,6 @@ export const PROJECTS: Project[] = [
           },
           caption:
             "Ways to give back, branded SFT gear, where every purchase helps fund the events and services the Trust provides.",
-        },
-      ],
-    },
-  },
-  {
-    slug: "spikes-k9-fund",
-    num: "04",
-    tier: "independent",
-    title: "Spike's K9 Fund",
-    client: "Spike's K9 Fund",
-    year: "2023",
-    category: "Nonprofit / Web",
-    duration: "",
-    tags: ["Web", "Nonprofit", "Collateral"],
-    blurb:
-      "The website and collateral that got Spike's K9 Fund off the ground, a local Norfolk/VB nonprofit founded by a retired special-ops veteran on a mission to protect and rehome service dogs.",
-    oneLiner:
-      "A dog saved his life, now he's saving theirs.",
-    brief:
-      "Spike's K9 Fund is a Norfolk/Virginia Beach nonprofit founded by Jim Hatch, a retired special-ops veteran whose life was saved by a dog. He's on a mission to protect service dogs and help rehome them when they retire, and to build a space where dog lovers can support the work. I created their website and collateral and helped get them off the ground.",
-    process: [
-      {
-        label: "Research",
-        body: "Research centered on the needs of working K9 units and their handlers, alongside the informational expectations of donors and advocates. This included evaluating how nonprofit audiences seek impact metrics, program descriptions, and ways to contribute.",
-      },
-      {
-        label: "Concept",
-        body: "The concept focused on a clear, organized digital experience that balances emotional connection with operational clarity, showcasing the mission and tangible impact while making critical actions like donating, applying for assistance, or learning about programs immediately visible.",
-      },
-      {
-        label: "Design",
-        body: "Design emphasized a structured layout, strong hierarchy, and an approachable visual language that reinforces trust and transparency. Program highlights help users quickly understand the five key campaign areas and how they can join the support community.",
-      },
-      {
-        label: "Development",
-        body: "The site was built to prioritize accessibility, performance, and easy content updates for the internal team. Donation and application paths were made intuitive on desktop and mobile, with scalable components that let the fund grow its campaigns over time.",
-      },
-    ],
-    services: [
-      "Web design",
-      "Collateral",
-      "Brand & launch",
-    ],
-    palette: ["#0c0c0c", "#b5302b", "#9aa3a0", "#f0ece3"],
-    display: "SPIKE'S",
-    cover: "/work/spikes-k9-fund/cover.png",
-    gallery: [
-      { src: "/work/spikes-k9-fund/gallery-1.png", alt: "Spike's K9 Fund, About Spike's" },
-      { src: "/work/spikes-k9-fund/gallery-2.png", alt: "Spike's K9 Fund, the K9 Spike story" },
-      { src: "/work/spikes-k9-fund/gallery-3.png", alt: "Spike's K9 Fund, the online shop" },
-    ],
-    externalUrl: "https://www.carmancreative.com/work/spikes",
-    caseStudy: {
-      overview: [
-        { label: "Client", value: "Spike's K9 Fund, Jim Hatch" },
-        { label: "Role", value: "Website & collateral (Carman Creative)" },
-        { label: "Location", value: "Norfolk / Virginia Beach" },
-        { label: "Scope", value: "Website, collateral, launch" },
-        { label: "Status", value: "Launched, off the ground" },
-      ],
-      challenge:
-        "Jim Hatch, a retired special-ops veteran whose life was saved by a dog, wanted to protect service dogs and help rehome them when they retire, and to give dog lovers a real place to support the mission. Spike's needed a home online and the materials to get off the ground.",
-      mandate:
-        "Create the website and collateral to launch Spike's, a clear, welcoming platform that carries Jim's mission and makes it easy for supporters to show up.",
-      context:
-        "A brand-new, founder-driven nonprofit with a deeply personal mission, local to the Norfolk/Virginia Beach area, that needed to look credible and established from day one.",
-      role: [
-        "Designed and built the Spike's website",
-        "Created the collateral to support the launch",
-        "Helped get the organization off the ground",
-      ],
-      team: [
-        "Jim Hatch, founder, retired special ops",
-        "A direct client relationship",
-      ],
-      decisions: [
-        {
-          title: "Lead with the mission and the dogs",
-          body: "Jim's story, a dog saved his life, is the heart of it, so the platform puts the mission and the dogs front and center rather than burying them under nonprofit boilerplate.",
-        },
-        {
-          title: "Make it easy for dog lovers to show up",
-          body: "A young, founder-driven nonprofit lives on how easily people can rally to it, so the site is built as a clear, welcoming place for supporters to get involved.",
-        },
-      ],
-      outcomes: [
-        "Launched Spike's and got the organization off the ground",
-        "A platform and space for dog lovers to support the mission",
-      ],
-      reflection:
-        "I don't work with Spike's anymore, but I loved this one, a local mission with real heart, led by someone who lived it. I was stoked to help Jim get it started.",
-      work: [
-        {
-          kind: "browser",
-          image: {
-            src: "/work/spikes-k9-fund/gallery-1.png",
-            alt: "Spike's K9 Fund website, About Spike's, founder Jim Hatch's story and a working dog",
-          },
-          caption:
-            "The site that got Spike's off the ground, Jim Hatch's story and the working dogs at the heart of it, mission front and center.",
-        },
-        {
-          kind: "full",
-          aspect: "2 / 1",
-          image: {
-            src: "/work/spikes-k9-fund/gallery-2.png",
-            alt: "Spike's K9 Fund, the K9 Spike story section",
-          },
-          caption:
-            "K9 Spike, the founder's first working dog, the partner who saved his life, and the fund's namesake.",
-        },
-        {
-          kind: "full",
-          aspect: "2 / 1",
-          image: {
-            src: "/work/spikes-k9-fund/gallery-3.png",
-            alt: "Spike's K9 Fund, the online shop of branded products",
-          },
-          caption:
-            "The shop, branded collateral and merch that give supporters an easy way to show up for the mission.",
         },
       ],
     },
