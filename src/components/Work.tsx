@@ -34,14 +34,13 @@ export default function Work() {
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
               className="t-display-lg"
             >
-              Leadership first,
-              <br />
-              <em className="font-display-wonk text-green">craft throughout.</em>
+              Selected{" "}
+              <em className="font-display-wonk text-green">work.</em>
             </motion.h2>
           </VelocityHeading>
           <p className="mt-6 text-mute max-w-[70ch] leading-relaxed">
             Enterprise brand and creative-operations work leads, followed by
-            selected independent projects. Each case study states what I
+            independent client projects. Each case study states what I
             personally led and who I led it with.
           </p>
         </div>
@@ -78,7 +77,7 @@ export default function Work() {
       {/* Selected independent work — real client engagements, deliberately a
           lighter weight than the leadership feature above. */}
       <h3 className="mt-20 mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone border-t border-line pt-6">
-        Selected independent work
+        Independent work
       </h3>
       <div className="space-y-2">
         {INDEPENDENT_PROJECTS.map((p, i) => (
