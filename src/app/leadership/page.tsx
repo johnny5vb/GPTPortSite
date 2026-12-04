@@ -3,12 +3,12 @@ import LeadershipPage from "@/components/LeadershipPage";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Creative Leadership | John Carman",
+  title: "Creative Leadership | Carman Creative",
   description:
     "Creative leadership built inside complex organizations: enterprise brand transformation, integrated campaigns, creative operations, team leadership, and AI-enabled workflow improvement.",
   alternates: { canonical: "/leadership" },
   openGraph: {
-    title: "Creative Leadership | John Carman",
+    title: "Creative Leadership | Carman Creative",
     description:
       "Enterprise brand transformation, creative operations, and team leadership.",
     url: "/leadership",
