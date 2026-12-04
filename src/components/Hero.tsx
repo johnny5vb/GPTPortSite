@@ -40,22 +40,18 @@ import { SCALE } from "@/lib/career";
  */
 
 /**
- * Three numbers, each doing different work: tenure, people led, and scale
- * operated at. The middle slot used to read "15+ years in enterprise
- * healthcare", which the subline directly above already says — so it cost a
- * third of the row to repeat itself while the enterprise scale figures sat
- * two pages deep on /leadership. Figures come from `src/lib/career.ts`.
+ * Three career-level numbers: years in the field, breadth of clients, and
+ * output. This replaced an operational trio (team co-managed, projects a
+ * month, assets rebranded) that described the employer's studio rather than
+ * John himself — a better fit for a neutral portfolio, and it leans on no
+ * current employer's scale. The subline below was rewritten so it no longer
+ * opens with the years count, which this row now owns. Figures come from
+ * `src/lib/career.ts`.
  */
-/* Read left to right: the team, what it ships each month, what it shipped at
-   peak. All three are work John and his teams produced, which is the point:
-   an earlier version closed on the employer's headcount (~85,000), and that
-   is the company's scale rather than his. The years came out because the
-   subline directly above already opens with them. The middle figure is the
-   headline's own claim ("the systems that make it repeatable") as a number. */
 const PROOF = [
-  { value: String(SCALE.studioTeam), label: SCALE.studioTeamLabel },
-  { value: SCALE.throughput, label: SCALE.throughputLabel },
-  { value: SCALE.assets, label: SCALE.assetsLabel },
+  { value: String(SCALE.years), label: SCALE.yearsLabel },
+  { value: SCALE.clients, label: SCALE.clientsLabel },
+  { value: SCALE.launches, label: SCALE.launchesLabel },
 ];
 
 export default function Hero() {
@@ -203,11 +199,10 @@ export default function Hero() {
               transition={{ duration: 0.7, delay: 0.5 }}
               className="mt-7 max-w-[52ch] text-bone/85 text-base md:text-lg leading-relaxed"
             >
-              {PROFILE.yearsExperience} years of brand, campaign, digital and
-              creative-operations work, most of it inside enterprise
-              healthcare and {SCALE.behavioralYears} of those years in
-              behavioral health, where the scale, the stakeholders, and the
-              scrutiny are highest.
+              Brand, campaign, digital, and creative-operations work, most of
+              it inside enterprise healthcare, and {SCALE.behavioralYears} years
+              of it in behavioral health, where the scale, the stakeholders,
+              and the scrutiny are highest.
             </motion.p>
           </div>
 

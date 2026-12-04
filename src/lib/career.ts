@@ -285,7 +285,15 @@ export const SCALE = {
    * at six. Published with a "+" and no sector counted twice.
    */
   clients: "30+",
-  clientsLabel: "Clients served through Carman Creative",
+  clientsLabel: "Clients served",
+  /**
+   * Brand and campaign launches delivered across the enterprise and the
+   * independent practice — John's own conservative figure, like `clients`.
+   * The hero proof row shows this in place of the operational throughput /
+   * asset figures, which describe the employer's studio rather than John.
+   */
+  launches: "40+",
+  launchesLabel: "Brand & campaign launches",
 } as const;
 
 /**
