@@ -20,20 +20,19 @@ export const PROFILE = {
 
   /** Ordered, most-senior-first. The site leads with roles[0]. */
   titles: [
-    "Creative leader",
+    "Creative leadership & systems",
     "Brand & creative operations",
     "AI-enabled creative strategy",
   ],
 
-  /** THE RULE (Nov 16 2026, supersedes #81): the label is "Creative leader".
-   *  It describes the work and is true of every role held, so it needs no
-   *  title to defend. "Creative Director" appears only as a title that was
-   *  held (Beacon 2018 to 2023) and as Founder & Creative Director of
-   *  Carman Creative. Elevance stays Design Manager. LinkedIn headline uses
-   *  the same wording. */
-  titleShort: "Creative leader",
+  /** THE RULE: the present-tense label is "Creative leadership & systems", a
+   *  description of the work rather than a job title, tied to the hero
+   *  headline ("the systems that make it repeatable"). "Creative Director"
+   *  appears only as a matter of record: the Beacon 2018 to 2023 stint and
+   *  Founder & Creative Director of Carman Creative. */
+  titleShort: "Creative leadership & systems",
   /** Two-line positioning used in the footer + résumé header. */
-  titleLine: "Creative leader / Brand and creative operations",
+  titleLine: "Creative leadership & systems / Brand and creative operations",
 
   yearsExperience: 20,
 

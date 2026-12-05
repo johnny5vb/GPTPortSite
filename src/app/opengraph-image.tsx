@@ -7,7 +7,7 @@ import path from "node:path";
  * when previewing a shared link to the site root.
  *
  * Minimal layout: stacked Carman Creative wordmark centered above the
- * positioning line ("Creative leader / brand & creative operations.")
+ * positioning line ("Creative leadership & systems / brand & creative operations.")
  * set in Fraunces to match the home page typography.
  *
  * Uses Node runtime so we can read the Fraunces TTFs from /public/fonts at
@@ -69,7 +69,7 @@ export default async function Image() {
             textAlign: "center",
           }}
         >
-          <span style={{ color: "#f6f2ea" }}>Creative leader /</span>
+          <span style={{ color: "#f6f2ea" }}>Creative leadership &amp; systems /</span>
           <span style={{ color: "#3b9a7e", fontStyle: "italic" }}>
             brand &amp; creative operations.
           </span>
