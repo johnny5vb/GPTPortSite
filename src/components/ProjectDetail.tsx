@@ -372,6 +372,38 @@ function CaseStudyBody({ project }: { project: Project }) {
           <Body text={cs.reflection} />
         </Prose>
       </Block>
+
+      {cs.credits && cs.credits.items.length > 0 && (
+        <Block eyebrow="Image credits">
+          {cs.credits.note && (
+            <p className="mb-6 leading-relaxed text-bone/85 max-w-[62ch]">
+              {cs.credits.note}
+            </p>
+          )}
+          <ul className="space-y-2.5 max-w-[72ch] text-sm leading-relaxed text-mute">
+            {cs.credits.items.map((c, i) => (
+              <li key={i}>
+                <span className="text-bone/85">{c.work}</span>
+                {" / "}
+                {c.href ? (
+                  <a
+                    href={c.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-line-2 underline-offset-[3px] hover:text-green hover:decoration-green transition-colors"
+                  >
+                    {c.source}
+                  </a>
+                ) : (
+                  c.source
+                )}
+                {" / "}
+                {c.license}
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
     </>
   );
 }

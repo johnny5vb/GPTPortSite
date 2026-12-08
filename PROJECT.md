@@ -126,7 +126,7 @@ and `projects.ts` palettes are **data**, not chrome, and stay put.
 | `/leadership` | `LeadershipPage` | Career context: experience, what John can lead, flagship case studies, leadership proof, testimonials, philosophy, résumé/contact CTAs. Neutral in tone since the copy-deck pass — it's background, not a pitch |
 | `/resume` | `ResumePage` | Print-friendly on-page résumé ("Print / Save as PDF"). No PDF committed yet — `PROFILE.resumePdf` is `null` with a TODO |
 | `/lab` | `LabPage` (renders all 4 AI systems with sticky tab nav) | AI & Creative Systems — status-labeled demos on *fictional* brands. **Unlinked since #79**: off the nav, out of the sitemap, and no longer in the footer either. The route still serves for anyone sent the link. The real AI work is the Systems shelf in Work |
-| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S03** (self-initiated, own shelf) — `premier-friends-club`, `carman-os`, `mara` (added in #88). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
+| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S04** (self-initiated, own shelf) — `premier-friends-club`, `carman-os`, `mara` (added in #88), `visual-history` (added in #89). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
 | `/capabilities` | `CapabilitiesDeck` | Snap-scrolling capabilities deck, **six slides since #83** (cover, hello, services, selected work, process, contact). Unlinked from the site since #79; share the URL directly |
 
 Project data is sourced from `src/lib/projects.ts` (note: **`src/lib/`**, not
@@ -2251,3 +2251,38 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       redone, keep that tag on that phrase.
     - Never published as v6; the first live file is v7. Bump the filename
       again if the film changes (see #50).
+
+89. **A Visual History of Graphic Design added as S04 (2026-12-08).** A
+    self-initiated 1:30 animated explainer: one vermilion mark carried through
+    six eras, from Cueva de las Manos to a smartwatch. Systems shelf, after
+    Mara. Assets in `public/work/visual-history/`:
+    `visual-history-film-v1.mp4` (1080p, two-pass H.264 at ~3.5 Mbps with the
+    master's 256k AAC, faststart, 2 s keyframes, 42 MB), `poster.jpg` (the
+    title card), `cover.jpg` (the cave hands with the mark ringed), four 16:9
+    stills (`inventions`, `gutenberg`, and `desktop` + `responsive` as a pair)
+    and `captions.vtt`.
+    - The film is built as code: one HTML page that draws any frame, rendered
+      frame by frame in headless Chrome. Narration is Higgsfield's Helena
+      voice, read as five chapter passages; the original music bed is
+      ElevenLabs Music v2.5 via Higgsfield. The production files live outside
+      this repo, in the studio's project folder.
+    - `CaseStudy` gained an optional `credits` field (`note` plus items of
+      work / source / href / license). When set, `CaseStudyBody` adds an
+      "Image credits" block after Reflection, sources linked. This film lists
+      all 22 images and textures.
+    - Rights, decided by the owner on publishing: 18 of the 22 are public
+      domain, CC0 or openly licensed. Four modern works are shown as short,
+      credited excerpts: Müller-Brockmann's *der Film*, the Neurath/Arntz
+      Isotype plate (Stanford's scan is CC BY-NC-SA), the Tokyo 1964
+      pictograms (claimed by the IOC) and CERN's WorldWideWeb screen (CERN
+      allows educational use with credit, not promotion). He chose to publish
+      them with credits as they are. If any rights holder objects, replace
+      that beat in the film and bump the filename.
+    - The captions file follows the site's dash rule: the narration's em
+      dashes became a colon, commas and one full stop ("…were influential. So
+      were Isotype…"). The studio's own SRT keeps the originals.
+    - None of the four modern works appears in the stills, cover or poster.
+    - Team line, in the Mara form: "Concept and direction by John Carman;
+      script, animation, edit and sound built with Claude."
+    - First published file is v1. Bump the filename if the film changes (see
+      #50).

@@ -97,6 +97,14 @@ export type CaseStudy = {
   reflection: string;
   /** Curated "The work" moments. Omit until assets are chosen. */
   work?: WorkMoment[];
+  /**
+   * Third-party images that appear in the work, listed at the foot of the case
+   * study. `note` introduces the list (what's public domain, what's excerpted).
+   */
+  credits?: {
+    note?: string;
+    items: { work: string; source: string; href?: string; license: string }[];
+  };
 };
 
 export type Project = {
@@ -2371,6 +2379,161 @@ export const PROJECTS: Project[] = [
             "A sandbar trips her. When the water is barely deeper than she is tall, she breaks.",
         },
       ],
+    },
+  },
+  {
+    slug: "visual-history",
+    num: "S04",
+    tier: "systems",
+    title: "A Visual History of Graphic Design",
+    client: "Self-initiated",
+    year: "2026",
+    category: "Animated Explainer / Motion",
+    tags: ["Motion", "Typography", "Design History"],
+    blurb:
+      "A ninety-second animated history of graphic design, told through one vermilion mark that travels from a cave wall to a wall-sized screen.",
+    oneLiner: "One mark, six eras.",
+    brief:
+      "How did a few marks become a language we all read? This short film answers with one vermilion mark that moves through six eras: a hand stencil in a cave, a seal, a piece of movable type, a full stop in the Gutenberg Bible, a pixel, a map pin. Each new technology changed who could do the work and how far it reached. The job stayed the same: help people see, and understand.",
+    process: [
+      {
+        label: "Real artifacts",
+        body: "Every era is shown through the thing itself: hand stencils at Cueva de las Manos, a proto-cuneiform tablet, the Diamond Sutra, Jikji, a page of the Gutenberg Bible, a Toulouse-Lautrec poster, a Du Bois chart. Museum and library scans sit on sets built to feel physical (torn paper, plaster, card, graph paper) under one warm grade and moving film grain.",
+      },
+      {
+        label: "A film built as code",
+        body: "The whole film is a single web page that can draw any frame on request, rendered frame by frame (all 2,700 of them) into a 1080p master. A change to a headline, a cut or one marker ring is a re-render, never a re-edit.",
+      },
+      {
+        label: "The picture follows the voice",
+        body: "The narration was recorded as five chapter passages so the pace holds from line to line. The animation is time-warped to that read, so every highlight, ring and cut lands on the word it belongs to.",
+      },
+    ],
+    services: ["Concept & script", "Art direction", "Motion design", "Typography", "Voice & sound"],
+    palette: ["#18344a", "#d75a42", "#ffe14d", "#f4efe6"],
+    display: "VISUAL HISTORY",
+    cover: "/work/visual-history/cover.jpg",
+    coverAspect: "16 / 9",
+    gallery: [],
+    caseStudy: {
+      overview: [
+        { label: "Project", value: "Self-initiated" },
+        { label: "Role", value: "Concept, direction, production" },
+        { label: "Year", value: "2026" },
+        { label: "Format", value: "Animated explainer, 1:30" },
+        { label: "Tools", value: "Claude, Higgsfield, HTML & CSS" },
+      ],
+      challenge:
+        "Design history usually gets told as a parade of famous names. The more useful story is quieter: one job, making information visible, repeatable and clear, handed from each technology to the next. That story had to fit in ninety seconds without turning into a slideshow.",
+      mandate:
+        "Make a short film that a design student and a client would both watch to the end, accurate on its dates and credits, and finished to the standard of the rest of the work here.",
+      context:
+        "Built on my own time as a studio piece, and as a test of a different way to produce motion: a film written as code, with every frame rendered by a browser and the voice and music generated to a brief.",
+      role: [
+        "Defined the idea: one mark, carried through six eras of graphic design",
+        "Set the look, real artifacts on physical sets with one hero artifact per shot, and sent back anything that read as flat or vector",
+        "Directed the narration, including a full re-record when the first read sounded assembled",
+        "Directed the original music bed, the animation timing, the captions and the sound",
+      ],
+      team: ["Self-initiated. Concept and direction by John Carman; script, animation, edit and sound built with Claude"],
+      decisions: [
+        {
+          title: "One mark carries the story",
+          body: "A single vermilion sticker opens as the full stop of the title, then becomes a mark on a stenciled palm, a seal, a piece of type, the full stop after \"Fiat lux,\" a pixel and a map pin. It gives the eye one thing to follow across six eras, and it ends as the full stop of the Carman Creative mark.",
+        },
+        {
+          title: "One artifact per shot",
+          body: "An earlier cut crowded every frame with collage. The final version gives each shot one hero artifact, cuts hard between them, and holds each headline on screen long enough to read.",
+        },
+        {
+          title: "Real texture over clean vector",
+          body: "Anything that looked drawn by software went back. The device pathway near the end started as a loose orange vector line and became a black felt-tip stroke with real nib pressure and dry edges.",
+        },
+        {
+          title: "Record the voice chapter by chapter",
+          body: "The first narration was generated one line at a time, and it showed: repeated words, clipped endings and a pace that swung from line to line. The final read was recorded chapter by chapter, and the picture was re-timed to it word by word.",
+        },
+      ],
+      outcomes: [
+        "A finished film, a minute and a half long, narrated, scored and captioned",
+        "Six eras of graphic design, each shown through real artifacts from museum and library collections",
+        "A code-built production method I can reuse for the next explainer",
+      ],
+      reflection:
+        "The hardest part was restraint. The first versions tried to show everything at once, and every pass since took something out: fewer objects in a shot, fewer words on screen, one annotation at a time. The narration taught the same lesson from the other side. Generated line by line, it sounded assembled. Read as whole chapters, it finally sounded like one person telling one story.",
+      work: [
+        {
+          kind: "video",
+          src: "/work/visual-history/visual-history-film-v1.mp4",
+          poster: "/work/visual-history/poster.jpg",
+          alt: "A Visual History of Graphic Design, the full animated film with narration and music",
+          captions: "/work/visual-history/captions.vtt",
+          caption: "The full film, with sound. Captions are in the player.",
+        },
+        {
+          kind: "full",
+          aspect: "16 / 9",
+          image: {
+            src: "/work/visual-history/inventions.jpg",
+            alt: "Four early writing artifacts on a navy plate: a Mesopotamian tablet, an Egyptian stela, a Chinese oracle bone and a page of the Dresden Codex",
+          },
+          caption:
+            "Writing was invented more than once. Mesopotamia, Egypt, China and Mesoamerica each arrived at it independently.",
+        },
+        {
+          kind: "full",
+          aspect: "16 / 9",
+          image: {
+            src: "/work/visual-history/gutenberg.jpg",
+            alt: "A page of the Gutenberg Bible on a card desk, beside the year c. 1450 and Jost Amman's woodcut of a print shop",
+          },
+          caption:
+            "Mainz, around 1450. Gutenberg's press helped turn printing into an industry, and the mark becomes the full stop after \"Fiat lux,\" repeated on every copy.",
+        },
+        {
+          kind: "pair",
+          aspect: "16 / 9",
+          labelA: "1984 – 85",
+          a: {
+            src: "/work/visual-history/desktop.jpg",
+            alt: "A halftoned Macintosh on graph paper beside the labels Personal computers, PostScript and Layout software",
+          },
+          labelB: "2010s",
+          b: {
+            src: "/work/visual-history/responsive.jpg",
+            alt: "A laptop, tablet, phone and watch, each giving the mark a different job: a chart bar, a play button, a map pin and a progress ring",
+          },
+          caption:
+            "Personal computers put typesetting on the desktop. A generation later, the same mark has to work from a watch to a wall-sized screen.",
+        },
+      ],
+      credits: {
+        note: "Eighteen of the twenty-two images and textures are public domain, CC0, \"no known restrictions\" or openly licensed. The other four are modern works shown as short, credited excerpts for commentary. Crops, grading, cut-outs and halftones were made for the film.",
+        items: [
+          { work: "Cueva de las Manos, Santa Cruz, Argentina", source: "Photo: Maclemo, Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Cuevamanos1.JPG", license: "Public domain" },
+          { work: "Proto-cuneiform tablet with seal impressions, c. 3100 – 2900 BCE", source: "The Met", href: "https://www.metmuseum.org/art/collection/search/329081", license: "Open Access, CC0" },
+          { work: "Stela of a Woman Named Niseret, c. 3050 BCE", source: "The Met", href: "https://www.metmuseum.org/art/collection/search/547441", license: "Open Access, CC0" },
+          { work: "Shang dynasty oracle bone, Couling-Chalfant collection", source: "Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Oracle_bone_from_the_Couling-Chalfant_collection.jpg", license: "CC0" },
+          { work: "Dresden Codex, page 2 (detail)", source: "Scan: Adamt, Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Dresden_codex,_page_2_cropped.jpg", license: "CC0" },
+          { work: "Cylinder seal and modern impression: hunting scene, Akkadian, c. 2250 – 2150 BCE", source: "The Met", href: "https://www.metmuseum.org/art/collection/search/329090", license: "Open Access, CC0" },
+          { work: "The Diamond Sutra, 868 CE, frontispiece (Or.8210/P.2)", source: "British Library, via Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2.jpg", license: "CC0" },
+          { work: "Wang Zhen's revolving typecase, 1313", source: "Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Chinese_movable_type_1313-ce.png", license: "Public domain" },
+          { work: "Jikji, 1377", source: "Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Jikji_pages.jpg", license: "Public domain" },
+          { work: "Jost Amman, The Printer (woodcut), 1568", source: "Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Buchdrucker-1568.png", license: "Public domain" },
+          { work: "Gutenberg Bible (B42), Genesis, c. 1455", source: "Scan: Jossi, Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible_B42_Genesis_cropped.jpg", license: "Public domain" },
+          { work: "A Scene in Shantytown, New York, The Daily Graphic, 1880", source: "Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:A_Scene_in_Shantytown,_New_York_(1880).png", license: "Public domain" },
+          { work: "Henri de Toulouse-Lautrec, Moulin Rouge: La Goulue, 1891", source: "The Met", href: "https://www.metmuseum.org/art/collection/search/333990", license: "Open Access, CC0" },
+          { work: "W.E.B. Du Bois and Atlanta University students, City and rural population. 1890. (1900)", source: "Library of Congress", href: "https://www.loc.gov/item/2013650430/", license: "No known restrictions on publication" },
+          { work: "Macintosh 128K, 1984", source: "Photo: Sailko, Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Computer_macintosh_128k,_1984_(all_about_Apple_onlus).jpg", license: "CC BY 3.0, cut out and toned" },
+          { work: "Kraft paper texture", source: "Coyau, Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Kraft_tileable_1024x1024.png", license: "Public domain" },
+          { work: "Josef Müller-Brockmann, der Film, Kunstgewerbemuseum Zürich, 1960", source: "Scan: MoMA, via Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Josef_M%C3%BCller-Brockmann_der_Film.jpg", license: "© the designer's estate, credited excerpt" },
+          { work: "Otto Neurath and Gerd Arntz (Gesellschafts- und Wirtschaftsmuseum in Wien), \"Kraftwagenbestand der Erde,\" Gesellschaft und Wirtschaft, 1930", source: "David Rumsey Map Collection, Stanford Libraries", href: "https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~325202~90094156", license: "Scan CC BY-NC-SA 3.0, credited excerpt" },
+          { work: "Tokyo 1964 Olympic programs with sport pictograms (Yoshiro Yamashita, art director Masaru Katsumie)", source: "Photo: Tomaz Silva/Agência Brasil, via Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Tokyo_1964_(olympiic_pictograms)_(cropped).jpg", license: "Photo CC BY 2.0; pictograms © IOC, cropped" },
+          { work: "Tim Berners-Lee, WorldWideWeb browser-editor on NeXT, CERN, 1990 – 91", source: "info.cern.ch", href: "http://info.cern.ch/NextBrowser.html", license: "© CERN, credited" },
+          { work: "Worn wooden table (desk surface)", source: "Poly Haven", href: "https://polyhaven.com/a/wood_table_worn", license: "CC0" },
+          { work: "Plastered wall (wall surfaces)", source: "Poly Haven", href: "https://polyhaven.com/a/plastered_wall", license: "CC0" },
+        ],
+      },
     },
   },
 ];
