@@ -174,7 +174,7 @@ export default function About() {
                 and improve how creative moves through an organization.
               </p>
               <p>
-                Given the choice, the independent work I take on is for people
+                The independent work I take on is for people
                 building something they believe in: a veteran starting a coffee
                 company, a nonprofit getting families into homes, a fund for
                 military spouses and veterans. I&apos;m drawn to problems where

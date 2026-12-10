@@ -69,8 +69,8 @@ export default function ContactCTA() {
         {/* One invitation */}
         <div className="mt-10 max-w-[54ch]">
           <p className="t-lede text-bone/85">
-            Brand, creative direction, design systems, or just to connect, tell
-            me what you have in mind.
+            Brand, creative direction, design systems, or just to say hello, my
+            inbox is open.
           </p>
           <div className="mt-8">
             <a
