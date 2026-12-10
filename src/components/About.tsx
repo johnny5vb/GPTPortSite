@@ -161,10 +161,11 @@ export default function About() {
                 creatives reporting to me). When Beacon became
                 Carelon Behavioral Health inside Elevance Health, I led the
                 creative transition: roughly 1,500 brand assets rebranded to the
-                new identity. The remit
-                widened from there: I&apos;m on the Studio Production team at
-                Elevance Health now, co-managing ten designers across every
-                line of business rather than one company.
+                new identity. From there the remit widened to Elevance Health&apos;s
+                Studio Production team, co-managing ten designers across every
+                line of business rather than one company. I&apos;m now Creative
+                Manager at Eleos Health, a behavioral health AI company, back in
+                the field where most of my enterprise career has been spent.
               </p>
               <p>
                 Alongside that, I run Carman Creative (brand, digital, and

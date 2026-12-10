@@ -62,13 +62,30 @@ export type Employer = {
  */
 export const EMPLOYERS: Employer[] = [
   {
-    // Elevance Health employs John from the March 2023 acquisition onward.
-    // Beacon Health Options is its own employer below: Elevance did not employ
-    // him from 2010 — it acquired the company that did. LinkedIn is structured
-    // this way and it is the literally accurate version; the dates butt up, so
-    // a reader still sees an unbroken run from 2010.
+    // Current employer entry. Kept deliberately lean: this is a recent role,
+    // so it carries a one-line summary and no bullets yet. Add responsibilities
+    // as they settle, and do NOT invent duties here.
+    company: "Eleos Health",
+    range: "2026 – Present",
+    stints: [
+      {
+        title: "Creative Manager",
+        range: "2026 – Present",
+        current: true,
+        summary:
+          "A behavioral health AI company, and a return to the field where most of my enterprise career has been spent.",
+        bullets: [],
+      },
+    ],
+  },
+  {
+    // A past enterprise stint now (dates in the range fields below). Beacon
+    // Health Options is its own employer below: this entry did not employ him
+    // from 2010 — it acquired the company that did. LinkedIn is structured this
+    // way and it is the literally accurate version; the dates butt up, so a
+    // reader still sees an unbroken run from 2010.
     company: "Elevance Health",
-    range: "2023 – Present",
+    range: "2023 – 2026",
     stints: [
       {
         // SCOPE — corrected, do not narrow it again. Three things had been
@@ -88,15 +105,14 @@ export const EMPLOYERS: Employer[] = [
         //      group effort; that is the kind of thing a former colleague
         //      would notice, and it is not what he said he did.
         title: "Design Manager",
-        range: "2023 – Present",
-        current: true,
+        range: "2023 – 2026",
         // THE FIRST SENTENCE IS LOAD-BEARING — do not delete it as a
-        // "scope-narrowing opener". This entry is read FIRST on every
-        // surface (LinkedIn is reverse-chronological, and so is the résumé),
-        // so a reader meets "Design Manager" before they ever reach the
-        // Creative Director stint below it, and with nothing to explain the
-        // order it reads as a demotion. Naming the acquisition inside the
-        // current entry lets the reader resolve it on the spot.
+        // "scope-narrowing opener". Reverse-chronological, a reader meets
+        // "Design Manager" immediately before the Creative Director stint
+        // below it, and with nothing to explain the order it reads as a
+        // demotion. Naming the acquisition inside the entry lets the reader
+        // resolve it on the spot. (This stint is past tense, 2023 to 2026; the
+        // current role sits above it in the array.)
         //
         // Note the difference from the version #75 removed: that one opened
         // on "creative lead for Carelon Behavioral Health", which framed a
@@ -108,19 +124,19 @@ export const EMPLOYERS: Employer[] = [
         // "restructuring", no "the work did not shrink". Stating the fact
         // argues the point; defending it concedes it.
         summary:
-          "Came to Elevance Health through its acquisition of Beacon Health Options, where I was Creative Director. Now on the Studio Production team, the in-house studio serving all lines of business across an ~85,000-person enterprise, on point to produce a high volume of work accurately and on brand.",
+          "Came to Elevance Health through its acquisition of Beacon Health Options, where I was Creative Director. Was on the Studio Production team, the in-house studio serving all lines of business across an ~85,000-person enterprise, on point to produce a high volume of work accurately and on brand.",
         bullets: [
-          "Co-manage a team of ten designers producing brand, campaign, and digital work across every Elevance Health line of business.",
+          "Co-managed a team of ten designers producing brand, campaign, and digital work across every Elevance Health line of business.",
           // CONFIRMED: the WebbMason relationship began while John was Manager
           // of Creative Services (2016) and has run continuously since, so the
           // ten years and the three roles are both literal. The other outside
           // partner of that era, the design agency Sway, ended at the 2023
           // Carelon rebrand — which is why Sway appears on the two Beacon
           // stints below and deliberately NOT here.
-          "Manage the relationship with WebbMason, our external production and event-support partner, a ten-year account carried across three roles.",
+          "Managed the relationship with WebbMason, the external production and event-support partner, a ten-year account carried across three roles.",
           "Part of the team that rebuilt Workfront intake, review, and approval around ~75 projects a month. The group took the process apart around the pain points it named rather than patching the existing instance.",
-          "Own creative review and quality control, and build the templates, governance, and systems that hold quality and accuracy steady as volume grows.",
-          "Lead the push for AI in the studio's creative work, moving generative tools into live production and carrying that across the wider creative organization.",
+          "Owned creative review and quality control, and built the templates, governance, and systems that held quality and accuracy steady as volume grew.",
+          "Led the push for AI in the studio's creative work, moving generative tools into live production and carrying it across the wider creative organization.",
         ],
       },
     ],
@@ -312,4 +328,4 @@ export const SCALE = {
  * If you are about to render this, read the Elevance stint comment first.
  */
 export const TRANSITION_NOTE =
-  "Beacon Health Options became Carelon Behavioral Health inside Elevance Health in 2023, and I led the creative transition. The restructuring moved my title from Creative Director to Design Manager; the work did not shrink with it. I am on the Studio Production team at Elevance Health now, across all lines of business rather than one company.";
+  "Beacon Health Options became Carelon Behavioral Health inside Elevance Health in 2023, and I led the creative transition. The restructuring moved my title from Creative Director to Design Manager; the work did not shrink with it. I was on the Studio Production team at Elevance Health, across all lines of business rather than one company, through December 2026, and I am now Creative Manager at Eleos Health.";

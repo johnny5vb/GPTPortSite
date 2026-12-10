@@ -13,14 +13,15 @@ import { SCALE } from "@/lib/career";
  * this block cannot drift from the résumé or the About section.
  */
 const SUMMARY = [
-  { label: "Now", value: "Design Manager, Elevance Health Studio Production" },
+  { label: "Now", value: "Creative Manager, Eleos Health" },
+  { label: "Recent", value: "Design Manager, Elevance Health Studio Production (2023 – 2026)" },
   { label: "Held", value: "Creative Director, Beacon Health Options (2018 – 2023)" },
   { label: "Before", value: "Graphic Designer, then Manager of Creative Services, ValueOptions → Beacon" },
   {
     label: "Experience",
     value: `${PROFILE.yearsExperience}+ years, mostly enterprise healthcare, ${SCALE.behavioralYears} in behavioral health`,
   },
-  { label: "Team", value: `Co-manage ${SCALE.studioTeam} designers; led a five-person creative team at Beacon (${SCALE.team} reporting)` },
+  { label: "Team", value: `Co-managed ${SCALE.studioTeam} designers at Elevance; led a five-person creative team at Beacon (${SCALE.team} reporting)` },
   { label: "Scale", value: `${SCALE.assets} assets rebranded, Beacon to Carelon` },
   { label: "Leads", value: "Brand, campaigns, creative operations, teams" },
   { label: "Systems", value: "Workfront, brand governance, vendor management, AI-enabled workflow" },
