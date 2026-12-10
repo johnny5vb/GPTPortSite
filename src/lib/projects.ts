@@ -787,9 +787,9 @@ export const PROJECTS: Project[] = [
       },
     ],
     services: ["Web design", "Brand system", "Content strategy", "Front-end build"],
-    palette: ["#12283a", "#c9a24a", "#0d6b6b", "#f5f7f9"],
+    palette: ["#223049", "#c9a24a", "#1a7a84", "#f4f0e7"],
     display: "FRP",
-    cover: "/work/friends-rehab/v4-cover.jpg",
+    cover: "/work/friends-rehab/v5-cover.png",
     coverAspect: "4 / 3",
     gallery: [],
     externalUrl: "https://friends-frp.org",
@@ -799,14 +799,14 @@ export const PROJECTS: Project[] = [
         { label: "Role", value: "Design and build (Carman Creative)" },
         { label: "Year", value: "2025–2026" },
         { label: "Scope", value: "Identity on the web, twelve pages, giving experience" },
-        { label: "Status", value: "In final review with FRP's team, launch to follow" },
+        { label: "Status", value: "Live at friends-frp.org" },
       ],
       challenge:
         "A Quaker nonprofit that has served Philadelphia since 1961, with a name that no longer describes the work: FRP runs homeless services, re-entry and transitional housing, and trades training, not rehabilitation. The old site was calm and maintainable but it didn't say any of that clearly, and it made giving an afterthought. Visitors, donors, partners, people looking for help, had to work out what the organization did before they could act.",
       mandate:
         "Rebuild the site so the mission is legible in one screen, the three programs and the pathway between them are plain, and giving is a first-class experience with specific things to give to.",
       context:
-        "A second engagement, following the first refresh. A mission-driven client with limited technical capacity and a sixty-year story worth telling well. The work is in final review with FRP's team.",
+        "A second engagement, following the first refresh. A mission-driven client with limited technical capacity and a sixty-year story worth telling well. The rebuilt site is live at friends-frp.org.",
       role: [
         "Reframed the site around what FRP does, housing, re-entry, workforce, rather than what its name says",
         "Designed the identity on the web: navy and gold, a serif display face, the arched photography",
@@ -835,8 +835,7 @@ export const PROJECTS: Project[] = [
       ],
       outcomes: [
         "A twelve-page site with a clear identity, three programs explained plainly, and two named funds to give to",
-        "In final review with FRP's team ahead of launch",
-        "The first refresh remains live at friends-frp.org until cutover",
+        "Launched and live at friends-frp.org",
       ],
       reflection:
         "The first pass fixed how the site felt. This one fixed what it said. The biggest move wasn't visual. It was putting homeless services, re-entry and trades training in the first screen, because a visitor who has to work out what you do won't stay long enough to give.",
@@ -844,19 +843,19 @@ export const PROJECTS: Project[] = [
         {
           kind: "browser",
           image: {
-            src: "/work/friends-rehab/v4-home.jpg",
+            src: "/work/friends-rehab/v5-home.png",
             alt: "FRP, the new homepage: Advancing Justice. Building Futures., with the four figures under it",
           },
-          aspect: "1.249 / 1",
+          aspect: "1.309 / 1",
           url: "friends-frp.org",
           caption:
             "The homepage says what FRP does in two sentences, housing, re-entry, trades training, under a headline that carries sixty years of Quaker practice.",
         },
         {
           kind: "full",
-          aspect: "16 / 9",
+          aspect: "1.718 / 1",
           image: {
-            src: "/work/friends-rehab/v4-about.jpg",
+            src: "/work/friends-rehab/v5-about.png",
             alt: "FRP, About: founded in 1961, out of a settlement house",
           },
           caption:
@@ -864,13 +863,13 @@ export const PROJECTS: Project[] = [
         },
         {
           kind: "pair",
-          aspect: "16 / 9",
+          aspect: "1 / 1",
           a: {
-            src: "/work/friends-rehab/v4-hw-movein.jpg",
+            src: "/work/friends-rehab/v5-hw-room.png",
             alt: "FRP, the Housewarming Fund: what move-in day looks like, an empty room with sun on the floor",
           },
           b: {
-            src: "/work/friends-rehab/v4-hw-family-b.jpg",
+            src: "/work/friends-rehab/v5-hw-family.png",
             alt: "FRP, the same apartment, a few weeks on: a family at home",
           },
           labelA: "Move-in day",
@@ -880,9 +879,9 @@ export const PROJECTS: Project[] = [
         },
         {
           kind: "full",
-          aspect: "1.646 / 1",
+          aspect: "1.665 / 1",
           image: {
-            src: "/work/friends-rehab/v4-ho-renting.jpg",
+            src: "/work/friends-rehab/v5-homeownership.png",
             alt: "FRP, the Homeownership Fund: renting keeps you housed, owning changes what you can pass on",
           },
           caption:
@@ -890,9 +889,9 @@ export const PROJECTS: Project[] = [
         },
         {
           kind: "full",
-          aspect: "2.304 / 1",
+          aspect: "2.417 / 1",
           image: {
-            src: "/work/friends-rehab/v4-hw-ask.jpg",
+            src: "/work/friends-rehab/v5-hw-ask.png",
             alt: "FRP, the ask: one hundred thousand dollars in year one, $1,500 furnishes a package for a family of four",
           },
           caption:
@@ -900,9 +899,9 @@ export const PROJECTS: Project[] = [
         },
         {
           kind: "full",
-          aspect: "1.671 / 1",
+          aspect: "1.661 / 1",
           image: {
-            src: "/work/friends-rehab/v4-impact.jpg",
+            src: "/work/friends-rehab/v5-impact.png",
             alt: "FRP, Impact: the numbers, and where to check them, 370 families, 1,500 returning citizens, 11 partner organizations",
           },
           caption:
@@ -910,9 +909,9 @@ export const PROJECTS: Project[] = [
         },
         {
           kind: "full",
-          aspect: "2.17 / 1",
+          aspect: "1.650 / 1",
           image: {
-            src: "/work/friends-rehab/v4-grit.jpg",
+            src: "/work/friends-rehab/v5-grit.png",
             alt: "FRP, GRIT Workforce: graduates are looking for work in the trades",
           },
           caption:
