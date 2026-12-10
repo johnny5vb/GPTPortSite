@@ -22,13 +22,29 @@ const links = [
 export default function Nav() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [overLight, setOverLight] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      // Is a light band sitting under the nav's top band? If so the nav flips
+      // to dark text on a cream scrim so it reads seamlessly over the band
+      // instead of dropping a dark bar across it.
+      let light = false;
+      document.querySelectorAll(".section-light").forEach((s) => {
+        const r = (s as HTMLElement).getBoundingClientRect();
+        if (r.top <= 72 && r.bottom >= 0) light = true;
+      });
+      setOverLight(light);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
@@ -44,7 +60,9 @@ export default function Nav() {
       <div
         className={`mx-auto flex items-center justify-between container-x transition-all duration-500 ${
           scrolled
-            ? "bg-ink/70 backdrop-blur-md border-b border-line"
+            ? overLight
+              ? "bg-[#f1ede4]/85 backdrop-blur-md border-b border-[#e2dccf]"
+              : "bg-ink/70 backdrop-blur-md border-b border-line"
             : "bg-transparent"
         }`}
       >
@@ -70,7 +88,9 @@ export default function Nav() {
             initial={{ y: 8, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden md:block text-bone"
+            className={`hidden md:block transition-colors duration-500 ${
+              overLight ? "text-ink" : "text-bone"
+            }`}
           >
             <CCWordmark
               variant="horiz"
@@ -81,12 +101,16 @@ export default function Nav() {
 
         <nav className="hidden md:flex items-center gap-1">
           {links.map((l) => (
-            <MagneticNavLink key={l.href} {...l} />
+            <MagneticNavLink key={l.href} {...l} overLight={overLight} />
           ))}
           <a
             href="/resume"
             data-cursor="resume"
-            className="ml-3 inline-flex items-center gap-2 rounded-full border border-green/60 bg-green/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-green hover:bg-green hover:text-ink transition-colors"
+            className={`ml-3 inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
+              overLight
+                ? "border-[#276b56]/50 bg-[#276b56]/10 text-[#276b56] hover:bg-[#276b56] hover:text-[#f1ede4]"
+                : "border-green/60 bg-green/10 text-green hover:bg-green hover:text-ink"
+            }`}
           >
             Résumé
             <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -99,8 +123,8 @@ export default function Nav() {
           className="md:hidden p-3 -mr-3"
           data-cursor="menu"
         >
-          <span className="block h-px w-6 bg-bone mb-1.5" />
-          <span className="block h-px w-6 bg-bone" />
+          <span className={`block h-px w-6 mb-1.5 ${overLight ? "bg-ink" : "bg-bone"}`} />
+          <span className={`block h-px w-6 ${overLight ? "bg-ink" : "bg-bone"}`} />
         </button>
       </div>
 
@@ -155,10 +179,12 @@ function MagneticNavLink({
   href,
   label,
   num,
+  overLight,
 }: {
   href: string;
   label: string;
   num: string;
+  overLight: boolean;
 }) {
   const pathname = usePathname();
   const ref = useRef<HTMLAnchorElement>(null);
@@ -196,12 +222,16 @@ function MagneticNavLink({
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       style={{ x: sx, y: sy }}
-      className="group relative px-4 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-bone/70 hover:text-bone transition-colors"
+      className={`group relative px-4 py-3 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+        overLight ? "text-ink/70 hover:text-ink" : "text-bone/70 hover:text-bone"
+      }`}
     >
-      <span className="text-mute mr-2">{num}</span>
+      <span className={`mr-2 ${overLight ? "text-[#6f685d]" : "text-mute"}`}>{num}</span>
       {label}
       <span
-        className={`pointer-events-none absolute left-4 right-4 bottom-2 h-px origin-left bg-green transition-transform duration-500 ${
+        className={`pointer-events-none absolute left-4 right-4 bottom-2 h-px origin-left ${
+          overLight ? "bg-[#276b56]" : "bg-green"
+        } transition-transform duration-500 ${
           isActive && isRoute
             ? "scale-x-100"
             : "scale-x-0 group-hover:scale-x-100"
