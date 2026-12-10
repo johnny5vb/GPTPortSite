@@ -2341,3 +2341,23 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       impeccable and motionmaxxing. `.claude/**` is in `globalIgnores` now, and
       the project count is **63** (all pre-existing, in `src/`), down from the
       71 recorded in #41/#79 — the difference was impeccable's scripts.
+
+91. **The skills now have a home outside this repo.** `.claude/skills/`
+    only loads in sessions on this repo, so all ten skills were packaged as
+    one plugin (`carman`) in a marketplace (`carman-skills`), meant to live in
+    its own private repo, `johnny5vb/claude-skills`. Turned on once at the
+    account level on claude.ai, it reaches chat, Cowork, every cloud Claude
+    Code session on any repo, and Claude Code on the Mac through account sync
+    (or `claude plugin install carman@carman-skills --scope user`). That
+    repo's README is the manual and lists what was changed in the vendored
+    copies: claude.ai's frontmatter allowlist, script paths rewritten from
+    `.claude/skills/<name>/` to the skill's own folder, and `$` + digit
+    escaped because Claude Code reads it as an argument placeholder (the
+    copies here still carry that bug in three taste-skill files).
+    - **The session's GitHub access can't create repositories** (403,
+      "Resource not accessible by integration"); the owner creates the empty
+      repo, then `add_repo` attaches it for the push.
+    - Plugin skills are prefixed (`carman:web-effects`), so in sessions on
+      this repo each skill shows twice until the copies here are removed.
+      **This repo should stop being the source of truth** for skills once the
+      plugin is live; edit them in `claude-skills`.
