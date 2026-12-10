@@ -20,7 +20,7 @@ export default function ContactCTA() {
   return (
     <section
       id="contact"
-      className="relative py-16 sm:py-24 md:py-40 container-x rule-top overflow-hidden"
+      className="relative py-16 sm:py-24 md:py-40 container-x rule-top overflow-hidden section-light"
     >
       {/* Practice strip. This was an availability strip ("open to senior
           creative leadership roles / remote / select hybrid"); it now names
