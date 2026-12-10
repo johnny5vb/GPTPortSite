@@ -6,6 +6,12 @@
    Turbopack dev server. Docs are not a class-name source. */
 @source not "../../**/*.md";
 
+/* Don't scan the vendored Claude skills either. They are tracked in git (so
+   Tailwind can't rely on .gitignore to skip them) and carry their own JS, HTML
+   and CSV — three.js, GSAP, demo pages — which were adding stray utilities to
+   the site's stylesheet. */
+@source not "../../.claude";
+
 @theme {
   /* Warm ground. The neutrals were pure cold black (#080808 → #2a2a2a),
      which made the accent read as neon and the whole page as heavy. Every

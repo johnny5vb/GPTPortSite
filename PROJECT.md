@@ -2286,3 +2286,58 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       script, animation, edit and sound built with Claude."
     - First published file is v1. Bump the filename if the film changes (see
       #50).
+
+### Later session — two more skills, and the skills folder fenced off from the build
+
+90. **`web-effects` and `motionmaxxing` added to `.claude/skills/`** (same
+    vendoring pattern as #28, so both load in every web session).
+    - **`web-effects`** is written for this repo, not vendored. It came from
+      two "effects AI won't add unless you name them" lists, which are
+      vocabulary rather than installable skills: exploded view, before/after
+      hero, liquid distortion, venom button, spiral gallery, particle portrait,
+      image accordion, ASCII animation, 3D parallax, dither explosion, magnetic
+      type, spotlight reveal, gravity headline, split-flap headline. `SKILL.md`
+      is the index (what each looks like, cost, when it earns its place) plus
+      the rules every effect follows, most of them lessons from this file:
+      real content stays in the DOM, reduced motion gets a designed end state,
+      nothing starts at opacity 0, pause off-screen, hover is never a gate,
+      contrast is measured on the composited page, no negative z-index canvas,
+      one hero effect per page. Each `references/<effect>.md` has markup, CSS
+      and an `init(root, options)` module that returns a cleanup function, so
+      it drops straight into a `useEffect`. Only the gravity headline needs a
+      dependency (matter-js, lazy-loaded); the rest are vanilla.
+    - **Every recipe was smoke-tested** in headless Chromium, normal and
+      reduced motion, with the pointer, clicks, drags and scroll driven, and
+      the frames inspected rather than just the console. That pass caught
+      three real bugs, now fixed: exploded-view labels were hidden under the
+      translucent plates above them (they are a flat `<ol>` pinned to each
+      layer's projected edge now), the dither hero's content box overflowed
+      its section (missing `box-sizing`), and spiral cards took each image's
+      ratio instead of 4:5.
+      The engraved hero portrait renders well as a particle portrait, which is
+      worth remembering if the home hero is ever revisited.
+    - **`motionmaxxing`** is vendored from `github.com/Tejashmakwana/motionmaxxing`
+      at `8c8ec0f` (2026-10-06), Apache-2.0, `LICENSE` and `NOTICE` kept. It
+      directs and renders motion-graphics films (launch films, promos, brand
+      stings) with a GSAP runtime and scripted review gates. Copied the way its
+      own `install.sh --copy` does: no `.git`, no `docs/media` (19 MB of demo
+      films), so its README's images are broken links and nothing else is
+      missing. 6.1 MB. Its `install.sh` only checks requirements and links the
+      folder; it downloads nothing and registers no hooks. Bundled third-party
+      code keeps its own terms: **GSAP is under GreenSock's no-charge license,
+      not open source** (see `NOTICE`), three.js is MIT. In a cloud session it
+      finds Node 22, Python 3, ffmpeg and `google-chrome` on its own; without
+      `ELEVENLABS_API_KEY` it makes films with no voice or music.
+    - **Tailwind was scanning `.claude/skills/`.** The folder is tracked in git,
+      so Tailwind's `.gitignore` skip doesn't apply, and the vendored JS, HTML
+      and CSV were generating stray utilities into the live stylesheet:
+      motionmaxxing alone added ~1 KB, and the existing skills (impeccable's
+      scripts, ui-ux-pro-max's CSVs) had already added ~8 KB. Added
+      `@source not "../../.claude";` to `globals.css`. The stylesheet went from
+      74,654 to 65,665 bytes, and every removed rule was checked against `src/`
+      (78, one of them only regrouped): none is used by the site (`md:text-4xl` survives; only the
+      bare `text-4xl` went).
+    - **ESLint was linting the skills too**: 125 files, 531 problems, mostly
+      impeccable and motionmaxxing. `.claude/**` is in `globalIgnores` now, and
+      the project count is **63** (all pre-existing, in `src/`), down from the
+      71 recorded in #41/#79 — the difference was impeccable's scripts.
