@@ -6,6 +6,7 @@ import {
   useTransform,
   useReducedMotion,
   useMotionValueEvent,
+  cubicBezier,
   type MotionValue,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -771,14 +772,20 @@ function ScreenLayer({
   seg: number;
   progress: MotionValue<number>;
 }) {
-  // Screen 0 is the opaque base (constant); each later screen fades in over the
-  // first half of its own segment, on top of the stack still beneath it.
+  // Screen 0 is the opaque base. Each later screen ARRIVES over the one beneath:
+  // a small rise + ease-out "landing" (not a pure fade), with opacity only as a
+  // fast helper — the measured pro-motion grammar (land decelerates; almost
+  // nothing purely fades).
+  const base = index === 0;
   const start = (index - 1) * seg;
-  const inRange = index === 0 ? [0, seg * 0.5] : [start, start + seg * 0.5];
-  const opacity = useTransform(progress, inRange, index === 0 ? [1, 1] : [0, 1]);
-  const scale = useTransform(progress, inRange, index === 0 ? [1, 1] : [1.012, 1]);
+  const land = cubicBezier(0.16, 1, 0.3, 1);
+  const posRange = base ? [0, seg * 0.6] : [start, start + seg * 0.6];
+  const y = useTransform(progress, posRange, base ? [0, 0] : [14, 0], { ease: land });
+  const scale = useTransform(progress, posRange, base ? [1, 1] : [1.02, 1], { ease: land });
+  const opRange = base ? [0, seg * 0.35] : [start, start + seg * 0.35];
+  const opacity = useTransform(progress, opRange, base ? [1, 1] : [0, 1]);
   return (
-    <motion.div className="absolute inset-0" style={{ opacity, scale, zIndex: index }}>
+    <motion.div className="absolute inset-0" style={{ opacity, scale, y, zIndex: index }}>
       <Image
         src={src}
         alt={alt}
