@@ -2344,8 +2344,10 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
 
 91. **The skills now have a home outside this repo.** `.claude/skills/`
     only loads in sessions on this repo, so all ten skills were packaged as
-    one plugin (`carman`) in a marketplace (`carman-skills`), meant to live in
-    its own private repo, `johnny5vb/claude-skills`. Turned on once at the
+    one plugin (`carman`) in a marketplace (`carman-skills`), which lives in
+    its own private repo, `johnny5vb/claude-skills` (first push `83edf04`,
+    2026-12-11; a test install straight from GitHub loaded all ten skills).
+    Turned on once at the
     account level on claude.ai, it reaches chat, Cowork, every cloud Claude
     Code session on any repo, and Claude Code on the Mac through account sync
     (or `claude plugin install carman@carman-skills --scope user`). That
