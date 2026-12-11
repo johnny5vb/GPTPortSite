@@ -2359,7 +2359,20 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     - **The session's GitHub access can't create repositories** (403,
       "Resource not accessible by integration"); the owner creates the empty
       repo, then `add_repo` attaches it for the push.
-    - Plugin skills are prefixed (`carman:web-effects`), so in sessions on
-      this repo each skill shows twice until the copies here are removed.
-      **This repo should stop being the source of truth** for skills once the
-      plugin is live; edit them in `claude-skills`.
+    - Plugin skills are prefixed (`carman:web-effects`), so while the copies
+      here existed each skill showed twice in sessions on this repo. They
+      were removed in #92.
+
+92. **The skill copies are gone from this repo.** All ten folders under
+    `.claude/skills/` (293 tracked files) were deleted at the owner's
+    request, so **`johnny5vb/claude-skills` is now the only source of
+    truth**: edit a skill there, push, and every surface picks it up. Sessions
+    on this repo get the skills through the account-level `carman` plugin,
+    like any other project, and only once it is turned on at claude.ai.
+    - **The fences stay** so a future project-only skill can't leak into the
+      build: the `.gitignore` exception for `.claude/skills/`, Tailwind's
+      `@source not "../../.claude";` in `globals.css`, and ESLint's
+      `.claude/**` ignore. Checked with a fresh clone that has no `.claude`
+      folder at all: Tailwind accepts the exclusion of a path that doesn't
+      exist, and the build is clean.
+    - #28 and #90 describe the copies as they were; they're history now.
