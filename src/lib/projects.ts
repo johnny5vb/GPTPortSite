@@ -1219,8 +1219,8 @@ export const PROJECTS: Project[] = [
     ],
     palette: ["#0a1729", "#1f3a5c", "#8a9bb0", "#e8ecf2"],
     display: "SFT",
-    cover: "/work/special-forces-trust/v2-cover.png",
-    coverAspect: "2.195 / 1",
+    cover: "/work/special-forces-trust/v3-cover.png",
+    coverAspect: "2.976 / 1",
     gallery: [],
     externalUrl: "https://www.sftrust.org",
     caseStudy: {
@@ -1264,17 +1264,6 @@ export const PROJECTS: Project[] = [
       reflection:
         "I was proud to work on something that gives back to the military community and their families.",
       work: [
-        {
-          kind: "browser",
-          aspect: "1.44 / 1",
-          url: "sftrust.org",
-          image: {
-            src: "/work/special-forces-trust/v2-home.png",
-            alt: "Special Forces Trust website, the crest and wordmark over We Take Care of Green Berets and Their Families, with request support, therapy, and join buttons",
-          },
-          caption:
-            "The refreshed site: the crest and wordmark, the mission stated up front, take care of Green Berets and their families, and clear ways to act.",
-        },
         {
           kind: "full",
           aspect: "1.021 / 1",
