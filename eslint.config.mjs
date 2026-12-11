@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored Claude skills: third-party scripts (three.js, GSAP, skill
+    // tooling) that are not part of the site and not ours to lint.
+    ".claude/**",
   ]),
 ]);
 
