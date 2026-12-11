@@ -1,6 +1,14 @@
 "use client";
 
-import { motion } from "framer-motion";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+  useMotionValueEvent,
+  type MotionValue,
+} from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { ArrowUpLeft, ArrowUpRight, ArrowDown } from "lucide-react";
@@ -282,7 +290,11 @@ function CaseStudyBody({ project }: { project: Project }) {
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green mb-6 md:mb-8">
           // The work
         </p>
-        <WorkMoments moments={cs.work} palette={project.palette} />
+        {cs.workFlow ? (
+          <ScreenFlow moments={cs.work} palette={project.palette} />
+        ) : (
+          <WorkMoments moments={cs.work} palette={project.palette} />
+        )}
       </section>
     ) : !project.flagship ? (
       <Block eyebrow="The work">
@@ -620,6 +632,162 @@ function WorkMoments({
         <WorkMomentView key={i} m={m} palette={palette} />
       ))}
     </div>
+  );
+}
+
+/* ── Screen flow — a pinned sequence where single-image screens cross-dissolve
+      one into the next on scroll, with a step rail. Opt in via caseStudy.workFlow.
+      The incoming screen fades in over the opaque screen still beneath it (stacked
+      by z-index), so the dark frame is never exposed mid-dissolve (that dip read
+      as a flash). SSR, narrow viewports and reduced motion get the static stack. */
+function ScreenFlow({
+  moments,
+  palette,
+}: {
+  moments: WorkMoment[];
+  palette: string[];
+}) {
+  const reduce = useReducedMotion();
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const check = () => setWide(window.innerWidth >= 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const screens = moments.flatMap((m) =>
+    m.kind === "browser" || m.kind === "full" || m.kind === "detail"
+      ? [{ src: m.image.src, alt: m.image.alt, caption: m.caption, label: m.image.flowLabel }]
+      : [],
+  );
+
+  // The readable stack: server render, phones, and reduced motion. The scroll
+  // hooks live in FlowStage so useScroll only ever runs with a mounted ref.
+  if (reduce || !wide || screens.length < 2) {
+    return <WorkMoments moments={moments} palette={palette} />;
+  }
+  return <FlowStage screens={screens} />;
+}
+
+function FlowStage({
+  screens,
+}: {
+  screens: { src: string; alt: string; caption?: string; label?: string }[];
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ["start start", "end end"],
+  });
+  const n = screens.length;
+  const [active, setActive] = useState(0);
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    setActive(Math.max(0, Math.min(n - 1, Math.round(v * (n - 1)))));
+  });
+  const seg = 1 / (n - 1);
+
+  return (
+    <div ref={wrapRef} style={{ height: `${n * 84}vh` }} className="relative">
+      <div className="sticky top-0 flex h-screen flex-col justify-center">
+        {/* step rail */}
+        <div className="mx-auto mb-6 flex w-full max-w-[940px] border-t border-line">
+          {screens.map((s, i) => (
+            <div key={i} className="relative flex-1 pt-3">
+              <motion.span
+                aria-hidden
+                initial={false}
+                animate={{ scaleX: i === active ? 1 : 0 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute -top-px left-0 h-px w-full origin-left bg-green"
+              />
+              <div
+                className={`font-mono text-[10px] tracking-[0.2em] transition-colors ${
+                  i === active ? "text-green" : "text-mute-2"
+                }`}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </div>
+              {s.label && (
+                <div
+                  className={`mt-1 hidden font-mono text-[10px] uppercase tracking-[0.14em] transition-colors sm:block ${
+                    i === active ? "text-bone" : "text-mute"
+                  }`}
+                >
+                  {s.label}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* stacked screens — only the incoming one's opacity animates */}
+        <div
+          className="relative mx-auto w-full max-w-[940px] overflow-hidden rounded-xl border border-line bg-ink-2 shadow-[0_40px_90px_-45px_rgba(0,0,0,0.9)]"
+          style={{ aspectRatio: "16 / 10" }}
+        >
+          {screens.map((s, i) => (
+            <ScreenLayer
+              key={i}
+              src={s.src}
+              alt={s.alt}
+              index={i}
+              seg={seg}
+              progress={scrollYProgress}
+            />
+          ))}
+        </div>
+
+        {/* caption — switches with the active screen */}
+        <div className="relative mx-auto mt-5 min-h-[4.4em] w-full max-w-[940px]">
+          {screens.map((s, i) => (
+            <motion.p
+              key={i}
+              aria-hidden={i !== active}
+              initial={false}
+              animate={{ opacity: i === active ? 1 : 0, y: i === active ? 0 : 6 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute inset-0 max-w-[80ch] font-mono text-[11px] uppercase leading-relaxed tracking-[0.16em] text-mute"
+            >
+              {s.caption}
+            </motion.p>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ScreenLayer({
+  src,
+  alt,
+  index,
+  seg,
+  progress,
+}: {
+  src: string;
+  alt: string;
+  index: number;
+  seg: number;
+  progress: MotionValue<number>;
+}) {
+  // Screen 0 is the opaque base (constant); each later screen fades in over the
+  // first half of its own segment, on top of the stack still beneath it.
+  const start = (index - 1) * seg;
+  const inRange = index === 0 ? [0, seg * 0.5] : [start, start + seg * 0.5];
+  const opacity = useTransform(progress, inRange, index === 0 ? [1, 1] : [0, 1]);
+  const scale = useTransform(progress, inRange, index === 0 ? [1, 1] : [1.012, 1]);
+  return (
+    <motion.div className="absolute inset-0" style={{ opacity, scale, zIndex: index }}>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        quality={90}
+        sizes="(max-width: 1100px) 100vw, 1000px"
+        className="object-cover object-top"
+      />
+    </motion.div>
   );
 }
 
