@@ -790,7 +790,7 @@ export const PROJECTS: Project[] = [
     palette: ["#223049", "#c9a24a", "#1a7a84", "#f4f0e7"],
     display: "FRP",
     cover: "/work/friends-rehab/v5-cover.png",
-    coverAspect: "4 / 3",
+    coverAspect: "1.44 / 1",
     gallery: [],
     externalUrl: "https://friends-frp.org",
     caseStudy: {
@@ -959,6 +959,7 @@ export const PROJECTS: Project[] = [
     palette: ["#1a120a", "#c98a4b", "#e8d6b3", "#f6efe2"],
     display: "COLONY",
     cover: "/work/colony-coffee/lineup.jpg",
+    coverAspect: "16 / 9",
     gallery: [],
     externalUrl: "https://www.carmancreative.com/work/colonycoffee",
     caseStudy: {
@@ -2019,7 +2020,7 @@ export const PROJECTS: Project[] = [
     palette: ["#f2ede4", "#c8102e", "#111111", "#6cabdd"],
     display: "PFC",
     cover: "/work/premier-friends-club/cover-v2.jpg",
-    coverAspect: "4 / 3",
+    coverAspect: "16 / 10",
     gallery: [],
     externalUrl: "https://premier-friends-club.netlify.app/",
     caseStudy: {
