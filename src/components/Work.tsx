@@ -91,10 +91,10 @@ export default function Work() {
         <>
           <div className="mt-20 border-t border-line pt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-6">
             <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute">
-              Systems &amp; side projects
+              Self-initiated
             </h3>
             <p className="text-sm text-mute">
-              Self-initiated, tools built to solve problems I kept hitting.
+              Products I&apos;m building, and things I made out of curiosity.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
