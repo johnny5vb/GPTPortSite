@@ -1218,20 +1218,17 @@ export const PROJECTS: Project[] = [
     ],
     palette: ["#0a1729", "#1f3a5c", "#8a9bb0", "#e8ecf2"],
     display: "SFT",
-    cover: "/work/special-forces-trust/cover.png",
-    gallery: [
-      { src: "/work/special-forces-trust/gallery-3.png", alt: "SFT, refreshed homepage" },
-      { src: "/work/special-forces-trust/gallery-2.png", alt: "SFT, Supporting Our Quiet Professionals" },
-      { src: "/work/special-forces-trust/gallery-1.png", alt: "SFT, ways to give back and branded gear" },
-    ],
-    externalUrl: "https://www.carmancreative.com/work/sft",
+    cover: "/work/special-forces-trust/v2-cover.png",
+    coverAspect: "2.195 / 1",
+    gallery: [],
+    externalUrl: "https://www.sftrust.org",
     caseStudy: {
       overview: [
         { label: "Client", value: "Special Forces Trust" },
         { label: "Role", value: "Brand refresh, website & merch (Carman Creative)" },
         { label: "Serves", value: "Military spouses & veterans" },
         { label: "Scope", value: "Logo/brand, website, merch, events platform" },
-        { label: "Status", value: "Delivered" },
+        { label: "Status", value: "Live at sftrust.org" },
       ],
       challenge:
         "Special Forces Trust supports military spouses and veterans through fundraising and events. They needed a refreshed brand and a better website, and a clearer way for veterans to engage with and get involved in the events the fund hosts.",
@@ -1268,32 +1265,34 @@ export const PROJECTS: Project[] = [
       work: [
         {
           kind: "browser",
+          aspect: "1.44 / 1",
+          url: "sftrust.org",
           image: {
-            src: "/work/special-forces-trust/gallery-3.png",
-            alt: "Special Forces Trust website, Supporting Warriors and their Families, with a How We Help section",
+            src: "/work/special-forces-trust/v2-home.png",
+            alt: "Special Forces Trust website, the crest and wordmark over We Take Care of Green Berets and Their Families, with request support, therapy, and join buttons",
           },
           caption:
-            "The refreshed site, “Supporting Warriors and their Families, Honoring Veterans,” with clear paths to donate, get involved, and request support.",
+            "The refreshed site: the crest and wordmark, the mission stated up front, take care of Green Berets and their families, and clear ways to act.",
         },
         {
           kind: "full",
-          aspect: "2 / 1",
+          aspect: "1.021 / 1",
           image: {
-            src: "/work/special-forces-trust/gallery-2.png",
-            alt: "Special Forces Trust, the Supporting Our Quiet Professionals section",
+            src: "/work/special-forces-trust/v2-help.png",
+            alt: "Special Forces Trust, How We Help, with Warrior Family, Warrior Community, and Warrior Heritage cards",
           },
           caption:
-            "“Supporting Our Quiet Professionals”, the mission told plainly, carried by the community's own photography.",
+            "How we help, built on three pillars, Warrior Family, Warrior Community, and Warrior Heritage, each with its own photography and path to learn more.",
         },
         {
           kind: "full",
-          aspect: "2 / 1",
+          aspect: "1.116 / 1",
           image: {
-            src: "/work/special-forces-trust/gallery-1.png",
-            alt: "Special Forces Trust, Ways to give back, with branded SFT gear",
+            src: "/work/special-forces-trust/v2-give.png",
+            alt: "Special Forces Trust, Ways to Give, with company matching, legacy giving, and the SFT future endowment",
           },
           caption:
-            "Ways to give back, branded SFT gear, where every purchase helps fund the events and services the Trust provides.",
+            "Ways to give, structured so a supporter finds the right one: company matching, legacy giving, and the future endowment, each explained plainly.",
         },
       ],
     },
