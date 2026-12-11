@@ -1059,6 +1059,7 @@ export const PROJECTS: Project[] = [
     slug: "spikes-k9-fund",
     num: "03",
     tier: "independent",
+    draft: true,
     title: "Spike's K9 Fund",
     client: "Spike's K9 Fund",
     year: "2023",
@@ -1177,7 +1178,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "special-forces-trust",
-    num: "04",
+    num: "03",
     tier: "independent",
     title: "Special Forces Trust",
     client: "Special Forces Trust",
@@ -1306,6 +1307,7 @@ export const PROJECTS: Project[] = [
     slug: "atromitos",
     num: "05",
     tier: "independent",
+    draft: true,
     title: "Atrómitos",
     client: "Atrómitos",
     year: "",
@@ -1692,7 +1694,7 @@ export const PROJECTS: Project[] = [
     // The leadership card renders roleSummary; without it the card showed the
     // title twice and no description. Same line the home row carries.
     roleSummary:
-      "Built a review tool where every finding cites the rule behind it and each decision is saved for the next review.",
+      "Built as a creative leader to fix the review workflow for managers like me: capture the decision behind each verdict and reuse it, with room to extend to designers and the rest of the team.",
     cover: "/work/cqap/cover-demo.jpg",
     coverAspect: "4 / 3",
     gallery: [],
@@ -1800,8 +1802,8 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "pathway-dental",
-    num: "L05",
-    tier: "leadership",
+    num: "S01",
+    tier: "systems",
     title: "Pathway",
     client: "Self-initiated prototype",
     year: "2026",
@@ -1809,7 +1811,7 @@ export const PROJECTS: Project[] = [
     duration: "In progress, working prototype",
     tags: ["Product", "Design Systems", "AI-Enabled Workflow"],
     blurb:
-      "A treatment-planning app for dental students: sixteen gated steps from pre-flight screening to faculty sign-off, with Claude generating the practice patients and a logic check reading the plan against itself.",
+      "A treatment-planning tool for dental students, built from a conversation with a dentist into a working product: sixteen gated steps from screening to faculty sign-off, with AI generating the practice cases. The kind of thing a school or practice could license.",
     oneLiner: "Plan the case. Check the logic. Get it cleared.",
     brief:
       "A dental student planning a case has to hold the whole thing in their head at once: the medical history, six radiographs, the findings, the sequence, what the patient can afford, and whether any of it contradicts anything else. Faculty catch the contradictions, but only at review, which is late. Pathway is a prototype for doing it in order: a sixteen-step run that will not let a student plan before faculty clear the screening, checks the finished plan against itself before it becomes a fee sheet, and gives faculty a rubric to grade against. Claude writes the practice patients, so a student can run a complex case on a Tuesday instead of waiting for one to walk into the clinic.",
@@ -1981,7 +1983,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "premier-friends-club",
-    num: "S01",
+    num: "S02",
     tier: "systems",
     title: "Premier Friends Club",
     client: "Self-initiated",
@@ -2130,7 +2132,7 @@ export const PROJECTS: Project[] = [
   
   {
     slug: "carman-os",
-    num: "S02",
+    num: "S03",
     tier: "systems",
     title: "Carman OS",
     client: "Self-initiated",
@@ -2259,7 +2261,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "mara",
-    num: "S03",
+    num: "S04",
     tier: "systems",
     title: "Mara",
     client: "Self-initiated",
@@ -2382,7 +2384,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "visual-history",
-    num: "S04",
+    num: "S05",
     tier: "systems",
     title: "A Visual History of Graphic Design",
     client: "Self-initiated",
