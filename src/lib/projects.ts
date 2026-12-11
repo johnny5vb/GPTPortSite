@@ -1577,6 +1577,7 @@ export const PROJECTS: Project[] = [
     palette: ["#0e1a18", "#1f8a6d", "#cfe7da", "#f3f1ea"],
     display: "SOS",
     cover: "/work/stamp-out-stigma/card-timessquare-v2.jpg",
+    coverAspect: "4 / 3",
     gallery: [],
     externalUrl: "https://www.carmancreative.com/work/sos",
     roleSummary:
