@@ -1187,11 +1187,11 @@ export const PROJECTS: Project[] = [
     duration: "",
     tags: ["Brand", "Web", "Merch"],
     blurb:
-      "A brand refresh, a better website, branded merchandise, and an events platform for Special Forces Trust, a fund supporting military spouses and veterans.",
+      "A brand refresh, a better website, and branded merchandise for Special Forces Trust, a fund supporting military spouses and veterans, with clearer ways to give and get involved.",
     oneLiner:
       "Giving back to the military community and their families.",
     brief:
-      "Special Forces Trust is a fund that supports military spouses and veterans through fundraising and events. I refreshed their logo and branding, rebuilt their website with a better approach, created branded merchandise, and built a better platform for veterans to engage with and get involved in the events they host.",
+      "Special Forces Trust is a fund that supports military spouses and veterans through fundraising and events. I refreshed their logo and branding, rebuilt their website with a better approach, created branded merchandise, and made it easier for veterans and supporters to find events and get involved.",
     process: [
       {
         label: "Research",
@@ -1214,7 +1214,7 @@ export const PROJECTS: Project[] = [
       "Brand refresh",
       "Web design",
       "Branded merchandise",
-      "Events platform",
+      "Events support",
     ],
     palette: ["#0a1729", "#1f3a5c", "#8a9bb0", "#e8ecf2"],
     display: "SFT",
@@ -1227,20 +1227,20 @@ export const PROJECTS: Project[] = [
         { label: "Client", value: "Special Forces Trust" },
         { label: "Role", value: "Brand refresh, website & merch (Carman Creative)" },
         { label: "Serves", value: "Military spouses & veterans" },
-        { label: "Scope", value: "Logo/brand, website, merch, events platform" },
+        { label: "Scope", value: "Logo/brand, website, merch, giving" },
         { label: "Status", value: "Live at sftrust.org" },
       ],
       challenge:
         "Special Forces Trust supports military spouses and veterans through fundraising and events. They needed a refreshed brand and a better website, and a clearer way for veterans to engage with and get involved in the events the fund hosts.",
       mandate:
-        "Refresh the brand and rebuild the experience: a stronger logo and identity, a better website, branded merchandise, and a platform that makes it easy for veterans and supporters to take part.",
+        "Refresh the brand and rebuild the experience: a stronger logo and identity, a better website, branded merchandise, and clearer ways for veterans and supporters to give and take part.",
       context:
         "A mission-driven fund serving the military community, where the work has to feel respectful and credible, and genuinely easy for people to show up for.",
       role: [
         "Refreshed the logo and branding",
         "Rebuilt the website with a better approach",
         "Created branded merchandise",
-        "Built a better platform for veterans to engage and join the events",
+        "Made it easier for veterans and supporters to find events and get involved",
       ],
       team: [
         "Special Forces Trust, client",
@@ -1253,12 +1253,12 @@ export const PROJECTS: Project[] = [
         },
         {
           title: "Make getting involved the easy part",
-          body: "Built the platform around helping veterans engage with and get into the events, because participation is the whole point of the fund.",
+          body: "Organized the site around getting involved, finding events, giving, and taking part, because participation is the whole point of the fund.",
         },
       ],
       outcomes: [
         "A refreshed brand, a better website, and branded merch",
-        "A clearer platform for veterans to engage with and join the events",
+        "Clearer ways for veterans and supporters to find events and get involved",
       ],
       reflection:
         "I was proud to work on something that gives back to the military community and their families.",
