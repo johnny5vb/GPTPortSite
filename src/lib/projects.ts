@@ -35,7 +35,7 @@ export type ProjectTier =
 /** One image inside a work moment. An empty `src` renders an elegant labeled
  *  placeholder in the correct frame, so a case study's layout + captions can
  *  be designed before the real assets arrive. */
-export type WorkImage = { src: string; alt: string; flowLabel?: string };
+export type WorkImage = { src: string; alt: string };
 
 /**
  * "The work" is composed of editorial *moments*, not a grid dump — each a
@@ -97,11 +97,6 @@ export type CaseStudy = {
   reflection: string;
   /** Curated "The work" moments. Omit until assets are chosen. */
   work?: WorkMoment[];
-  /** Present "The work" as a pinned screen-flow: the single-image screens
-   *  cross-dissolve one into the next on scroll, with a step rail. For
-   *  sequential product screens (e.g. a review workflow). Falls back to the
-   *  static stack on narrow viewports and under reduced motion. */
-  workFlow?: boolean;
   /**
    * Third-party images that appear in the work, listed at the foot of the case
    * study. `note` introduces the list (what's public domain, what's excerpted).
@@ -1751,14 +1746,12 @@ export const PROJECTS: Project[] = [
       ],
       reflection:
         "Building it clarified what I had been doing manually for years. The hard part of creative review was never the reviewing. It was that the reasoning evaporated the moment the job closed, so the same ground got re-covered every quarter. Once memory became the product rather than a feature, most of the other design questions answered themselves.",
-      workFlow: true,
       work: [
         {
           kind: "browser",
           image: {
             src: "/work/cqap/01-dashboard-demo.jpg",
             alt: "CQAP, the workspace: a completed review available as a prior decision, with the Creative Intelligence library below",
-            flowLabel: "Workspace",
           },
           url: "cqap.vercel.app",
           caption:
@@ -1770,7 +1763,6 @@ export const PROJECTS: Project[] = [
           image: {
             src: "/work/cqap/02-package-ready-demo.jpg",
             alt: "CQAP, validation and context: the package is ready to review",
-            flowLabel: "Validation",
           },
           caption:
             "Validation before judgment. File integrity is checked and the context, brand, line of business, channel, piece type, is confirmed before anyone forms an opinion about the work.",
@@ -1781,7 +1773,6 @@ export const PROJECTS: Project[] = [
           image: {
             src: "/work/cqap/04-review-findings-demo.jpg",
             alt: "CQAP, the review workspace with two reviewer findings accepted",
-            flowLabel: "Findings",
           },
           caption:
             "The review workspace. Findings are placed on the proof as numbered markers and written up on the right, each tied to a supporting standard, here, a sample member welcome guide with two minor findings, both accepted.",
@@ -1792,7 +1783,6 @@ export const PROJECTS: Project[] = [
           image: {
             src: "/work/cqap/03-review-clean-demo.jpg",
             alt: "CQAP, the review workspace before any findings",
-            flowLabel: "Restraint",
           },
           caption:
             "When the evidence isn't strong enough, CQAP stays quiet, the panel says so in its own words rather than manufacturing a finding.",
@@ -1803,7 +1793,6 @@ export const PROJECTS: Project[] = [
           image: {
             src: "/work/cqap/05-approved-demo.jpg",
             alt: "CQAP, review complete: approved with changes, saved as a review memory",
-            flowLabel: "Memory",
           },
           caption:
             "A decision becomes a record. The review is saved as a memory, its accepted findings keep their evidence, and the workspace updates.",

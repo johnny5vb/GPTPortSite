@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-  useMotionValueEvent,
-  cubicBezier,
-  type MotionValue,
-} from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
 import { ArrowUpLeft, ArrowUpRight, ArrowDown } from "lucide-react";
@@ -22,6 +13,11 @@ type Props = {
 };
 
 const isTodo = (s: string) => s.trim().toUpperCase().startsWith("TODO");
+
+/** A measured aspect ("1.309 / 1") is the image's true ratio, so filling the
+ *  frame edge to edge can't crop it. Round frame choices ("16 / 10", "2 / 1")
+ *  may not match the image, so those stay contained. */
+const isMeasuredAspect = (a?: string) => !!a && /\d\.\d/.test(a);
 
 /** Renders a string, styling TODO placeholders so they never read as a claim. */
 function Body({ text, className = "" }: { text: string; className?: string }) {
@@ -291,11 +287,7 @@ function CaseStudyBody({ project }: { project: Project }) {
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green mb-6 md:mb-8">
           // The work
         </p>
-        {cs.workFlow ? (
-          <ScreenFlow moments={cs.work} palette={project.palette} />
-        ) : (
-          <WorkMoments moments={cs.work} palette={project.palette} />
-        )}
+        <WorkMoments moments={cs.work} palette={project.palette} />
       </section>
     ) : !project.flagship ? (
       <Block eyebrow="The work">
@@ -628,7 +620,7 @@ function WorkMoments({
   palette: string[];
 }) {
   return (
-    <div className="space-y-10 md:space-y-14">
+    <div className="space-y-24 md:space-y-36">
       {moments.map((m, i) => (
         <WorkMomentView key={i} m={m} palette={palette} />
       ))}
@@ -636,172 +628,10 @@ function WorkMoments({
   );
 }
 
-/* ── Screen flow — a pinned sequence where single-image screens cross-dissolve
-      one into the next on scroll, with a step rail. Opt in via caseStudy.workFlow.
-      The incoming screen fades in over the opaque screen still beneath it (stacked
-      by z-index), so the dark frame is never exposed mid-dissolve (that dip read
-      as a flash). SSR, narrow viewports and reduced motion get the static stack. */
-function ScreenFlow({
-  moments,
-  palette,
-}: {
-  moments: WorkMoment[];
-  palette: string[];
-}) {
-  const reduce = useReducedMotion();
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const check = () => setWide(window.innerWidth >= 1024);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  const screens = moments.flatMap((m) =>
-    m.kind === "browser" || m.kind === "full" || m.kind === "detail"
-      ? [{ src: m.image.src, alt: m.image.alt, caption: m.caption, label: m.image.flowLabel }]
-      : [],
-  );
-
-  // The readable stack: server render, phones, and reduced motion. The scroll
-  // hooks live in FlowStage so useScroll only ever runs with a mounted ref.
-  if (reduce || !wide || screens.length < 2) {
-    return <WorkMoments moments={moments} palette={palette} />;
-  }
-  return <FlowStage screens={screens} />;
-}
-
-function FlowStage({
-  screens,
-}: {
-  screens: { src: string; alt: string; caption?: string; label?: string }[];
-}) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: wrapRef,
-    offset: ["start start", "end end"],
-  });
-  const n = screens.length;
-  const [active, setActive] = useState(0);
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    setActive(Math.max(0, Math.min(n - 1, Math.round(v * (n - 1)))));
-  });
-  const seg = 1 / (n - 1);
-
-  return (
-    <div ref={wrapRef} style={{ height: `${n * 84}vh` }} className="relative">
-      <div className="sticky top-0 flex h-screen flex-col justify-center">
-        {/* step rail */}
-        <div className="mx-auto mb-6 flex w-full max-w-[940px] border-t border-line">
-          {screens.map((s, i) => (
-            <div key={i} className="relative flex-1 pt-3">
-              <motion.span
-                aria-hidden
-                initial={false}
-                animate={{ scaleX: i === active ? 1 : 0 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute -top-px left-0 h-px w-full origin-left bg-green"
-              />
-              <div
-                className={`font-mono text-[10px] tracking-[0.2em] transition-colors ${
-                  i === active ? "text-green" : "text-mute-2"
-                }`}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </div>
-              {s.label && (
-                <div
-                  className={`mt-1 hidden font-mono text-[10px] uppercase tracking-[0.14em] transition-colors sm:block ${
-                    i === active ? "text-bone" : "text-mute"
-                  }`}
-                >
-                  {s.label}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* stacked screens — only the incoming one's opacity animates */}
-        <div
-          className="relative mx-auto w-full max-w-[940px] overflow-hidden rounded-xl border border-line bg-ink-2 shadow-[0_40px_90px_-45px_rgba(0,0,0,0.9)]"
-          style={{ aspectRatio: "16 / 10" }}
-        >
-          {screens.map((s, i) => (
-            <ScreenLayer
-              key={i}
-              src={s.src}
-              alt={s.alt}
-              index={i}
-              seg={seg}
-              progress={scrollYProgress}
-            />
-          ))}
-        </div>
-
-        {/* caption — switches with the active screen */}
-        <div className="relative mx-auto mt-5 min-h-[4.4em] w-full max-w-[940px]">
-          {screens.map((s, i) => (
-            <motion.p
-              key={i}
-              aria-hidden={i !== active}
-              initial={false}
-              animate={{ opacity: i === active ? 1 : 0, y: i === active ? 0 : 6 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-0 max-w-[80ch] font-mono text-[11px] uppercase leading-relaxed tracking-[0.16em] text-mute"
-            >
-              {s.caption}
-            </motion.p>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ScreenLayer({
-  src,
-  alt,
-  index,
-  seg,
-  progress,
-}: {
-  src: string;
-  alt: string;
-  index: number;
-  seg: number;
-  progress: MotionValue<number>;
-}) {
-  // Screen 0 is the opaque base. Each later screen ARRIVES over the one beneath:
-  // a small rise + ease-out "landing" (not a pure fade), with opacity only as a
-  // fast helper — the measured pro-motion grammar (land decelerates; almost
-  // nothing purely fades).
-  const base = index === 0;
-  const start = (index - 1) * seg;
-  const land = cubicBezier(0.16, 1, 0.3, 1);
-  const posRange = base ? [0, seg * 0.6] : [start, start + seg * 0.6];
-  const y = useTransform(progress, posRange, base ? [0, 0] : [14, 0], { ease: land });
-  const scale = useTransform(progress, posRange, base ? [1, 1] : [1.02, 1], { ease: land });
-  const opRange = base ? [0, seg * 0.35] : [start, start + seg * 0.35];
-  const opacity = useTransform(progress, opRange, base ? [1, 1] : [0, 1]);
-  return (
-    <motion.div className="absolute inset-0" style={{ opacity, scale, y, zIndex: index }}>
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        quality={90}
-        sizes="(max-width: 1100px) 100vw, 1000px"
-        className="object-cover object-top"
-      />
-    </motion.div>
-  );
-}
-
 function Caption({ text }: { text?: string }) {
   if (!text) return null;
   return (
-    <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-mute max-w-[72ch] leading-relaxed">
+    <figcaption className="mt-5 text-[0.98rem] leading-relaxed text-mute max-w-[64ch]">
       {text}
     </figcaption>
   );
@@ -813,12 +643,17 @@ function Frame({
   aspect = "16 / 9",
   rounded = "rounded-xl",
   sizes = "(max-width: 1200px) 100vw, 1200px",
+  edge = false,
 }: {
   image: WorkImage;
   palette: string[];
   aspect?: string;
   rounded?: string;
   sizes?: string;
+  /** Fill the frame edge to edge (no inset), for a single screen whose aspect
+   *  matches the plate — reads bigger than a contained, padded image. Pairs and
+   *  galleries stay contained so nothing is cropped. */
+  edge?: boolean;
 }) {
   if (image.src) {
     return (
@@ -833,7 +668,7 @@ function Frame({
 
           quality={90}
           sizes={sizes}
-          className="object-contain p-2 sm:p-3"
+          className={edge ? "object-cover object-top" : "object-contain p-2 sm:p-3"}
         />
       </div>
     );
@@ -871,6 +706,7 @@ function WorkMomentView({
           image={m.image}
           palette={palette}
           aspect={m.aspect ?? (m.tall ? "4 / 5" : "16 / 9")}
+          edge={isMeasuredAspect(m.aspect)}
           sizes="(max-width: 1400px) 100vw, 1400px"
         />
         <Caption text={m.caption} />
@@ -897,6 +733,7 @@ function WorkMomentView({
             palette={palette}
             aspect={m.aspect ?? "16 / 10"}
             rounded="rounded-none"
+            edge={isMeasuredAspect(m.aspect)}
             sizes="(max-width: 1400px) 100vw, 1400px"
           />
         </div>
