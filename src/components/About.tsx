@@ -45,7 +45,10 @@ const STACK = [
 
 export default function About() {
   return (
-    <section id="about" className="relative py-16 sm:py-24 md:py-40 container-x rule-top">
+    <section
+      id="about"
+      className="relative py-16 sm:py-24 md:py-40 container-x rule-top section-light"
+    >
       <div className="grid grid-cols-12 gap-6 md:gap-10">
         <div className="col-span-12 md:col-span-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
@@ -158,10 +161,11 @@ export default function About() {
                 creatives reporting to me). When Beacon became
                 Carelon Behavioral Health inside Elevance Health, I led the
                 creative transition: roughly 1,500 brand assets rebranded to the
-                new identity. The remit
-                widened from there: I&apos;m on the Studio Production team at
-                Elevance Health now, co-managing ten designers across every
-                line of business rather than one company.
+                new identity. From there the remit widened to Elevance Health&apos;s
+                Studio Production team, co-managing ten designers across every
+                line of business rather than one company. I&apos;m now Creative
+                Manager at Eleos Health, a behavioral health AI company, back in
+                the field where most of my enterprise career has been spent.
               </p>
               <p>
                 Alongside that, I run Carman Creative (brand, digital, and
@@ -171,7 +175,7 @@ export default function About() {
                 and improve how creative moves through an organization.
               </p>
               <p>
-                Given the choice, the independent work I take on is for people
+                The independent work I take on is for people
                 building something they believe in: a veteran starting a coffee
                 company, a nonprofit getting families into homes, a fund for
                 military spouses and veterans. I&apos;m drawn to problems where

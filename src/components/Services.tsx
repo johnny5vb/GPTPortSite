@@ -74,12 +74,12 @@ export default function Services() {
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="t-display-lg"
           >
-            The work of{" "}
-            <em className="font-display-wonk text-green">Carman Creative.</em>
+            How I{" "}
+            <em className="font-display-wonk text-green">work.</em>
           </motion.h2>
           <p className="mt-6 text-mute max-w-[54ch] leading-relaxed">
-            Brand, digital, and creative-systems work. Four shapes it usually
-            takes, most projects pull from two or three at once.
+            Brand, digital, and creative-systems work, across four disciplines
+            that usually overlap.
           </p>
         </div>
       </header>

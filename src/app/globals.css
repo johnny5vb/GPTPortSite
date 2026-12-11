@@ -227,6 +227,28 @@
     border-bottom: 1px solid var(--color-line);
   }
 
+  /* Light editorial band set into the dark site. Redefines the colour tokens
+     for its own subtree so existing text-bone / text-green / border-line /
+     bg-ink-2 utilities flip to light-ground values without touching markup.
+     Accents and buttons use green-dim for contrast on cream; text-ink becomes
+     cream so a green button reads light-on-dark; ink-2/surface lift cards off
+     the cream ground. Apply alongside the section's other classes. */
+  .section-light {
+    background: #f1ede4;
+    color: var(--color-bone);
+    --color-bone: #1c1813;
+    --color-ink: #f1ede4;
+    --color-ink-2: #fcfaf5;
+    --color-surface: #f6f2ea;
+    --color-surface-2: #fcfaf5;
+    --color-mute: #645d53;
+    --color-mute-2: #746c60;
+    --color-line: #dcd3c2;
+    --color-line-2: #cec5b2;
+    --color-green: #276b56;
+    --color-green-bright: #2f8468;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

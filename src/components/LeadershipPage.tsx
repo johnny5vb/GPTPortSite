@@ -10,10 +10,11 @@ import { SCALE } from "@/lib/career";
 import Testimonials from "./Testimonials";
 
 const EXPERIENCE = [
-  "Design Manager, Elevance Health Studio Production (all lines of business, current)",
+  "Creative Manager, Eleos Health, a behavioral health AI company (current)",
+  "Design Manager, Elevance Health Studio Production (all lines of business, 2023 – 2026)",
   "Creative Director, Beacon Health Options, held through the 2023 Carelon transition",
   "Manager of Creative Services, Beacon Health Options: team, budget, vendors, standards",
-  "Co-manager of a ten-person studio production team",
+  "Co-managed a ten-person studio production team",
   "Led a five-person creative team as Creative Director, four designers and creatives reporting to me",
   "Hiring, onboarding, and developing designers, five hired across those teams",
   "Managing teams at both ends of the scale, solo and shared",

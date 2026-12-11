@@ -20,7 +20,7 @@ export default function ContactCTA() {
   return (
     <section
       id="contact"
-      className="relative py-16 sm:py-24 md:py-40 container-x rule-top overflow-hidden"
+      className="relative py-16 sm:py-24 md:py-40 container-x rule-top overflow-hidden section-light"
     >
       {/* Practice strip. This was an availability strip ("open to senior
           creative leadership roles / remote / select hybrid"); it now names
@@ -69,8 +69,8 @@ export default function ContactCTA() {
         {/* One invitation */}
         <div className="mt-10 max-w-[54ch]">
           <p className="t-lede text-bone/85">
-            Brand, creative direction, design systems, or just to connect, tell
-            me what you have in mind.
+            Brand, creative direction, design systems, or just to say hello, my
+            inbox is open.
           </p>
           <div className="mt-8">
             <a
