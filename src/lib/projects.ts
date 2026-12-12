@@ -1219,8 +1219,8 @@ export const PROJECTS: Project[] = [
     ],
     palette: ["#0a1729", "#1f3a5c", "#8a9bb0", "#e8ecf2"],
     display: "SFT",
-    cover: "/work/special-forces-trust/v3-cover.png",
-    coverAspect: "2.976 / 1",
+    cover: "/work/special-forces-trust/v4-cover.png",
+    coverAspect: "2.299 / 1",
     gallery: [],
     externalUrl: "https://www.sftrust.org",
     caseStudy: {
