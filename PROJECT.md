@@ -2376,3 +2376,36 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       folder at all: Tailwind accepts the exclusion of a path that doesn't
       exist, and the build is clean.
     - #28 and #90 describe the copies as they were; they're history now.
+
+93. **`DESIGN.md` and `PRODUCT.md` added at the repo root (2026-12-14).**
+    Both follow impeccable's formats (the google-labs design.md spec and
+    impeccable's product schema), so design skills load them on their own
+    before touching the site. `AGENTS.md` now tells every agent to read them
+    before visual or copy work, and `CLAUDE.md` gained one line: go straight
+    to the design skill for visual tasks, and use superpowers' brainstorming
+    only for multi-step builds.
+    - **`DESIGN.md`** sets the North Star as **"The Monograph"** and names
+      the palette **Darkroom** (`ink`), **Sea Glass** (`green`) and **Bone**
+      (the light-band ground, with `bone` as the text white on Darkroom).
+      Frontmatter keys match the CSS tokens, so `colors.ink` is
+      `--color-ink`. It records the `t-*` type ladder, the `.section-light`
+      token flip, the one shadow, the radii, the components and a do's and
+      don'ts list drawn from this file's history.
+    - **Settled, per the owner, and marked so critiques leave them alone:**
+      mono uppercase labels, the dark ground with one green, and the reveal
+      on scroll. **Section eyebrows are deliberately not settled**:
+      critiques may flag them and propose alternatives, but no change
+      removes them as a side effect, and the rail numbering moves with them.
+    - **`PRODUCT.md`** holds audience, purpose, positioning, voice, evidence
+      and principles. It points back here for the title rules rather than
+      restating them, so the two files can't drift.
+    - **This file's site map has fallen behind the code**, and `PRODUCT.md`
+      was written from the code: Pathway (`pathway-dental`) leads the
+      systems shelf as S01; Spike's K9 Fund and Atrómitos are drafted out
+      alongside EverMark and Workfront, leaving three published independents
+      (Friends Rehab, Colony, Special Forces Trust); two testimonials are
+      verified, not four; and `PROFILE.resumePdf` is a real file
+      (`/john-carman-resume.pdf`). The December design commits (light
+      editorial bands on About and Contact, the nav flip over them, the
+      framed case-study presentation) are reflected in `DESIGN.md` but have
+      no entries here yet.
