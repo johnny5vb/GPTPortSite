@@ -112,7 +112,7 @@ carry emphasis by tone, not hue (#93).** The old accent treatment set one
 phrase in `<em className="font-display-wonk text-green">` — serif italic,
 recoloured green, with an underline swipe in the hero — which is one of the
 clearest AI-site tells. It was removed everywhere. A two-part headline now
-dims its setup clause (`<span className="hl-lead">`, bone at 55%) and leaves
+dims its setup clause (`<span className="hl-lead">`, bone at 48%) and leaves
 the payoff full-strength; short headings sit flat. The green stays the brand
 accent but only in the mono eyebrows, links and UI, never inside a headline
 word. `.font-display-wonk` is still defined and still used for a few
@@ -2397,7 +2397,7 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     is now one of the most recognisable tells of an AI-generated site, and the
     owner wanted it gone. Reworked to **Direction A: emphasis by tone, in one
     colour.** A two-part headline dims its setup clause (`.hl-lead`, bone at
-    55% via `color-mix` on `--color-bone`, so it adapts to the light bands)
+    48% via `color-mix` on `--color-bone`, so it adapts to the light bands)
     and leaves the payoff full-strength; short headings sit flat. The green
     stays the brand accent but only in the mono eyebrows, links and UI, never
     inside a headline word.

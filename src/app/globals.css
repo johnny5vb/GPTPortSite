@@ -212,7 +212,7 @@
      colored-italic accent word. Reads through --color-bone, so it adapts to
      the light editorial bands without new markup. */
   .hl-lead {
-    color: color-mix(in srgb, var(--color-bone) 55%, transparent);
+    color: color-mix(in srgb, var(--color-bone) 48%, transparent);
   }
 
   /* Two mono label sizes, replacing ten near-identical recipes. */
