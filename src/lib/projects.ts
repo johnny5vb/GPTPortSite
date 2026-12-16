@@ -2527,6 +2527,144 @@ export const PROJECTS: Project[] = [
       },
     },
   },
+  {
+    slug: "field-day",
+    num: "S06",
+    tier: "systems",
+    title: "Field Day",
+    client: "Self-initiated",
+    year: "2026",
+    category: "Product / Web App",
+    tags: ["Product", "Web App", "Data"],
+    blurb:
+      "A tournament finder for golfers around Virginia Beach and Hampton Roads: every upcoming event on one calendar, each one sourced, with a way to send it to your group and enter with the organizer.",
+    oneLiner: "Every local tournament, on one calendar.",
+    brief:
+      "Local golf tournaments live on course calendars, organizer sites and charity pages, and most golfers hear about them too late. Field Day gathers them into one calendar for Hampton Roads, says plainly what each one costs and how you enter, and hands you to the organizer to register. Where a fact isn't posted, the site says so instead of guessing.",
+    process: [
+      {
+        label: "One honest catalog",
+        body: "Every tournament and course carries its source link and the date it was last checked. A format, fee or sign-up date the organizer hasn't posted reads 'not posted', and listings drop off the day after they're played.",
+      },
+      {
+        label: "Built around the foursome",
+        body: "Most golfers enter as a group, so search starts with how you'll enter: foursome, pair or single, then format, kind of event and who it's for, each with a live count. A plan can go to the rest of the group before anyone signs up.",
+      },
+      {
+        label: "See the course first",
+        body: "Course pages open on a public aerial photo and play a short flyover on request, with a tracer that draws every hole in order where the hole data has been checked. Tee times hand off to each course's own booking page.",
+      },
+    ],
+    services: ["Product design", "Research", "Front-end", "Data"],
+    palette: ["#0a4230", "#f6f3ec", "#dcb22e", "#0f1d18"],
+    display: "FIELD DAY",
+    cover: "/work/field-day/cover.jpg",
+    coverAspect: "4 / 3",
+    gallery: [],
+    externalUrl: "https://field-day-golf.netlify.app/",
+    caseStudy: {
+      overview: [
+        { label: "Project", value: "Self-initiated" },
+        { label: "Role", value: "Concept, product, direction" },
+        { label: "Year", value: "2026" },
+        { label: "Scope", value: "Product, research, web app" },
+        { label: "Catalog", value: "40 tournaments, 28 courses at launch" },
+      ],
+      challenge:
+        "More public golf tournaments happen around Hampton Roads than any one golfer hears about. They're posted on course calendars, organizer sites and charity pages, often without the format or the fee, and a player trying to put a foursome together usually finds out after entries close.",
+      mandate:
+        "Build something a local golfer would actually use: one calendar of real events, searchable the way people really enter, that never claims more than its sources do.",
+      context:
+        "Built on my own time in December 2026 as a working product, not a concept. Every listing was researched from the organizer's or the course's own page, and there is no demo content. There is no backend beyond a form inbox: plans and saved courses stay in the visitor's browser, and an organizer's submission arrives by email and waits for review before anything is published.",
+      role: [
+        "Defined the product: who it serves, what a listing must show and what it must never claim",
+        "Set the data rules: a source and a checked date on every event and course, and 'not posted' in place of a guess",
+        "Directed the search around how golfers actually enter, foursome first",
+        "Art-directed the clubhouse look: deep green, paper and brass, with a serif for names and dates",
+        "Directed the course flyovers and hole tracer, and the rules for when each may appear",
+      ],
+      team: ["Self-initiated. Concept, product decisions and direction by John Carman; research, data and interface built with Claude"],
+      decisions: [
+        {
+          title: "Say 'not posted' out loud",
+          body: "When an organizer hasn't posted the format, fee or sign-up date, the listing says so. A guess would make the catalog look fuller and make it less useful: the golfer who shows up to a scramble that turns out to be stroke play stops trusting every other listing. At launch only one event had posted foursome entry, and the Foursomes search shows exactly one.",
+        },
+        {
+          title: "Hand off, never pretend",
+          body: "Field Day takes no entries and no payments. Register opens the organizer's page and Book opens the course's own tee sheet, and neither marks you as registered or booked. The money and the confirmation stay with the people who run the event.",
+        },
+        {
+          title: "Search the way groups enter",
+          body: "The home search opens on a 'Looking for' menu built from the catalog itself: foursomes, pairs and singles; scramble, best ball, stroke and match play; charity outings, VSGA and USGA events, Hampton Roads Golf Series stops; juniors, seniors, women and parent-child events. Each choice shows how many events it finds, so an empty result is never a surprise.",
+        },
+        {
+          title: "Show the course, honestly labeled",
+          body: "A course page leads with a public USGS aerial photo. Pressing Watch flyover plays a short camera move over Google's live 3D imagery, and on 13 courses a tracer draws every hole in order. Nothing from Google is captured or stored, and an aerial photo is never called a drone flyover.",
+        },
+      ],
+      outcomes: [
+        "Live with 40 upcoming tournaments from 11 organizers at launch, each sourced and dated",
+        "28 courses profiled; 15 take tee times online through their own booking pages",
+        "Flyovers on 18 courses and a hole tracer on 13",
+        "Working forms for listing a tournament and for organizer inquiries, with email alerts and review before anything goes live",
+      ],
+      reflection:
+        "The hard part wasn't the flyovers. It was holding the line on what the site doesn't know. Every empty field was a temptation to fill in something plausible, and every time, the honest version turned out to be more useful, because 'not posted' tells the golfer exactly what to ask the organizer. The search taught the same thing: the filters worth having were the ones that match how people actually play, and a count beside each one keeps the catalog honest about how much it holds.",
+      work: [
+        {
+          kind: "browser",
+          image: {
+            src: "/work/field-day/home.jpg",
+            alt: "Field Day home page, the headline over a misty fairway and the tournament search with Looking for, When and Near menus",
+          },
+          aspect: "1.618 / 1",
+          url: "field-day-golf.netlify.app",
+          caption:
+            "The home page leads with the search. 'Looking for' is a menu, not a text box, built from the catalog itself, with a count beside every choice.",
+        },
+        {
+          kind: "full",
+          aspect: "1.21 / 1",
+          image: {
+            src: "/work/field-day/tournaments.jpg",
+            alt: "Field Day tournaments page, filters on the left and upcoming events grouped by month, with format, entry, fee and sign-up date on each row",
+          },
+          caption:
+            "Every upcoming tournament, grouped by month. Format, entry, fee and sign-up date sit in the same place on every row, and say 'not posted' when the organizer hasn't.",
+        },
+        {
+          kind: "full",
+          aspect: "1.108 / 1",
+          image: {
+            src: "/work/field-day/course.jpg",
+            alt: "Heron Ridge Golf Club course page, the course facts above a USGS aerial photo with Watch flyover and Trace all 18 holes buttons",
+          },
+          caption:
+            "Course pages open on a USGS aerial photo. The flyover and the hole tracer run on Google's live 3D imagery, and only when asked.",
+        },
+        {
+          kind: "full",
+          aspect: "16 / 10",
+          image: {
+            src: "/work/field-day/phones.jpg",
+            alt: "Three Field Day phone screens: the home search, results filtered to foursomes, and a charity tournament page with Register with organizer pinned to the bottom",
+          },
+          caption:
+            "On a phone, the search stacks into one column, filters move into a sheet, and the event page keeps Register with organizer within reach.",
+        },
+        {
+          kind: "full",
+          aspect: "16 / 10",
+          image: {
+            src: "/work/field-day/teetimes.jpg",
+            alt: "Field Day tee times page, a day picker and the courses that book online, nearest first",
+          },
+          caption:
+            "Tee times: pick a day and the course, and its own tee sheet opens, right on the page where the course allows it and on its site where it doesn't.",
+        },
+      ],
+    },
+  },
 ];
 
 /**
