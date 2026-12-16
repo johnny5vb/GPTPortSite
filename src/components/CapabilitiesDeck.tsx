@@ -293,9 +293,7 @@ function Cover() {
           <h1 className="font-display text-[clamp(3.4rem,9vw,9rem)] leading-[1.02] tracking-[-0.045em] text-bone">
             Creative leadership,
             <br />
-            <em className="font-display-wonk text-green">
-              built for complexity.
-            </em>
+            built for complexity.
           </h1>
           <p className="mt-10 font-mono text-[12px] uppercase tracking-[0.28em] text-mute">
             {PROFILE.name} / {PROFILE.titleShort}
@@ -352,9 +350,7 @@ function Hello() {
           <h2 className="font-display text-[clamp(2.2rem,5.4vw,4.6rem)] leading-[1.05] tracking-[-0.04em] text-bone">
             I&apos;ve spent my career helping brands
             <br />
-            <em className="font-display-wonk text-green">
-              make sense of complexity.
-            </em>
+            make sense of complexity.
           </h2>
           <div className="grid grid-cols-2 gap-6 mt-8 max-w-[60ch]">
             {/* All four read from `SCALE` in career.ts, so the deck cannot
@@ -402,7 +398,7 @@ function Services() {
   return (
     <Slide id="services" num="03" label="Services">
       <h2 className="font-display text-[clamp(2.2rem,5.4vw,4.4rem)] leading-[1.05] tracking-[-0.04em] text-bone mb-12">
-        What we make. <em className="font-display-wonk text-green">Together.</em>
+        What we make. Together.
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-px bg-line border border-line rounded-lg overflow-hidden">
         {items.map((it) => (
@@ -443,7 +439,7 @@ function Work() {
   return (
     <Slide id="work" num="04" label="Selected Work">
       <h2 className="font-display text-[clamp(2.2rem,5.4vw,4.4rem)] leading-[1.05] tracking-[-0.04em] text-bone mb-10">
-        Selected <em className="font-display-wonk text-green">work.</em>
+        Selected work.
       </h2>
       <div className="grid grid-cols-2 gap-3 md:gap-5 flex-1">
         {PUBLISHED_PROJECTS.map((p) => (
@@ -507,9 +503,7 @@ function Cqap() {
           </p>
           <h2 className="mt-4 font-display text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.04] tracking-[-0.04em] text-bone">
             Review once.{" "}
-            <em className="font-display-wonk text-green">
-              Reuse the decision.
-            </em>
+            Reuse the decision.
           </h2>
           <p className="mt-5 text-bone/85 leading-relaxed">
             CQAP checks a piece against a library of brand and production
@@ -570,7 +564,7 @@ function Process() {
   return (
     <Slide id="process" num="06" label="Process">
       <h2 className="font-display text-[clamp(2.2rem,5.4vw,4.4rem)] leading-[1.05] tracking-[-0.04em] text-bone mb-10">
-        Four <em className="font-display-wonk text-green">principles.</em>
+        Four principles.
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-line border border-line rounded-lg overflow-hidden">
         {principles.map((p) => (
@@ -600,9 +594,7 @@ function Contact() {
           <h2 className="font-display text-[clamp(2.8rem,7.4vw,7rem)] leading-[1.02] tracking-[-0.045em] text-bone">
             Let&apos;s design something
             <br />
-            <em className="font-display-wonk text-green">
-              that actually works.
-            </em>
+            that actually works.
           </h2>
           <p className="mt-8 text-bone/85 text-lg leading-relaxed max-w-[48ch]">
             Brand identity, web design, packaging, or an AI-powered creative

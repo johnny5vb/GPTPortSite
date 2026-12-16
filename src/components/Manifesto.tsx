@@ -105,7 +105,7 @@ export default function Manifesto() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="t-display-lg whitespace-nowrap"
           >
-            How I <em className="font-display-wonk text-green">lead.</em>
+            How I lead.
           </motion.h2>
           <p className="mt-4 text-mute text-sm md:text-base leading-relaxed max-w-[70ch]">
             Leadership isn&apos;t only good ideas. It&apos;s setting a clear

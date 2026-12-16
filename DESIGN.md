@@ -130,6 +130,7 @@ The voice is quiet authority: confident, senior, direct. Rejected looks, all con
 
 **Key Characteristics:**
 - One serif family (Newsreader) for display and text, told apart by its optical-size axis, plus JetBrains Mono for labels.
+- Headlines carry emphasis by tone, never by hue: a dimmed setup clause before a full-strength payoff.
 - Warm near-black ground, one green accent, and bone-paper bands for the personal sections.
 - The work shown on neutral plates, never on a color wash.
 - Flat surfaces separated by tone and hairline borders, not shadows.
@@ -140,7 +141,7 @@ The voice is quiet authority: confident, senior, direct. Rejected looks, all con
 A darkroom palette: warm blacks that step up in lightness only, one sea-glass green, and bone for text and paper. Frontmatter keys match the CSS tokens in `src/app/globals.css`, so `colors.ink` is `--color-ink` and the Tailwind class `bg-ink`.
 
 ### Primary
-- **Sea Glass** (#3b9a7e, token `green`): the only accent. Section eyebrows, the italic accent word in headings, the primary button, the rule under the hero portrait, focus rings, text selection. 5.72:1 on Darkroom. **Sea Glass, bright** (#4fb593, `green-bright`) is the primary button's hover. **Sea Glass, deep** (#276b56, `green-dim`) is the accent on Bone grounds and in print.
+- **Sea Glass** (#3b9a7e, token `green`): the only accent. Section eyebrows, links, the primary button, the rule under the hero portrait, focus rings, text selection. Never a word inside a headline. 5.72:1 on Darkroom. **Sea Glass, bright** (#4fb593, `green-bright`) is the primary button's hover. **Sea Glass, deep** (#276b56, `green-dim`) is the accent on Bone grounds and in print.
 
 ### Neutral
 - **Darkroom** (#0c0b09, `ink`): the page ground. Every neutral carries a little red and yellow; only lightness moves across the ramp.
@@ -160,7 +161,7 @@ A darkroom palette: warm blacks that step up in lightness only, one sea-glass gr
 
 ## Typography
 
-**Display and Body Font:** Newsreader (fallback Georgia, serif), one family with an optical-size axis: `opsz` 60 for display, tight and high-contrast, and `opsz` 14 for text, with open apertures and sturdier strokes. The accent treatment `.font-display-wonk` is Newsreader's true italic, usually in Sea Glass, used for one word or phrase per heading.
+**Display and Body Font:** Newsreader (fallback Georgia, serif), one family with an optical-size axis: `opsz` 60 for display, tight and high-contrast, and `opsz` 14 for text, with open apertures and sturdier strokes. Headlines take emphasis by tone within one color: in a two-part headline the setup clause is wrapped in `.hl-lead` (Bone white at 48%, mixed from `--color-bone` so it holds on the light bands too) and the payoff stays full strength; short headings sit flat. `.font-display-wonk` (Newsreader's true italic) survives only for a few decorative moments in retired and `/lab` components and is not a headline treatment.
 
 **Label Font:** JetBrains Mono (fallback ui-monospace), uppercase and tracked, for labels, dates, stats, chips and button text. This is settled house style, not a template habit.
 
@@ -174,6 +175,8 @@ A darkroom palette: warm blacks that step up in lightness only, one sea-glass gr
 - **Body** (`t-body`, Bone white at 80%, 17px base, 1.65): running text, measure 52 to 70ch.
 - **Body, mute** (`t-body-mute`): secondary text and captions.
 - **Label** (`t-label`, 11px, 0.22em) and **Label, small** (`t-label-sm`, 10px, 0.18em): all mono annotation.
+
+**The Tone, Not Hue Rule.** Never set a headline word in italic and recolor it, and never underline-swipe it. That treatment was removed site-wide because it reads as an AI-generated site. Emphasis inside a headline comes from `.hl-lead` dimming the setup clause, nothing else.
 
 **The Ladder Rule.** Pick from these rungs. Don't write a new heading clamp, a new body opacity or a third label size; the site once had nine heading sizes on one page and read as a new hierarchy in every band. Deliberate one-off display moments are accents, not new rungs.
 
@@ -228,6 +231,7 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 
 ### Don't:
 - **Don't** add a second accent color, a gradient wash, or any color behind the work.
+- **Don't** set a headline word in italic Sea Glass, or any recolored italic, or give it an underline swipe; use `.hl-lead` on the setup clause instead.
 - **Don't** add drop shadows, boxed cards or arrows to stage a comparison.
 - **Don't** introduce another typeface, a new heading size or a new body opacity; use the ladder.
 - **Don't** write an em dash in visible copy, or use `·` or `•` as a separator.

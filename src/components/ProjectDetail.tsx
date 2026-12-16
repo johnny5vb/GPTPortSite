@@ -70,9 +70,7 @@ export default function ProjectDetail({ project, prev, next }: Props) {
               transition={{ duration: 0.9, delay: 0.1 }}
               className="mt-4 font-display text-2xl md:text-3xl leading-[1.2] tracking-[-0.02em] text-mute max-w-[40ch]"
             >
-              <em className="font-display-wonk text-green">
-                {project.oneLiner}
-              </em>
+              {project.oneLiner}
             </motion.p>
           </div>
 
@@ -96,6 +94,7 @@ export default function ProjectDetail({ project, prev, next }: Props) {
                 <Meta label="Tags" value={project.tags.join(" / ")} />
               </>
             )}
+            {project.externalUrl && <LiveLink href={project.externalUrl} />}
           </motion.div>
         </div>
 
@@ -502,7 +501,7 @@ function StandardBody({ project }: { project: Project }) {
               <h2 className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.08] tracking-[-0.035em] text-bone">
                 How the work
                 <br />
-                <em className="font-display-wonk text-green">came together.</em>
+                came together.
               </h2>
             </div>
           </div>
@@ -560,7 +559,7 @@ function StandardBody({ project }: { project: Project }) {
             </div>
             <div className="col-span-12 md:col-span-8">
               <h2 className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.08] tracking-[-0.035em] text-bone">
-                A few <em className="font-display-wonk text-green">favorites.</em>
+                A few favorites.
               </h2>
             </div>
           </div>
@@ -833,6 +832,35 @@ function WorkMomentView({
       </div>
       <Caption text={m.caption} />
     </motion.figure>
+  );
+}
+
+/** The last row of the hero's meta column: the live piece, opened in a new tab.
+ *  Shown as the bare domain so the reader knows where they're going. */
+function LiveLink({ href }: { href: string }) {
+  const host = href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  return (
+    <div className="grid grid-cols-[7.5rem_1fr] gap-3 border-t border-line pt-3">
+      <span className="text-mute">Live</span>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cursor="open"
+        className="group text-bone hover:text-green transition-colors normal-case tracking-[0.08em]"
+      >
+        {/* Long domains wrap at a dot, never mid-word. */}
+        {host.split(".").map((part, i) => (
+          <span key={i}>
+            {i > 0 && "."}
+            {i > 0 && <wbr />}
+            {part}
+          </span>
+        ))}
+        <ArrowUpRight className="ml-1.5 inline-block h-3.5 w-3.5 align-[-2px] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
   );
 }
 

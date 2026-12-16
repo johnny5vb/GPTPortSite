@@ -160,7 +160,7 @@ export default function CampaignFactory() {
           >
             One concept,
             <br />
-            <em className="font-display-wonk text-green">a hundred cuts.</em>
+            a hundred cuts.
           </motion.h2>
           <p className="mt-6 text-mute max-w-[60ch] leading-relaxed">
             One campaign idea fans out to social, print, motion, and web, all

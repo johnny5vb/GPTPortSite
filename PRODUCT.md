@@ -16,7 +16,7 @@ The personal portfolio of John Carman and the practice he runs, Carman Creative 
 
 ## Positioning
 
-Creative direction, and the systems that make it repeatable. The site pairs enterprise programs (a rebrand carried through an acquisition, a self-serve marketing platform, a Times Square campaign) with tools and films he built himself (CQAP, Pathway, Carman OS, Mara, A Visual History of Graphic Design). That pairing is the claim: taste plus the operational systems behind it. AI is a supporting advantage, the third descriptor, and never the headline.
+Creative direction, and the systems that make it repeatable. The site pairs enterprise programs (a rebrand carried through an acquisition, a self-serve marketing platform, a Times Square campaign) with tools and films he built himself (CQAP, Pathway, Carman OS, Mara, A Visual History of Graphic Design, Field Day). That pairing is the claim: taste plus the operational systems behind it. AI is a supporting advantage, the third descriptor, and never the headline.
 
 ## Operating Context
 
@@ -32,7 +32,7 @@ Name: Carman Creative, with the CC mark and wordmark in `public/brand/`. Voice: 
 
 ## Evidence on Hand
 
-Case studies with real assets in `public/work/<slug>/`: four leadership flagships (Beacon to Carelon, Marketing Bench, Stamp Out Stigma, CQAP), three independent client projects (Friends Rehab, Colony Coffee, Special Forces Trust) and five self-initiated systems and films (Pathway, Premier Friends Club, Carman OS, Mara, A Visual History of Graphic Design). Four more case studies are written and held back with `draft: true`. Two verified testimonials, stored verbatim in `src/lib/testimonials.ts`; entries marked `verified: false` never render. Career figures in `SCALE`, each published with its label. A résumé PDF at `public/john-carman-resume.pdf`, printed from `/resume` so the two match. Absent, and not to be fabricated: any metric John has not confirmed (these sit behind visible `TODO: Confirm` placeholders), any testimonial or quote not supplied by the person quoted, and the `john@carmancreative.com` mailbox, which must not be published until it exists.
+Case studies with real assets in `public/work/<slug>/`: four leadership flagships (Beacon to Carelon, Marketing Bench, Stamp Out Stigma, CQAP), three independent client projects (Friends Rehab, Colony Coffee, Special Forces Trust) and six self-initiated systems and films (Pathway, Premier Friends Club, Carman OS, Mara, A Visual History of Graphic Design, Field Day). Four more case studies are written and held back with `draft: true`. Two verified testimonials, stored verbatim in `src/lib/testimonials.ts`; entries marked `verified: false` never render. Career figures in `SCALE`, each published with its label. A résumé PDF at `public/john-carman-resume.pdf`, printed from `/resume` so the two match. Absent, and not to be fabricated: any metric John has not confirmed (these sit behind visible `TODO: Confirm` placeholders), any testimonial or quote not supplied by the person quoted, and the `john@carmancreative.com` mailbox, which must not be published until it exists.
 
 ## Product Principles
 

@@ -192,7 +192,7 @@ export default function StyleGuideTalksBack({ featured = false }: Props) {
           >
             Guidelines that
             <br />
-            <em className="font-display-wonk text-green">answer back.</em>
+            answer back.
           </motion.h2>
           <p className="mt-6 text-mute max-w-[58ch] leading-relaxed">
             A brand bible designers can talk to. Ask for a hero, a social card,
@@ -474,9 +474,7 @@ function LabCTA() {
           </p>
           <h3 className="font-display text-[clamp(1.8rem,4.4vw,3.6rem)] leading-[1.08] tracking-[-0.035em] text-bone">
             Style Guide is one of four.{" "}
-            <em className="font-display-wonk text-green">
-              See the rest.
-            </em>
+            See the rest.
           </h3>
           <p className="mt-4 text-mute max-w-[52ch] leading-relaxed">
             Brand-in-a-Day OS for new-brand launches. Campaign Factory for

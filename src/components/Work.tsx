@@ -32,7 +32,7 @@ export default function Work() {
               className="t-display-lg"
             >
               Selected{" "}
-              <em className="font-display-wonk text-green">work.</em>
+              work.
             </motion.h2>
           </VelocityHeading>
           <p className="mt-6 text-mute max-w-[70ch] leading-relaxed">
@@ -204,7 +204,7 @@ function SystemCard({ project, index }: { project: Project; index: number }) {
       >
         <div
           style={{ viewTransitionName: `project-${project.slug}` }}
-          className="relative w-28 sm:w-36 shrink-0 aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink"
+          className="relative w-28 sm:w-36 shrink-0 self-start aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink"
         >
           {project.cover && (
             <Image

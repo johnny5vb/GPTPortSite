@@ -36,9 +36,7 @@ export default function Intro() {
         >
           <h2 className="t-display-md max-w-[34ch]">
             Creative director working across brand,{" "}
-            <em className="font-display-wonk text-green">
-              creative operations, and design.
-            </em>
+            creative operations, and design.
           </h2>
           <p className="mt-6 text-bone/85 leading-relaxed max-w-[68ch]">
             I run Carman Creative and have spent about twenty years in brand and

@@ -75,7 +75,7 @@ export default function Services() {
             className="t-display-lg"
           >
             How I{" "}
-            <em className="font-display-wonk text-green">work.</em>
+            work.
           </motion.h2>
           <p className="mt-6 text-mute max-w-[54ch] leading-relaxed">
             Brand, digital, and creative-systems work, across four disciplines

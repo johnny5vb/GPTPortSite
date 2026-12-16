@@ -107,10 +107,17 @@ green-dim   #276b56   (print stylesheet only — green on white)
 Every neutral carries a little red and yellow so the ground reads as very
 dark brown-black rather than a switched-off screen; only lightness moves
 across the ramp. Fonts via CSS vars: `--font-display` and `--font-sans` both
-point at `--font-newsreader`; `--font-mono` is JetBrains Mono. The accent
-treatment `<em className="font-display-wonk text-green">…</em>` kept its
-class name but is now a **true italic** (Newsreader has one), not a variable
-axis trick. The green is hardcoded in ~18 files three ways — the token, SVG
+point at `--font-newsreader`; `--font-mono` is JetBrains Mono. **Headlines
+carry emphasis by tone, not hue (#93).** The old accent treatment set one
+phrase in `<em className="font-display-wonk text-green">` — serif italic,
+recoloured green, with an underline swipe in the hero — which is one of the
+clearest AI-site tells. It was removed everywhere. A two-part headline now
+dims its setup clause (`<span className="hl-lead">`, bone at 48%) and leaves
+the payoff full-strength; short headings sit flat. The green stays the brand
+accent but only in the mono eyebrows, links and UI, never inside a headline
+word. `.font-display-wonk` is still defined and still used for a few
+decorative italic moments in retired/lab components; it is not a headline
+treatment any more. The green is hardcoded in ~18 files three ways — the token, SVG
 `fill`s in `CCMark`/`CCWordmark`/`public/brand/*.svg`, and an `rgba()` in
 the `HeroIsolines` canvas — so a colour change is a sweep, not a token edit.
 Demo palettes (Atlas/Reservoir presets, Atelier severities, deck chart data)
@@ -126,7 +133,7 @@ and `projects.ts` palettes are **data**, not chrome, and stay put.
 | `/leadership` | `LeadershipPage` | Career context: experience, what John can lead, flagship case studies, leadership proof, testimonials, philosophy, résumé/contact CTAs. Neutral in tone since the copy-deck pass — it's background, not a pitch |
 | `/resume` | `ResumePage` | Print-friendly on-page résumé ("Print / Save as PDF"). No PDF committed yet — `PROFILE.resumePdf` is `null` with a TODO |
 | `/lab` | `LabPage` (renders all 4 AI systems with sticky tab nav) | AI & Creative Systems — status-labeled demos on *fictional* brands. **Unlinked since #79**: off the nav, out of the sitemap, and no longer in the footer either. The route still serves for anyone sent the link. The real AI work is the Systems shelf in Work |
-| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S04** (self-initiated, own shelf) — `premier-friends-club`, `carman-os`, `mara` (added in #88), `visual-history` (added in #89). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
+| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S06** (self-initiated, own shelf) — `pathway-dental` (moved off the leadership shelf), `premier-friends-club`, `carman-os`, `mara` (added in #88), `visual-history` (added in #89), `field-day` (added in #93). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
 | `/capabilities` | `CapabilitiesDeck` | Snap-scrolling capabilities deck, **six slides since #83** (cover, hello, services, selected work, process, contact). Unlinked from the site since #79; share the URL directly |
 
 Project data is sourced from `src/lib/projects.ts` (note: **`src/lib/`**, not
@@ -427,6 +434,10 @@ fresh.
   fake quotes on the live site.
 - **Do not** sound desperate or hustle-y. Tone is confident understatement.
 - **Do not** use `·` or `•` as separators. Use `/`.
+- **Do not** set a headline word in italic *and* a different colour (the old
+  `font-display-wonk text-green` accent, #93). That treatment reads as an
+  AI-generated site. Headlines carry emphasis by tone (`hl-lead` on the setup
+  clause); the green accent lives in the mono eyebrows, links and UI only.
 - **Do not** reintroduce h4/h5 inside decorative mockup cards.
 - **Do not** put `aria-label` on a bare `<span>` without a role.
 - **Do not** start motion elements at `opacity: 0` without considering
@@ -2377,7 +2388,84 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       exist, and the build is clean.
     - #28 and #90 describe the copies as they were; they're history now.
 
-93. **`DESIGN.md` and `PRODUCT.md` added at the repo root (2026-12-14).**
+93. **Field Day added as S06 (2026-12-16).** A self-initiated web app: a
+    golf tournament finder for Virginia Beach and Hampton Roads, live at
+    `field-day-golf.netlify.app` (source in `~/Developer/field-day`, local git,
+    no remote). Systems shelf, after A Visual History (S05). Assets in
+    `public/work/field-day/`: `cover.jpg` (home at 1200×900 CSS, ×2),
+    `home.jpg` 1.618, `tournaments.jpg` 1.21, `course.jpg` 1.108 (Heron Ridge,
+    the USGS aerial poster with the flyover buttons), `teetimes.jpg` 16/10,
+    all at 1440 CSS × 2, and `phones.jpg` 2400×1500 (home, foursome results
+    and an event page at 390×844 × 3, set on the app's green `#0a4230`).
+    - Captured from the live site with headless Chrome over CDP
+      (`Emulation.setDeviceMetricsOverride`); plain `--window-size` can't go
+      below about 500 px, so phone frames need the CDP route.
+    - **No Google 3D imagery anywhere in the case study.** The app's flyover
+      and hole tracer run on Google's live 3D Maps, whose tiles may not be
+      captured or exported. The course frame shows the poster, a public-domain
+      USGS NAIP aerial, before Watch flyover is pressed. Keep it that way if
+      the frames are ever redone. Site photos are Unsplash and Wikimedia.
+    - Figures are as of launch and were counted from the app's data on
+      2026-12-16: 40 upcoming tournaments from 11 organizers, 28 courses, 15
+      booking online, flyovers on 18, hole tracer on 13, one event posting
+      foursome entry. Listings drop off as they're played, so the copy says
+      "at launch" rather than presenting them as live counts.
+    - Team line, in the Carman OS form: "Concept, product decisions and
+      direction by John Carman; research, data and interface built with
+      Claude."
+
+94. **Case studies link to the live piece; shelf thumbnails hold 4:3
+    (2026-12-16).** Found checking Field Day on a phone.
+    - `externalUrl` was stored on nine projects but no component ever
+      rendered it, so no case study linked out. `ProjectDetail` now adds a
+      last "Live" row to the hero's meta column: the bare domain (wrapping
+      only at a dot), an arrow, a new tab with `noopener`. Before showing
+      them, every stored URL was opened: Colony Coffee, Spike's and Stamp Out
+      Stigma pointed at the old site's `/work/colonycoffee`, `/work/spikes`
+      and `/work/sos`, all 404 now, so those three values were deleted.
+      **CQAP's was removed on purpose** and replaced by a comment: the public
+      prototype still serves a real enterprise brand library (see the open
+      item under #86). Put it back only once that app is gated or seeded with
+      demo data. Linked now: FRP, Special Forces Trust, Premier Friends Club,
+      Carman OS, Field Day.
+    - `SystemCard` thumbnails had `aspect-[4/3]` but stretched to the card's
+      height (flex `align-items: stretch`), so on phones they ran from
+      134×152 to 134×302 and cropped covers at the sides; Field Day's lost the
+      left of its headline. `self-start` keeps every one at 4:3 (119×89 on a
+      360 px phone, 153×115 at 1280), so a 4:3 cover now shows whole.
+
+### Later session — headlines reworked off the AI tell
+
+95. **Killed the colored-italic headline accent.** The site set one phrase in
+    every headline as `<em className="font-display-wonk text-green">` — serif
+    italic, recoloured green, with an animated green underline swipe under the
+    hero line. That exact move (a recoloured italic word in a serif headline)
+    is now one of the most recognisable tells of an AI-generated site, and the
+    owner wanted it gone. Reworked to **Direction A: emphasis by tone, in one
+    colour.** A two-part headline dims its setup clause (`.hl-lead`, bone at
+    48% via `color-mix` on `--color-bone`, so it adapts to the light bands)
+    and leaves the payoff full-strength; short headings sit flat. The green
+    stays the brand accent but only in the mono eyebrows, links and UI, never
+    inside a headline word.
+    - A comparison artifact (current vs A tonal / B flat / C ink-rule, on the
+      real headlines in the real type) was built first; the owner picked A.
+    - The 27 `<em>` accents across 16 components were flattened by script
+      (`<em className="font-display-wonk text-green">X</em>` → `X`), then the
+      five live narrative headlines got the `hl-lead` setup-dim by hand: Hero
+      (also lost the underline swipe), About, ContactCTA, and the two
+      LeadershipPage headlines. Short headings (Work, Services, the
+      case-study `StandardBody` headings, the `/lab` and `/capabilities`
+      headings, the retired home components) are flat.
+    - `.font-display-wonk` is still defined and still used for a few
+      decorative italic moments in retired/lab components (the Manifesto
+      numeral, CampaignFactory labels); it is no longer a headline treatment.
+    - Verified on a dark ground (the hero reads setup-dim / payoff-full), the
+      light About band (same tonal step holds on cream through the token), and
+      a flat section heading ("Selected work."). `tsc` clean, build clean at
+      23 pages. The font itself (Newsreader) was kept — the tell was the
+      treatment, not the face.
+
+96. **`DESIGN.md` and `PRODUCT.md` added at the repo root (2026-12-14).**
     Both follow impeccable's formats (the google-labs design.md spec and
     impeccable's product schema), so design skills load them on their own
     before touching the site. `AGENTS.md` now tells every agent to read them
@@ -2399,13 +2487,15 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     - **`PRODUCT.md`** holds audience, purpose, positioning, voice, evidence
       and principles. It points back here for the title rules rather than
       restating them, so the two files can't drift.
-    - **This file's site map has fallen behind the code**, and `PRODUCT.md`
-      was written from the code: Pathway (`pathway-dental`) leads the
-      systems shelf as S01; Spike's K9 Fund and Atrómitos are drafted out
-      alongside EverMark and Workfront, leaving three published independents
-      (Friends Rehab, Colony, Special Forces Trust); two testimonials are
-      verified, not four; and `PROFILE.resumePdf` is a real file
-      (`/john-carman-resume.pdf`). The December design commits (light
-      editorial bands on About and Contact, the nav flip over them, the
-      framed case-study presentation) are reflected in `DESIGN.md` but have
-      no entries here yet.
+    - **`DESIGN.md` describes the headlines as #95 left them**: emphasis by
+      tone (`.hl-lead` on the setup clause, the payoff full-strength), Sea
+      Glass only in eyebrows, links and UI, and a "Tone, Not Hue" rule plus a
+      don't against the old italic green accent. It was drafted before #95
+      landed and corrected in the same merge, so it never shipped describing
+      the retired treatment.
+    - **This file still lags the code in three places**, and `PRODUCT.md`
+      was written from the code: Spike's K9 Fund and Atrómitos are drafted
+      out alongside EverMark and Workfront, leaving three published
+      independents (Friends Rehab, Colony, Special Forces Trust); two
+      testimonials are verified, not four; and `PROFILE.resumePdf` is a real
+      file (`/john-carman-resume.pdf`), not `null`.
