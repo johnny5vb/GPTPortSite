@@ -2402,3 +2402,23 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     - Team line, in the Carman OS form: "Concept, product decisions and
       direction by John Carman; research, data and interface built with
       Claude."
+
+94. **Case studies link to the live piece; shelf thumbnails hold 4:3
+    (2026-12-16).** Found checking Field Day on a phone.
+    - `externalUrl` was stored on nine projects but no component ever
+      rendered it, so no case study linked out. `ProjectDetail` now adds a
+      last "Live" row to the hero's meta column: the bare domain (wrapping
+      only at a dot), an arrow, a new tab with `noopener`. Before showing
+      them, every stored URL was opened: Colony Coffee, Spike's and Stamp Out
+      Stigma pointed at the old site's `/work/colonycoffee`, `/work/spikes`
+      and `/work/sos`, all 404 now, so those three values were deleted.
+      **CQAP's was removed on purpose** and replaced by a comment: the public
+      prototype still serves a real enterprise brand library (see the open
+      item under #86). Put it back only once that app is gated or seeded with
+      demo data. Linked now: FRP, Special Forces Trust, Premier Friends Club,
+      Carman OS, Field Day.
+    - `SystemCard` thumbnails had `aspect-[4/3]` but stretched to the card's
+      height (flex `align-items: stretch`), so on phones they ran from
+      134×152 to 134×302 and cropped covers at the sides; Field Day's lost the
+      left of its headline. `self-start` keeps every one at 4:3 (119×89 on a
+      360 px phone, 153×115 at 1280), so a 4:3 cover now shows whole.

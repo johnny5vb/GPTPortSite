@@ -961,7 +961,6 @@ export const PROJECTS: Project[] = [
     cover: "/work/colony-coffee/lineup.jpg",
     coverAspect: "16 / 9",
     gallery: [],
-    externalUrl: "https://www.carmancreative.com/work/colonycoffee",
     caseStudy: {
       overview: [
         { label: "Client", value: "Colony Coffee, Todd Mills" },
@@ -1104,7 +1103,6 @@ export const PROJECTS: Project[] = [
       { src: "/work/spikes-k9-fund/gallery-2.png", alt: "Spike's K9 Fund, the K9 Spike story" },
       { src: "/work/spikes-k9-fund/gallery-3.png", alt: "Spike's K9 Fund, the online shop" },
     ],
-    externalUrl: "https://www.carmancreative.com/work/spikes",
     caseStudy: {
       overview: [
         { label: "Client", value: "Spike's K9 Fund, Jim Hatch" },
@@ -1569,7 +1567,6 @@ export const PROJECTS: Project[] = [
     cover: "/work/stamp-out-stigma/card-timessquare-v2.jpg",
     coverAspect: "4 / 3",
     gallery: [],
-    externalUrl: "https://www.carmancreative.com/work/sos",
     roleSummary:
       "Led a national mental-health awareness campaign into Times Square.",
     caseStudy: {
@@ -1688,7 +1685,9 @@ export const PROJECTS: Project[] = [
     cover: "/work/cqap/cover-demo.jpg",
     coverAspect: "4 / 3",
     gallery: [],
-    externalUrl: "https://cqap.vercel.app/",
+    // No externalUrl: the public prototype at cqap.vercel.app still serves a
+    // real enterprise brand library (PROJECT.md #93). Link it once it is gated
+    // or seeded with demo data.
     caseStudy: {
       overview: [
         { label: "Project", value: "Self-initiated prototype" },

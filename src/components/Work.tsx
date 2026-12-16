@@ -204,7 +204,7 @@ function SystemCard({ project, index }: { project: Project; index: number }) {
       >
         <div
           style={{ viewTransitionName: `project-${project.slug}` }}
-          className="relative w-28 sm:w-36 shrink-0 aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink"
+          className="relative w-28 sm:w-36 shrink-0 self-start aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink"
         >
           {project.cover && (
             <Image
