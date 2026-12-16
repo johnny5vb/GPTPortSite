@@ -173,24 +173,13 @@ export default function Hero() {
             </motion.p>
 
             <h1 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1.04] tracking-[-0.04em] text-bone">
-              <Line delay={0.1}>Creative direction,</Line>
-              <Line delay={0.2}>and the systems that</Line>
-              <Line delay={0.3}>
-                <span className="relative font-display-wonk italic text-green">
-                  make it repeatable.
-                  <motion.span
-                    aria-hidden
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{
-                      duration: 1,
-                      ease: [0.16, 1, 0.3, 1],
-                      delay: 0.9,
-                    }}
-                    className="absolute left-0 right-0 -bottom-2 h-[3px] bg-green origin-left"
-                  />
-                </span>
+              <Line delay={0.1}>
+                <span className="hl-lead">Creative direction,</span>
               </Line>
+              <Line delay={0.2}>
+                <span className="hl-lead">and the systems that</span>
+              </Line>
+              <Line delay={0.3}>make it repeatable.</Line>
             </h1>
 
             <motion.p

@@ -70,9 +70,7 @@ export default function ProjectDetail({ project, prev, next }: Props) {
               transition={{ duration: 0.9, delay: 0.1 }}
               className="mt-4 font-display text-2xl md:text-3xl leading-[1.2] tracking-[-0.02em] text-mute max-w-[40ch]"
             >
-              <em className="font-display-wonk text-green">
-                {project.oneLiner}
-              </em>
+              {project.oneLiner}
             </motion.p>
           </div>
 
@@ -502,7 +500,7 @@ function StandardBody({ project }: { project: Project }) {
               <h2 className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.08] tracking-[-0.035em] text-bone">
                 How the work
                 <br />
-                <em className="font-display-wonk text-green">came together.</em>
+                came together.
               </h2>
             </div>
           </div>
@@ -560,7 +558,7 @@ function StandardBody({ project }: { project: Project }) {
             </div>
             <div className="col-span-12 md:col-span-8">
               <h2 className="font-display text-[clamp(2rem,5vw,4rem)] leading-[1.08] tracking-[-0.035em] text-bone">
-                A few <em className="font-display-wonk text-green">favorites.</em>
+                A few favorites.
               </h2>
             </div>
           </div>

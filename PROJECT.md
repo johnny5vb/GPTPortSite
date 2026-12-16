@@ -107,10 +107,17 @@ green-dim   #276b56   (print stylesheet only — green on white)
 Every neutral carries a little red and yellow so the ground reads as very
 dark brown-black rather than a switched-off screen; only lightness moves
 across the ramp. Fonts via CSS vars: `--font-display` and `--font-sans` both
-point at `--font-newsreader`; `--font-mono` is JetBrains Mono. The accent
-treatment `<em className="font-display-wonk text-green">…</em>` kept its
-class name but is now a **true italic** (Newsreader has one), not a variable
-axis trick. The green is hardcoded in ~18 files three ways — the token, SVG
+point at `--font-newsreader`; `--font-mono` is JetBrains Mono. **Headlines
+carry emphasis by tone, not hue (#93).** The old accent treatment set one
+phrase in `<em className="font-display-wonk text-green">` — serif italic,
+recoloured green, with an underline swipe in the hero — which is one of the
+clearest AI-site tells. It was removed everywhere. A two-part headline now
+dims its setup clause (`<span className="hl-lead">`, bone at 55%) and leaves
+the payoff full-strength; short headings sit flat. The green stays the brand
+accent but only in the mono eyebrows, links and UI, never inside a headline
+word. `.font-display-wonk` is still defined and still used for a few
+decorative italic moments in retired/lab components; it is not a headline
+treatment any more. The green is hardcoded in ~18 files three ways — the token, SVG
 `fill`s in `CCMark`/`CCWordmark`/`public/brand/*.svg`, and an `rgba()` in
 the `HeroIsolines` canvas — so a colour change is a sweep, not a token edit.
 Demo palettes (Atlas/Reservoir presets, Atelier severities, deck chart data)
@@ -427,6 +434,10 @@ fresh.
   fake quotes on the live site.
 - **Do not** sound desperate or hustle-y. Tone is confident understatement.
 - **Do not** use `·` or `•` as separators. Use `/`.
+- **Do not** set a headline word in italic *and* a different colour (the old
+  `font-display-wonk text-green` accent, #93). That treatment reads as an
+  AI-generated site. Headlines carry emphasis by tone (`hl-lead` on the setup
+  clause); the green accent lives in the mono eyebrows, links and UI only.
 - **Do not** reintroduce h4/h5 inside decorative mockup cards.
 - **Do not** put `aria-label` on a bare `<span>` without a role.
 - **Do not** start motion elements at `opacity: 0` without considering
@@ -2376,3 +2387,34 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       folder at all: Tailwind accepts the exclusion of a path that doesn't
       exist, and the build is clean.
     - #28 and #90 describe the copies as they were; they're history now.
+
+### Later session — headlines reworked off the AI tell
+
+93. **Killed the colored-italic headline accent.** The site set one phrase in
+    every headline as `<em className="font-display-wonk text-green">` — serif
+    italic, recoloured green, with an animated green underline swipe under the
+    hero line. That exact move (a recoloured italic word in a serif headline)
+    is now one of the most recognisable tells of an AI-generated site, and the
+    owner wanted it gone. Reworked to **Direction A: emphasis by tone, in one
+    colour.** A two-part headline dims its setup clause (`.hl-lead`, bone at
+    55% via `color-mix` on `--color-bone`, so it adapts to the light bands)
+    and leaves the payoff full-strength; short headings sit flat. The green
+    stays the brand accent but only in the mono eyebrows, links and UI, never
+    inside a headline word.
+    - A comparison artifact (current vs A tonal / B flat / C ink-rule, on the
+      real headlines in the real type) was built first; the owner picked A.
+    - The 27 `<em>` accents across 16 components were flattened by script
+      (`<em className="font-display-wonk text-green">X</em>` → `X`), then the
+      five live narrative headlines got the `hl-lead` setup-dim by hand: Hero
+      (also lost the underline swipe), About, ContactCTA, and the two
+      LeadershipPage headlines. Short headings (Work, Services, the
+      case-study `StandardBody` headings, the `/lab` and `/capabilities`
+      headings, the retired home components) are flat.
+    - `.font-display-wonk` is still defined and still used for a few
+      decorative italic moments in retired/lab components (the Manifesto
+      numeral, CampaignFactory labels); it is no longer a headline treatment.
+    - Verified on a dark ground (the hero reads setup-dim / payoff-full), the
+      light About band (same tonal step holds on cream through the token), and
+      a flat section heading ("Selected work."). `tsc` clean, build clean at
+      23 pages. The font itself (Newsreader) was kept — the tell was the
+      treatment, not the face.

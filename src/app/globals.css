@@ -206,6 +206,15 @@
     color: var(--color-mute);
   }
 
+  /* Headline lead-in: the setup clause of a two-part headline, stepped down
+     from the full-strength payoff that follows it. This is how a headline
+     carries emphasis now — by tone, within one color — replacing the old
+     colored-italic accent word. Reads through --color-bone, so it adapts to
+     the light editorial bands without new markup. */
+  .hl-lead {
+    color: color-mix(in srgb, var(--color-bone) 55%, transparent);
+  }
+
   /* Two mono label sizes, replacing ten near-identical recipes. */
   .t-label {
     font-family: var(--font-mono), ui-monospace, monospace;

@@ -32,7 +32,7 @@ export default function Work() {
               className="t-display-lg"
             >
               Selected{" "}
-              <em className="font-display-wonk text-green">work.</em>
+              work.
             </motion.h2>
           </VelocityHeading>
           <p className="mt-6 text-mute max-w-[70ch] leading-relaxed">

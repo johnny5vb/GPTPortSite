@@ -154,7 +154,7 @@ export default function DesignSystemLab() {
           >
             One source of truth.
             <br />
-            <em className="font-display-wonk text-green">A hundred screens.</em>
+            A hundred screens.
           </motion.h2>
           <p className="mt-6 text-mute max-w-[58ch] leading-relaxed">
             Brand-in-a-Day OS turns one brand file into everything else. Start with

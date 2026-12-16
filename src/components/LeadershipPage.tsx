@@ -122,10 +122,8 @@ export default function LeadershipPage() {
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
               className="t-display-xl"
             >
-              Creative leadership built inside{" "}
-              <em className="font-display-wonk text-green">
-                complex organizations.
-              </em>
+              <span className="hl-lead">Creative leadership built inside</span>{" "}
+              complex organizations.
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -303,9 +301,9 @@ export default function LeadershipPage() {
               // Contact
             </p>
             <h2 className="t-display-lg">
-              Happy to talk about
+              <span className="hl-lead">Happy to talk about</span>
               <br />
-              <em className="font-display-wonk text-green">any of it.</em>
+              any of it.
             </h2>
           </div>
           <div className="col-span-12 md:col-span-4 md:text-right flex flex-wrap md:justify-end gap-3">

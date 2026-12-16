@@ -44,7 +44,7 @@ export default function AISystemsTeaser() {
             className="t-display-lg"
           >
             AI that helps teams{" "}
-            <em className="font-display-wonk text-green">move faster.</em>
+            move faster.
           </motion.h2>
           <p className="mt-6 text-mute max-w-[58ch] leading-relaxed">
             I use AI to help teams explore ideas faster, hold brand consistency,

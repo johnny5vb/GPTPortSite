@@ -350,7 +350,7 @@ export default function Atelier() {
           >
             A senior eye on
             <br />
-            <em className="font-display-wonk text-green">every draft.</em>
+            every draft.
           </motion.h2>
           <p className="mt-6 text-mute max-w-[60ch] leading-relaxed">
             A custom GPT trained on your design system and house point-of-view.

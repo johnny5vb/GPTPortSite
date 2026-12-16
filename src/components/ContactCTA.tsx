@@ -60,9 +60,9 @@ export default function ContactCTA() {
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="t-display-lg"
           >
-            Let&apos;s make the work,
+            <span className="hl-lead">Let&apos;s make the work,</span>
             <br />
-            <em className="font-display-wonk text-green">and the team, better.</em>
+            and the team, better.
           </motion.h2>
         </VelocityHeading>
 

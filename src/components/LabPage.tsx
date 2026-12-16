@@ -114,7 +114,7 @@ export default function LabPage() {
             >
               Modern tools,
               <br />
-              <em className="font-display-wonk text-green">classical taste.</em>
+              classical taste.
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -234,7 +234,7 @@ export default function LabPage() {
             <h2 className="font-display text-[clamp(2.2rem,5.4vw,4.6rem)] leading-[1.08] tracking-[-0.04em] text-bone">
               Poke around, break things,
               <br />
-              <em className="font-display-wonk text-green">tell me what to build next.</em>
+              tell me what to build next.
             </h2>
             <p className="mt-6 text-bone/85 leading-relaxed max-w-[52ch]">
               This corner is for experiments, mine, and more to come. If one

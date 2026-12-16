@@ -63,9 +63,7 @@ export default function Showpiece({
             {project.title}
             <span className="text-green">.</span>
             <br />
-            <em className="font-display-wonk text-green">
-              {project.oneLiner}
-            </em>
+            {project.oneLiner}
           </motion.h2>
         </div>
       </header>

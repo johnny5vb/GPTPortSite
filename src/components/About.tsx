@@ -107,11 +107,9 @@ export default function About() {
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className="t-display-lg"
           >
-            Creative direction,
+            <span className="hl-lead">Creative direction,</span>
             <br />
-            <em className="font-display-wonk text-green">
-              built for complexity.
-            </em>
+            built for complexity.
           </motion.h2>
 
           {/* Proof row — only numbers that are defensible from the record, and
