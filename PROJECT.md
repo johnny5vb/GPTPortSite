@@ -133,7 +133,7 @@ and `projects.ts` palettes are **data**, not chrome, and stay put.
 | `/leadership` | `LeadershipPage` | Career context: experience, what John can lead, flagship case studies, leadership proof, testimonials, philosophy, résumé/contact CTAs. Neutral in tone since the copy-deck pass — it's background, not a pitch |
 | `/resume` | `ResumePage` | Print-friendly on-page résumé ("Print / Save as PDF"). No PDF committed yet — `PROFILE.resumePdf` is `null` with a TODO |
 | `/lab` | `LabPage` (renders all 4 AI systems with sticky tab nav) | AI & Creative Systems — status-labeled demos on *fictional* brands. **Unlinked since #79**: off the nav, out of the sitemap, and no longer in the footer either. The route still serves for anyone sent the link. The real AI work is the Systems shelf in Work |
-| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S04** (self-initiated, own shelf) — `premier-friends-club`, `carman-os`, `mara` (added in #88), `visual-history` (added in #89). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
+| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S06** (self-initiated, own shelf) — `pathway-dental` (moved off the leadership shelf), `premier-friends-club`, `carman-os`, `mara` (added in #88), `visual-history` (added in #89), `field-day` (added in #93). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
 | `/capabilities` | `CapabilitiesDeck` | Snap-scrolling capabilities deck, **six slides since #83** (cover, hello, services, selected work, process, contact). Unlinked from the site since #79; share the URL directly |
 
 Project data is sourced from `src/lib/projects.ts` (note: **`src/lib/`**, not
@@ -2388,9 +2388,55 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       exist, and the build is clean.
     - #28 and #90 describe the copies as they were; they're history now.
 
+93. **Field Day added as S06 (2026-12-16).** A self-initiated web app: a
+    golf tournament finder for Virginia Beach and Hampton Roads, live at
+    `field-day-golf.netlify.app` (source in `~/Developer/field-day`, local git,
+    no remote). Systems shelf, after A Visual History (S05). Assets in
+    `public/work/field-day/`: `cover.jpg` (home at 1200×900 CSS, ×2),
+    `home.jpg` 1.618, `tournaments.jpg` 1.21, `course.jpg` 1.108 (Heron Ridge,
+    the USGS aerial poster with the flyover buttons), `teetimes.jpg` 16/10,
+    all at 1440 CSS × 2, and `phones.jpg` 2400×1500 (home, foursome results
+    and an event page at 390×844 × 3, set on the app's green `#0a4230`).
+    - Captured from the live site with headless Chrome over CDP
+      (`Emulation.setDeviceMetricsOverride`); plain `--window-size` can't go
+      below about 500 px, so phone frames need the CDP route.
+    - **No Google 3D imagery anywhere in the case study.** The app's flyover
+      and hole tracer run on Google's live 3D Maps, whose tiles may not be
+      captured or exported. The course frame shows the poster, a public-domain
+      USGS NAIP aerial, before Watch flyover is pressed. Keep it that way if
+      the frames are ever redone. Site photos are Unsplash and Wikimedia.
+    - Figures are as of launch and were counted from the app's data on
+      2026-12-16: 40 upcoming tournaments from 11 organizers, 28 courses, 15
+      booking online, flyovers on 18, hole tracer on 13, one event posting
+      foursome entry. Listings drop off as they're played, so the copy says
+      "at launch" rather than presenting them as live counts.
+    - Team line, in the Carman OS form: "Concept, product decisions and
+      direction by John Carman; research, data and interface built with
+      Claude."
+
+94. **Case studies link to the live piece; shelf thumbnails hold 4:3
+    (2026-12-16).** Found checking Field Day on a phone.
+    - `externalUrl` was stored on nine projects but no component ever
+      rendered it, so no case study linked out. `ProjectDetail` now adds a
+      last "Live" row to the hero's meta column: the bare domain (wrapping
+      only at a dot), an arrow, a new tab with `noopener`. Before showing
+      them, every stored URL was opened: Colony Coffee, Spike's and Stamp Out
+      Stigma pointed at the old site's `/work/colonycoffee`, `/work/spikes`
+      and `/work/sos`, all 404 now, so those three values were deleted.
+      **CQAP's was removed on purpose** and replaced by a comment: the public
+      prototype still serves a real enterprise brand library (see the open
+      item under #86). Put it back only once that app is gated or seeded with
+      demo data. Linked now: FRP, Special Forces Trust, Premier Friends Club,
+      Carman OS, Field Day.
+    - `SystemCard` thumbnails had `aspect-[4/3]` but stretched to the card's
+      height (flex `align-items: stretch`), so on phones they ran from
+      134×152 to 134×302 and cropped covers at the sides; Field Day's lost the
+      left of its headline. `self-start` keeps every one at 4:3 (119×89 on a
+      360 px phone, 153×115 at 1280), so a 4:3 cover now shows whole.
+
 ### Later session — headlines reworked off the AI tell
 
-93. **Killed the colored-italic headline accent.** The site set one phrase in
+95. **Killed the colored-italic headline accent.** The site set one phrase in
     every headline as `<em className="font-display-wonk text-green">` — serif
     italic, recoloured green, with an animated green underline swipe under the
     hero line. That exact move (a recoloured italic word in a serif headline)
