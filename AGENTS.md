@@ -12,3 +12,11 @@ constraints, and the recent change log. Keep it up to date as the site
 evolves.
 
 @PROJECT.md
+
+# Design and product context
+
+Before any visual or copy work, read `DESIGN.md` (the visual system: tokens,
+type ladder, components, and the do's and don'ts) and `PRODUCT.md` (who the
+site is for, its voice, and what may and may not be claimed). Design skills
+such as impeccable load both automatically. Keep them in step with the site:
+a token, component or rule that changes in code changes there too.

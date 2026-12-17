@@ -2494,3 +2494,38 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       a flat section heading ("Selected work."). `tsc` clean, build clean at
       23 pages. The font itself (Newsreader) was kept — the tell was the
       treatment, not the face.
+
+96. **`DESIGN.md` and `PRODUCT.md` added at the repo root (2026-12-14).**
+    Both follow impeccable's formats (the google-labs design.md spec and
+    impeccable's product schema), so design skills load them on their own
+    before touching the site. `AGENTS.md` now tells every agent to read them
+    before visual or copy work, and `CLAUDE.md` gained one line: go straight
+    to the design skill for visual tasks, and use superpowers' brainstorming
+    only for multi-step builds.
+    - **`DESIGN.md`** sets the North Star as **"The Monograph"** and names
+      the palette **Darkroom** (`ink`), **Sea Glass** (`green`) and **Bone**
+      (the light-band ground, with `bone` as the text white on Darkroom).
+      Frontmatter keys match the CSS tokens, so `colors.ink` is
+      `--color-ink`. It records the `t-*` type ladder, the `.section-light`
+      token flip, the one shadow, the radii, the components and a do's and
+      don'ts list drawn from this file's history.
+    - **Settled, per the owner, and marked so critiques leave them alone:**
+      mono uppercase labels, the dark ground with one green, and the reveal
+      on scroll. **Section eyebrows are deliberately not settled**:
+      critiques may flag them and propose alternatives, but no change
+      removes them as a side effect, and the rail numbering moves with them.
+    - **`PRODUCT.md`** holds audience, purpose, positioning, voice, evidence
+      and principles. It points back here for the title rules rather than
+      restating them, so the two files can't drift.
+    - **`DESIGN.md` describes the headlines as #95 left them**: emphasis by
+      tone (`.hl-lead` on the setup clause, the payoff full-strength), Sea
+      Glass only in eyebrows, links and UI, and a "Tone, Not Hue" rule plus a
+      don't against the old italic green accent. It was drafted before #95
+      landed and corrected in the same merge, so it never shipped describing
+      the retired treatment.
+    - **This file still lags the code in three places**, and `PRODUCT.md`
+      was written from the code: Spike's K9 Fund and Atrómitos are drafted
+      out alongside EverMark and Workfront, leaving three published
+      independents (Friends Rehab, Colony, Special Forces Trust); two
+      testimonials are verified, not four; and `PROFILE.resumePdf` is a real
+      file (`/john-carman-resume.pdf`), not `null`.
