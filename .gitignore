@@ -43,9 +43,11 @@ yarn-error.log*
 .netlify/
 
 # Claude Code session state — never commit, except checked-in skills
+# and the project permission allowlist (safe command patterns, no secrets)
 .claude/*
 !.claude/skills/
 !.claude/skills/**
+!.claude/settings.json
 
 # typescript
 *.tsbuildinfo

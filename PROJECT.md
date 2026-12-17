@@ -413,6 +413,36 @@ for class names. (This sentence is now safe because md is excluded.)
 Don't run `netlify deploy` and a foreground build at the same time — start
 fresh.
 
+### Hand-off and auto-deploy (standing authorization, set with the owner)
+
+The owner wants to hand over a project and have it go live with no extra
+clicks. So, **when he hands you work for the site, wire it in, run
+`npx tsc --noEmit` and `npm run build`, and if both pass, `git push origin
+main` (which deploys) without stopping to ask.** This is durable
+authorization, not a per-push go-ahead.
+
+Guardrails that still hold:
+- **Build gate.** Never push a red build. If `tsc` or `build` fails, stop,
+  say what broke, and fix it before pushing — "frictionless" never means
+  "ship broken."
+- **Always report what went live** (commit + what changed), and verify the
+  Netlify deploy (`get-project` → `get-deploy-for-site`: `state: ready`,
+  `commit_ref` matches, secret scan empty). The apex `carmancreative.com`
+  is on the env allowlist for a live `curl` check.
+- **Stop and ask only** when something is genuinely ambiguous (a real
+  content/positioning judgment, a confidentiality call, a destructive or
+  hard-to-reverse change) or a standing "do not" rule is in play. The copy
+  and confidentiality rules in this file are not waived by this authorization.
+- **Merge, don't clobber.** If a push is rejected because `main` moved,
+  follow the fetch + `git merge --no-edit origin/main` protocol, rebuild,
+  push again, and say so.
+
+Routine commands (git add/commit/push/fetch/merge/checkout, `npm run build`,
+`npx tsc`, `npm run lint`, fetching `carmancreative.com`) are pre-approved in
+`.claude/settings.json` so they don't re-prompt each session. A brand-new
+external host (e.g. a client site to screenshot) still needs a one-time
+network-allowlist approval — that one can't be pre-authorized.
+
 ---
 
 ## Critical "do not" list
