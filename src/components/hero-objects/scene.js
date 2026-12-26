@@ -3,7 +3,7 @@
  * prototype: each piece is built procedurally or extruded from a traced mark
  * (public/hero/logos-*.json), hangs on a spring to its slot on a diagonal, and
  * reacts to hover, drag and scroll. On hover the dentures chatter, the keys
- * jangle and the Colony mug tips and spills; reduced motion keeps them still.
+ * jangle and the Colony mug tips and pours; reduced motion keeps them still.
  * Mounted and torn down by HeroObjects.tsx.
  */
 import * as THREE from 'three';
@@ -224,7 +224,7 @@ function mugObject() {
   const enamel = { roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.1 };
   const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, h, 96, 1, true, Math.PI, Math.PI * 2), new THREE.MeshPhysicalMaterial({ map: tex, ...enamel }));
   const inside = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.94, h, 96, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xf6f3ec, side: THREE.BackSide, ...enamel }));
-  const coffee = new THREE.Mesh(new THREE.CircleGeometry(r * 0.96, 64), new THREE.MeshPhysicalMaterial({ color: 0x2b170e, roughness: 0.15, clearcoat: 1 }));
+  const coffee = new THREE.Mesh(new THREE.CircleGeometry(r * 0.96, 64), new THREE.MeshPhysicalMaterial({ color: 0x2b170e, roughness: 0.2, clearcoat: 0.5, envMapIntensity: 0.4 }));
   coffee.rotation.x = -Math.PI / 2; coffee.position.y = h * 0.36;
   const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, 0.013, 12, 96), new THREE.MeshStandardMaterial({ color: 0x1a1d22, metalness: 0.4, roughness: 0.35 }));
   rim.rotation.x = Math.PI / 2; rim.position.y = h / 2;
@@ -235,38 +235,99 @@ function mugObject() {
   g.rotation.set(0.32, -0.5, 0);
   const tip = new THREE.Group(); tip.add(g);
   const wrap = new THREE.Group(); wrap.add(tip);
-  // hover spill: the mug tips and drops of coffee pour from the lowest point of
-  // the rim, falling under gravity in world space
-  const dropGeo = new THREE.SphereGeometry(1, 10, 8), dropMat = new THREE.MeshPhysicalMaterial({ color: 0x3a1d0e, roughness: 0.12, clearcoat: 1 });
-  const drops = Array.from({ length: 120 }, () => { const m = new THREE.Mesh(dropGeo, dropMat); m.visible = false; m.castShadow = true; scene.add(m); return { m, v: new V3(), life: 0, r: 0 }; });
-  const rimPts = Array.from({ length: 16 }, (_, k) => new V3(Math.cos(k / 16 * Math.PI * 2) * r, h / 2, Math.sin(k / 16 * Math.PI * 2) * r));
-  const lip = new V3(), top = new V3(), tmp = new V3();
-  let emit = 0, nextDrop = 0;
+  // hover pour: the mug tips and splashes coffee from the lowest point of the
+  // rim, one gush at a time. The liquid is a single glossy ribbon built each
+  // frame through ballistic points: it thins as it falls, breaks where it
+  // stretches, and the surface inside stays level as the mug tips.
+  const liquid = new THREE.MeshPhysicalMaterial({ color: 0x2a1609, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3 });
+  const MAXP = 220, SEG = 10;
+  const pos = new Float32Array(MAXP * SEG * 3), idx = new Uint16Array(MAXP * SEG * 6);
+  const sgeo = new THREE.BufferGeometry();
+  sgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  sgeo.setIndex(new THREE.BufferAttribute(idx, 1).setUsage(THREE.DynamicDrawUsage));
+  const stream = new THREE.Mesh(sgeo, liquid); stream.frustumCulled = false; stream.castShadow = true; scene.add(stream);
+  const rimPts = Array.from({ length: 72 }, (_, k) => new V3(Math.cos(k / 72 * Math.PI * 2) * r * 0.99, h / 2, Math.sin(k / 72 * Math.PI * 2) * r * 0.99));
+  const lip = new V3(), lipS = new V3(), top = new V3(), tmp = new V3(), lipP = new V3(), vP = new V3();
+  const T = new V3(), N = new V3(), B = new V3(), Z = new V3(0, 0, 1);
+  let chains = [], open = null, clock = 0, eacc = 0;
+  const EDT = 1 / 90;
+  const GUSH = 0.42, EVERY = 1.15;
   wrap.userData.anim = (t, hv, dt) => {
-    tip.rotation.z = hv * (0.6 + 0.04 * Math.sin(t * 8));
-    coffee.position.y = h * 0.36 + hv * 0.012 * Math.sin(t * 11);
-    if (hv > 0.55) {
-      wrap.updateMatrixWorld(true);
-      emit += dt * 95;
-      while (emit >= 1) {
-        emit -= 1;
-        let lo = Infinity;
-        for (const q of rimPts) { g.localToWorld(tmp.copy(q)); if (tmp.y < lo) { lo = tmp.y; lip.copy(tmp); } }
-        g.localToWorld(top.set(0, h / 2, 0));
-        const d = drops[nextDrop++ % drops.length], s = wrap.scale.x;
-        d.r = s * (0.009 + Math.random() * 0.009); d.life = 1.2;
-        d.m.position.copy(lip).add(tmp.set((Math.random() - 0.5) * 0.012, 0, (Math.random() - 0.5) * 0.012));
-        d.v.subVectors(lip, top).normalize().multiplyScalar(s * (0.95 + Math.random() * 0.25));
-        d.v.y += 0.2 + Math.random() * 0.08; d.v.x += (Math.random() - 0.5) * 0.05; d.v.z += (Math.random() - 0.5) * 0.05;
-        d.m.visible = true;
+    clock = hv > 0.5 ? clock + dt : 0;
+    const ph = clock % EVERY, env = hv > 0.5 && clock > 0.25 && ph < GUSH ? Math.sin(Math.PI * ph / GUSH) : 0;
+    tip.rotation.z = hv * 0.6 + env * 0.09;
+    wrap.updateMatrixWorld(true);
+    // the surface rises toward the lip and sloshes with each splash (a truly
+    // level surface would sit edge-on to the camera and the mug would read empty)
+    coffee.position.y = h * (0.36 + hv * 0.07) + env * 0.014;
+    coffee.rotation.set(-Math.PI / 2 + env * 0.12, 0, 0);
+    const s = wrap.scale.x, r0 = s * 0.075;
+    // integrate, cull, break where stretched
+    const next = [];
+    for (const c of chains) {
+      // exact ballistic arc from where each point left the lip: smooth at any frame rate
+      for (const q of c) { q.age += dt; q.p.copy(q.p0).addScaledVector(q.v, q.age); q.p.y -= 2.6 * q.age * q.age; }
+      let cur = [];
+      for (let k = 0; k < c.length; k++) {
+        const q = c[k];
+        if (q.age > 1.8 || q.p.y < -view.hh - 1) { if (cur.length) next.push(cur); cur = []; continue; }
+        if (cur.length && q.p.distanceTo(cur[cur.length - 1].p) > r0 * 4) { next.push(cur); cur = []; }
+        cur.push(q);
       }
+      if (cur.length) next.push(cur);
+      if (c === open) open = next.length && next[next.length - 1].includes(c[c.length - 1]) ? next[next.length - 1] : null;
     }
-    for (const d of drops) {
-      if (!d.m.visible) continue;
-      d.life -= dt; d.v.y -= 7.5 * dt; d.m.position.addScaledVector(d.v, dt);
-      d.m.scale.set(d.r, d.r * (1.4 + Math.min(2.6, Math.abs(d.v.y) * 0.7)), d.r).multiplyScalar(Math.min(1, d.life / 0.35));
-      if (d.life <= 0) d.m.visible = false;
+    chains = next;
+    // emit (after integrating, so new points start exactly at the lip)
+    if (env > 0.04) {
+      let lo = Infinity;
+      for (const q of rimPts) { g.localToWorld(tmp.copy(q)); if (tmp.y < lo) { lo = tmp.y; lip.copy(tmp); } }
+      // smooth the pour point so the stream doesn't kink as the lip moves
+      if (!open) lipS.copy(lip); else lipS.lerp(lip, Math.min(1, dt * 10));
+      lip.copy(lipS);
+      g.localToWorld(top.set(0, h / 2, 0));
+      const out = tmp.subVectors(lip, top); out.y = 0; out.normalize();
+      const v0 = out.multiplyScalar(s * (0.55 + 0.5 * env)); v0.y += s * 0.35 * env; v0.z += s * 0.12;
+      if (!open) { open = []; chains.push(open); lipP.copy(lip); vP.copy(v0); }
+      // emit on a fixed clock, so the stream is equally continuous at any frame
+      // rate; each point is advanced by the time since it left the lip
+      eacc += dt;
+      while (eacc >= EDT) {
+        eacc -= EDT;
+        // blend the pour point and speed across the frame, so a moving mug
+        // draws a smooth stream instead of a staircase
+        const f = Math.min(1, Math.max(0, 1 - eacc / Math.max(dt, 1e-4)));
+        const p0 = lipP.clone().lerp(lip, f), v = vP.clone().lerp(v0, f), p = p0.clone().addScaledVector(v, eacc); p.y -= 2.6 * eacc * eacc;
+        open.push({ p0, p, v, age: eacc, w: env });
+      }
+      lipP.copy(lip); vP.copy(v0);
+    } else { open = null; eacc = 0; }
+    // rebuild the ribbon
+    let vp = 0, ip = 0, used = 0;
+    for (const c of chains) {
+      if (c.length < 2 || used + c.length > MAXP) continue;
+      const base = used;
+      for (let k = 0; k < c.length; k++) {
+        const a = c[Math.max(0, k - 1)].p, b = c[Math.min(c.length - 1, k + 1)].p;
+        T.subVectors(b, a); if (T.lengthSq() < 1e-10) T.set(0, -1, 0); T.normalize();
+        N.crossVectors(T, Z); if (N.lengthSq() < 1e-6) N.set(1, 0, 0); N.normalize(); B.crossVectors(T, N);
+        const gap = Math.max(c[Math.min(c.length - 1, k + 1)].p.distanceTo(c[Math.max(0, k - 1)].p) / 2, 1e-4);
+        let rad = r0 * (0.35 + 0.65 * c[k].w) * Math.max(0.32, Math.sqrt(Math.min(1, (s * 0.006) / gap)));
+        if (k === 0 || k === c.length - 1) rad *= 0.45;
+        for (let j = 0; j < SEG; j++) {
+          const ang = j / SEG * Math.PI * 2, cx = Math.cos(ang) * rad, sy = Math.sin(ang) * rad;
+          pos[vp++] = c[k].p.x + N.x * cx + B.x * sy; pos[vp++] = c[k].p.y + N.y * cx + B.y * sy; pos[vp++] = c[k].p.z + N.z * cx + B.z * sy;
+        }
+        if (k) for (let j = 0; j < SEG; j++) {
+          const a0 = (base + k - 1) * SEG + j, a1 = (base + k - 1) * SEG + (j + 1) % SEG, b0 = a0 + SEG, b1 = a1 + SEG;
+          idx[ip++] = a0; idx[ip++] = b0; idx[ip++] = a1; idx[ip++] = a1; idx[ip++] = b0; idx[ip++] = b1;
+        }
+      }
+      used += c.length;
     }
+    sgeo.setDrawRange(0, ip);
+    stream.visible = ip > 0;
+    if (ip) { sgeo.attributes.position.needsUpdate = true; sgeo.index.needsUpdate = true; sgeo.computeVertexNormals(); sgeo.computeBoundingSphere(); }
   };
   return wrap;
 }
