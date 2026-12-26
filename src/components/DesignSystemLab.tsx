@@ -32,7 +32,7 @@ const THEMES: Theme[] = [
     surface: "#1a1e1d",
     ink: "#f5f4ef",
     mute: "#bfc3c0",
-    accent: "#1cb791",
+    accent: "#4fb593",
     accent2: "#f46b43",
     font: "var(--font-sans)",
     display: "var(--font-display)",

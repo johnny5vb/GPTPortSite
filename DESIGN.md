@@ -4,11 +4,11 @@ description: The portfolio of John Carman and the practice he runs, presented as
 colors:
   chalk: "#f5f4ef"
   carbon: "#202524"
-  seafoam: "#1cb791"
+  seafoam: "#3b9a7e"
   vermilion: "#f46b43"
   oat: "#e8dcc8"
   white: "#ffffff"
-  seafoam-ink: "#137d63"
+  seafoam-ink: "#2f7b65"
   vermilion-ink: "#c8370c"
   ink: "#f5f4ef"
   ink-2: "#ffffff"
@@ -17,13 +17,14 @@ colors:
   bone: "#202524"
   mute: "#5e6461"
   mute-2: "#646a67"
-  green: "#137d63"
+  green: "#2f7b65"
   accent: "#c8370c"
   dark-ink-2: "#252a29"
+  dark-green: "#4fb593"
   dark-line: "#353b39"
   dark-mute: "#a3a8a4"
   oat-mute: "#575d5a"
-  oat-green: "#116d56"
+  oat-green: "#296b57"
   oat-accent: "#b2300a"
 typography:
   hero:
@@ -147,7 +148,7 @@ The voice is quiet authority: confident, senior, direct. Rejected looks, all con
 Six brand colors, applied roughly 50% Chalk and warm neutrals, 30% Carbon, 15% Seafoam and 5% Vermilion, with Oat and White in support. These are guidelines, not quotas. Frontmatter keys match the CSS tokens in `src/app/globals.css`, so `colors.chalk` is `--color-chalk` and the Tailwind class `bg-chalk`.
 
 ### Brand
-- **Carman Seafoam** (#1cb791, `seafoam`): the original brand green, from the CC mark artwork. The signature: logo and marks, the primary button, the hero wordmark, the résumé feature panel, small graphic details. Never tint, lighten, resaturate or approximate it.
+- **Carman Seafoam** (#3b9a7e, `seafoam`): the brand green, a slightly deeper take on the CC mark artwork's #1cb791, chosen by the owner because the artwork value reads too bright on screen. The signature: logo and marks, the primary button, the hero wordmark, the résumé feature panel, small graphic details. Never tint, lighten, resaturate or approximate it.
 - **Vermilion** (#f46b43, `vermilion`): the expressive accent. Section numbers, nav numbers and the active-nav underline, the section-rail dot, scroll progress, directional arrows on hover, the primary button's hover, and one piece of headline punctuation (the hero's comma, the contact headline's full stop). It never competes with Seafoam for recognition and never fills a large area.
 - **Chalk** (#f5f4ef, `chalk`): the page ground.
 - **Carbon** (#202524, `carbon`): primary text and the dark structural bands. Use it where you would reach for black.
@@ -155,10 +156,10 @@ Six brand colors, applied roughly 50% Chalk and warm neutrals, 30% Carbon, 15% S
 - **White** (#ffffff, `white`): raised cards on Chalk.
 
 ### Accessible inks
-Seafoam (2.3:1) and Vermilion (2.7:1) fail WCAG AA as small text on Chalk. Small type uses darker functional inks instead, while the originals stay for fills, marks and large shapes:
-- **Seafoam ink** (#137d63, `seafoam-ink`, exposed as `green`): 4.6:1 on Chalk, 5.2:1 on White.
+Seafoam (3.1:1) and Vermilion (2.7:1) fail WCAG AA as small text on Chalk. Small type uses darker functional inks instead, while the originals stay for fills, marks and large shapes:
+- **Seafoam ink** (#2f7b65, `seafoam-ink`, exposed as `green`): 4.6:1 on Chalk, 5.1:1 on White.
 - **Vermilion ink** (#c8370c, `vermilion-ink`, exposed as `accent` and `.sec-num`): 4.7:1 on Chalk.
-- On Oat they step darker again (#116d56 and #b2300a). On Carbon the originals pass as they are (6.1:1 and 5.2:1).
+- On Oat they step darker again (#296b57 and #b2300a). On Carbon, Vermilion passes as it is (5.2:1) and Seafoam text lifts to #4fb593 (5.8:1 or better); Seafoam fills and marks stay #3b9a7e. Carbon type on a Seafoam fill is 4.5:1, so it is always full strength there.
 - Mute text: #5e6461 on Chalk (5.5:1), #575d5a on Oat, #a3a8a4 on Carbon. `.hl-lead` sits at 58% so a dimmed headline clause still clears 3:1 as large text.
 
 ### Contextual tokens

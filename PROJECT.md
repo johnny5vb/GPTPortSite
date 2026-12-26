@@ -93,11 +93,11 @@ class names everywhere.
 ```
 chalk          #f5f4ef   (page ground)
 carbon         #202524   (primary text, dark bands)
-seafoam        #1cb791   (ORIGINAL brand green, from the CC mark; never alter)
+seafoam        #3b9a7e   (brand green, owner-confirmed; never alter)
 vermilion      #f46b43   (expressive accent: numbers, punctuation, hover, arrows)
 oat            #e8dcc8   (secondary bands, supporting panels)
 white          #ffffff   (raised cards on chalk)
-seafoam-ink    #137d63   (AA text variant on chalk; exposed as `green`)
+seafoam-ink    #2f7b65   (AA text variant on chalk; exposed as `green`; #4fb593 on carbon)
 vermilion-ink  #c8370c   (AA text variant on chalk; exposed as `accent`, `.sec-num`)
 ```
 
@@ -109,10 +109,10 @@ Chalk on Carbon, with no markup change. Semantic aliases for new work: `bg`,
 `fg`, `brand`, `expressive`, `inverse`, `border`, `hover`, `focus` (and
 `-2` / `-ink` / `-strong` variants). The primary button is `.btn-brand`.
 
-History: the brand green was muted to `#3b9a7e` ("Sea Glass") in change #47;
-the owner confirmed `#1cb791` is the original and it is restored everywhere
-(tokens, `CCMark`/`CCWordmark` fills, `public/brand/*.svg`, favicon, apple
-icon, OG image). Fonts via CSS vars: `--font-display` and `--font-sans` both
+History: the CC mark artwork uses `#1cb791`; it was muted to `#3b9a7e` in
+change #47, and the owner confirmed `#3b9a7e` as the brand green (the artwork
+value reads too bright). It is used everywhere: tokens, `CCMark`/`CCWordmark`
+fills, `public/brand/*.svg`, favicon, apple icon, OG image. Fonts via CSS vars: `--font-display` and `--font-sans` both
 point at `--font-newsreader`; `--font-mono` is JetBrains Mono. **Headlines
 carry emphasis by tone, not hue (#93):** `.hl-lead` dims the setup clause
 (bone at 58%, which clears 3:1 as large text on Chalk). Demo palettes and
@@ -823,8 +823,8 @@ filtering out logos and icons by size.
     on Chalk, in front of the stacked wordmark at full strength, stepping up
     and left in a slow move-then-hold loop. Adds `three` + `@types/three`.
     Assets in `/public/hero/`. `Hero.tsx` is kept but unused.
-36. **Color system.** Chalk ground, Carbon structure, original Seafoam
-    `#1cb791` restored as the signature, Vermilion as the expressive accent,
+36. **Color system.** Chalk ground, Carbon structure, Seafoam `#3b9a7e`
+    as the signature, Vermilion as the expressive accent,
     Oat for supporting bands. Home rhythm: Chalk hero → Carbon featured
     leadership → Chalk independent → Oat self-initiated → Chalk About →
     Seafoam résumé panel → Oat practice → Carbon contact + footer. The

@@ -69,7 +69,7 @@ export default function ResumePreview() {
                   <dt className="font-mono text-[10px] uppercase tracking-[0.22em] text-mute">
                     {row.label}
                   </dt>
-                  <dd className="text-sm text-bone/85 leading-snug">
+                  <dd className="text-sm text-bone leading-snug">
                     {row.value}
                   </dd>
                 </motion.div>

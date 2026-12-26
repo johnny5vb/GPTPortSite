@@ -14,23 +14,24 @@
 
 @theme {
   /* ── Brand palette ────────────────────────────────────────────────────────
-     Six raw colors and nothing else. Seafoam #1cb791 is the original Carman
-     Creative green, taken from the CC mark artwork; never tint, lighten or
-     resaturate it. Rough share of any page: ~50% Chalk and warm neutrals,
+     Six raw colors and nothing else. Seafoam #3b9a7e is the Carman Creative
+     signature, the owner-confirmed brand green (a slightly deeper take on the
+     CC mark artwork's #1cb791); never tint, lighten or resaturate it. Rough share of any page: ~50% Chalk and warm neutrals,
      ~30% Carbon, ~15% Seafoam, ~5% Vermilion. Oat and White support. */
   --color-chalk: #f5f4ef;
   --color-carbon: #202524;
-  --color-seafoam: #1cb791;
+  --color-seafoam: #3b9a7e;
   --color-vermilion: #f46b43;
   --color-oat: #e8dcc8;
   --color-white: #ffffff;
 
-  /* Functional text variants. Seafoam (2.3:1) and Vermilion (2.7:1) fail
+  /* Functional text variants. Seafoam (3.1:1) and Vermilion (2.7:1) fail
      WCAG AA as small text on Chalk, so small type uses these darker inks;
      the original colors stay for fills, marks and large shapes. Both are
      4.5:1 or better on Chalk and White. Oat bands darken them further
-     (see .section-light). On Carbon the originals pass as they are. */
-  --color-seafoam-ink: #137d63;
+     (see .section-light). On Carbon, Vermilion passes as it is; Seafoam
+     text uses the lighter #4fb593 so it also clears AA on raised cards. */
+  --color-seafoam-ink: #2f7b65;
   --color-vermilion-ink: #c8370c;
 
   /* ── Contextual tokens ────────────────────────────────────────────────────
@@ -54,8 +55,8 @@
   /* WCAG AA on Chalk: #646a67 = 5.0:1. Don't push this lighter. */
   --color-mute-2: #646a67;
   --color-green: var(--color-seafoam-ink);
-  --color-green-bright: #0f6a53;
-  --color-green-dim: #0f6a53;
+  --color-green-bright: #276b56;
+  --color-green-dim: #276b56;
   --color-accent: var(--color-vermilion-ink);
 
   /* Semantic aliases for new work. Prefer these in new components. */
@@ -282,8 +283,8 @@
   /* Carbon band: dark structural sections (featured leadership, contact,
      footer). Redefines the contextual tokens for its subtree so existing
      text-bone / text-green / border-line / bg-ink-2 utilities flip to
-     light-on-Carbon values without touching markup. Seafoam and Vermilion
-     pass AA on Carbon unmodified (6.1:1 and 5.2:1). The nav reads these
+     light-on-Carbon values without touching markup. Vermilion passes AA on
+     Carbon unmodified (5.2:1); Seafoam text steps up to #4fb593 (5.8:1+). The nav reads these
      bands and inverts itself over them. */
   .section-dark,
   .tone-dark {
@@ -297,8 +298,8 @@
     --color-bone: var(--color-chalk);
     --color-mute: #a3a8a4;
     --color-mute-2: #9aa09c;
-    --color-green: var(--color-seafoam);
-    --color-green-bright: #3fcaa5;
+    --color-green: #4fb593;
+    --color-green-bright: #6cc4a6;
     --color-green-dim: var(--color-seafoam);
     --color-accent: var(--color-vermilion);
     --color-focus: var(--color-chalk);
@@ -320,14 +321,14 @@
     --color-line-2: #c2b49b;
     --color-mute: #575d5a;
     --color-mute-2: #575d5a;
-    --color-green: #116d56;
-    --color-green-bright: #0c5a47;
+    --color-green: #296b57;
+    --color-green-bright: #1f5545;
     --color-accent: #b2300a;
   }
 
   /* Seafoam feature panel: the signature color as a ground, used sparingly
-     (one panel per page at most). Everything on it is Carbon, which holds
-     6.1:1; the primary button inverts to Carbon so it still reads. */
+     (one panel per page at most). Everything on it is full-strength Carbon,
+     which holds 4.5:1 (no reduced opacities on this ground); the primary button inverts to Carbon so it still reads. */
   .section-brand {
     background: var(--color-seafoam);
     color: var(--color-carbon);
@@ -352,7 +353,7 @@
   }
 
   /* Primary call to action: the signature Seafoam fill with Carbon type
-     (6.1:1), turning Vermilion on hover (5.2:1). Same on every ground. */
+     (4.5:1), turning Vermilion on hover (5.2:1). Inverts on a Seafoam panel. */
   .btn-brand {
     background: var(--color-seafoam);
     color: var(--color-carbon);
