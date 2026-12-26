@@ -13,24 +13,69 @@
 @source not "../../.claude";
 
 @theme {
-  /* Warm ground. The neutrals were pure cold black (#080808 → #2a2a2a),
-     which made the accent read as neon and the whole page as heavy. Every
-     step now carries a little red and yellow, so the ink reads as very dark
-     brown-black rather than switched-off screen. Hues stay consistent across
-     the ramp; only lightness moves. */
-  --color-ink: #0c0b09;
-  --color-ink-2: #131110;
-  --color-surface: #191614;
-  --color-surface-2: #201d19;
-  --color-line: #2a2622;
-  --color-line-2: #38322c;
-  --color-bone: #f6f2ea;
-  --color-mute: #968e83;
-  /* WCAG AA on --color-ink: #8b8378 = 5.1:1. Don't push this darker. */
-  --color-mute-2: #8b8378;
-  --color-green: #3b9a7e;
-  --color-green-bright: #4fb593;
+  /* ── Brand palette ────────────────────────────────────────────────────────
+     Six raw colors and nothing else. Seafoam #3b9a7e is the Carman Creative
+     signature, the owner-confirmed brand green (a slightly deeper take on the
+     CC mark artwork's #1cb791); never tint, lighten or resaturate it. Rough share of any page: ~50% Chalk and warm neutrals,
+     ~30% Carbon, ~15% Seafoam, ~5% Vermilion. Oat and White support. */
+  --color-chalk: #f5f4ef;
+  /* one step down from Chalk: the hero's tonal (embossed) wordmark, decorative only */
+  --color-chalk-shade: #e3ded2;
+  --color-carbon: #202524;
+  --color-seafoam: #3b9a7e;
+  --color-vermilion: #f46b43;
+  --color-oat: #e8dcc8;
+  --color-white: #ffffff;
+
+  /* Functional text variants. Seafoam (3.1:1) and Vermilion (2.7:1) fail
+     WCAG AA as small text on Chalk, so small type uses these darker inks;
+     the original colors stay for fills, marks and large shapes. Both are
+     4.5:1 or better on Chalk and White. Oat bands darken them further
+     (see .section-light). On Carbon, Vermilion passes as it is; Seafoam
+     text uses the lighter #4fb593 so it also clears AA on raised cards. */
+  --color-seafoam-ink: #2f7b65;
+  --color-vermilion-ink: #c8370c;
+
+  /* ── Contextual tokens ────────────────────────────────────────────────────
+     The components were written against these names, so the names stay and
+     their values follow the ground: light (Chalk) by default, flipped by
+     .section-dark (Carbon) and .section-light (Oat) for their subtree.
+       ink / ink-2         primary / secondary background
+       surface / surface-2 raised panels
+       bone                primary text      mute / mute-2  secondary text
+       line / line-2       dividers / strong borders
+       green               brand accent as text, rules and borders (AA)
+       accent              expressive accent as text (AA) */
+  --color-ink: var(--color-chalk);
+  --color-ink-2: var(--color-white);
+  --color-surface: var(--color-white);
+  --color-surface-2: var(--color-chalk);
+  --color-line: #dcd8cd;
+  --color-line-2: #c8c3b7;
+  --color-bone: var(--color-carbon);
+  --color-mute: #5e6461;
+  /* WCAG AA on Chalk: #646a67 = 5.0:1. Don't push this lighter. */
+  --color-mute-2: #646a67;
+  --color-green: var(--color-seafoam-ink);
+  --color-green-bright: #276b56;
   --color-green-dim: #276b56;
+  --color-accent: var(--color-vermilion-ink);
+
+  /* Semantic aliases for new work. Prefer these in new components. */
+  --color-bg: var(--color-ink);
+  --color-bg-2: var(--color-ink-2);
+  --color-fg: var(--color-bone);
+  --color-fg-2: var(--color-mute);
+  --color-brand: var(--color-seafoam);
+  --color-brand-ink: var(--color-green);
+  --color-expressive: var(--color-vermilion);
+  --color-expressive-ink: var(--color-accent);
+  --color-inverse: var(--color-carbon);
+  --color-inverse-fg: var(--color-chalk);
+  --color-border: var(--color-line);
+  --color-border-strong: var(--color-line-2);
+  --color-hover: var(--color-vermilion);
+  --color-focus: var(--color-carbon);
 
   --font-display: var(--font-newsreader);
   --font-sans: var(--font-newsreader);
@@ -39,7 +84,7 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html,
@@ -54,8 +99,8 @@
   }
 
   ::selection {
-    background: var(--color-green);
-    color: var(--color-ink);
+    background: var(--color-seafoam);
+    color: var(--color-carbon);
   }
 
   html,
@@ -77,8 +122,9 @@
   :focus {
     outline: none;
   }
+  /* Focus ring follows the ground: Carbon on light, Chalk on Carbon. */
   :focus-visible {
-    outline: 2px solid var(--color-green);
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -90,8 +136,8 @@
     z-index: 1000;
     transform: translateY(-200%);
     transition: transform 0.2s ease-out;
-    background: var(--color-green);
-    color: var(--color-ink);
+    background: var(--color-seafoam);
+    color: var(--color-carbon);
     padding: 0.625rem 1rem;
     border-radius: 9999px;
     font-family: var(--font-mono);
@@ -212,7 +258,7 @@
      colored-italic accent word. Reads through --color-bone, so it adapts to
      the light editorial bands without new markup. */
   .hl-lead {
-    color: color-mix(in srgb, var(--color-bone) 48%, transparent);
+    color: color-mix(in srgb, var(--color-bone) 58%, transparent);
   }
 
   /* Two mono label sizes, replacing ten near-identical recipes. */
@@ -236,26 +282,93 @@
     border-bottom: 1px solid var(--color-line);
   }
 
-  /* Light editorial band set into the dark site. Redefines the colour tokens
-     for its own subtree so existing text-bone / text-green / border-line /
-     bg-ink-2 utilities flip to light-ground values without touching markup.
-     Accents and buttons use green-dim for contrast on cream; text-ink becomes
-     cream so a green button reads light-on-dark; ink-2/surface lift cards off
-     the cream ground. Apply alongside the section's other classes. */
-  .section-light {
-    background: #f1ede4;
+  /* Carbon band: dark structural sections (featured leadership, contact,
+     footer). Redefines the contextual tokens for its subtree so existing
+     text-bone / text-green / border-line / bg-ink-2 utilities flip to
+     light-on-Carbon values without touching markup. Vermilion passes AA on
+     Carbon unmodified (5.2:1); Seafoam text steps up to #4fb593 (5.8:1+). The nav reads these
+     bands and inverts itself over them. */
+  .section-dark,
+  .tone-dark {
     color: var(--color-bone);
-    --color-bone: #1c1813;
-    --color-ink: #f1ede4;
-    --color-ink-2: #fcfaf5;
-    --color-surface: #f6f2ea;
-    --color-surface-2: #fcfaf5;
-    --color-mute: #645d53;
-    --color-mute-2: #746c60;
-    --color-line: #dcd3c2;
-    --color-line-2: #cec5b2;
-    --color-green: #276b56;
-    --color-green-bright: #2f8468;
+    --color-ink: var(--color-carbon);
+    --color-ink-2: #252a29;
+    --color-surface: #252a29;
+    --color-surface-2: #303634;
+    --color-line: #353b39;
+    --color-line-2: #464d4a;
+    --color-bone: var(--color-chalk);
+    --color-mute: #a3a8a4;
+    --color-mute-2: #9aa09c;
+    --color-green: #4fb593;
+    --color-green-bright: #6cc4a6;
+    --color-green-dim: var(--color-seafoam);
+    --color-accent: var(--color-vermilion);
+    --color-focus: var(--color-chalk);
+  }
+  .section-dark {
+    background: var(--color-carbon);
+  }
+
+  /* Oat band: secondary background for alternating editorial sections and
+     supporting panels. Text inks step one notch darker to hold AA on Oat. */
+  .section-light {
+    background: var(--color-oat);
+    color: var(--color-bone);
+    --color-ink: var(--color-oat);
+    --color-ink-2: var(--color-chalk);
+    --color-surface: var(--color-chalk);
+    --color-surface-2: var(--color-white);
+    --color-line: #d3c6b0;
+    --color-line-2: #c2b49b;
+    --color-mute: #575d5a;
+    --color-mute-2: #575d5a;
+    --color-green: #296b57;
+    --color-green-bright: #1f5545;
+    --color-accent: #b2300a;
+  }
+
+  /* Seafoam feature panel: the signature color as a ground, used sparingly
+     (one panel per page at most). Everything on it is full-strength Carbon,
+     which holds 4.5:1 (no reduced opacities on this ground); the primary button inverts to Carbon so it still reads. */
+  .section-brand {
+    background: var(--color-seafoam);
+    color: var(--color-carbon);
+    --color-ink: var(--color-seafoam);
+    --color-ink-2: var(--color-seafoam);
+    --color-bone: var(--color-carbon);
+    --color-mute: var(--color-carbon);
+    --color-mute-2: var(--color-carbon);
+    --color-line: rgba(32, 37, 36, 0.28);
+    --color-line-2: rgba(32, 37, 36, 0.45);
+    --color-green: var(--color-carbon);
+    --color-green-bright: var(--color-carbon);
+    --color-accent: var(--color-carbon);
+  }
+  .section-brand .btn-brand {
+    background: var(--color-carbon);
+    color: var(--color-chalk);
+  }
+  .section-brand .btn-brand:hover {
+    background: var(--color-vermilion);
+    color: var(--color-carbon);
+  }
+
+  /* Primary call to action: the signature Seafoam fill with Carbon type
+     (4.5:1), turning Vermilion on hover (5.2:1). Inverts on a Seafoam panel. */
+  .btn-brand {
+    background: var(--color-seafoam);
+    color: var(--color-carbon);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .btn-brand:hover {
+    background: var(--color-vermilion);
+    color: var(--color-carbon);
+  }
+
+  /* Section number in an eyebrow: Vermilion, AA ink on light grounds. */
+  .sec-num {
+    color: var(--color-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -440,7 +553,7 @@ html.lenis body {
   }
   /* Keep the accent legible on white */
   .resume-doc .text-green {
-    color: #276b56 !important;
+    color: #137d63 !important;
   }
   .resume-doc {
     max-width: none !important;

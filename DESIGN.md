@@ -2,23 +2,31 @@
 name: Carman Creative
 description: The portfolio of John Carman and the practice he runs, presented as a monograph of the work.
 colors:
-  ink: "#0c0b09"
-  ink-2: "#131110"
-  surface: "#191614"
-  surface-2: "#201d19"
-  line: "#2a2622"
-  line-2: "#38322c"
-  bone: "#f6f2ea"
-  mute: "#968e83"
-  mute-2: "#8b8378"
-  green: "#3b9a7e"
-  green-bright: "#4fb593"
-  green-dim: "#276b56"
-  light-ground: "#f1ede4"
-  light-text: "#1c1813"
-  light-card: "#fcfaf5"
-  light-line: "#dcd3c2"
-  light-mute: "#645d53"
+  chalk: "#f5f4ef"
+  carbon: "#202524"
+  seafoam: "#3b9a7e"
+  vermilion: "#f46b43"
+  oat: "#e8dcc8"
+  white: "#ffffff"
+  chalk-shade: "#e3ded2"
+  seafoam-ink: "#2f7b65"
+  vermilion-ink: "#c8370c"
+  ink: "#f5f4ef"
+  ink-2: "#ffffff"
+  line: "#dcd8cd"
+  line-2: "#c8c3b7"
+  bone: "#202524"
+  mute: "#5e6461"
+  mute-2: "#646a67"
+  green: "#2f7b65"
+  accent: "#c8370c"
+  dark-ink-2: "#252a29"
+  dark-green: "#4fb593"
+  dark-line: "#353b39"
+  dark-mute: "#a3a8a4"
+  oat-mute: "#575d5a"
+  oat-green: "#296b57"
+  oat-accent: "#b2300a"
 typography:
   hero:
     fontFamily: "Newsreader, Georgia, serif"
@@ -85,13 +93,13 @@ spacing:
   section-lg: "160px"
 components:
   button-primary:
-    backgroundColor: "{colors.green}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.seafoam}"
+    textColor: "{colors.carbon}"
     typography: "{typography.label}"
     rounded: "{rounded.full}"
     padding: "12px 20px"
   button-primary-hover:
-    backgroundColor: "{colors.green-bright}"
+    backgroundColor: "{colors.vermilion}"
   button-secondary:
     textColor: "{colors.bone}"
     typography: "{typography.label}"
@@ -124,40 +132,47 @@ components:
 
 The site reads like a designer's printed monograph. Type is a classical serif, set large and quiet. The work is presented as plates on neutral grounds with a plain caption beneath each one. Sections are numbered, and small mono labels annotate the margins the way a catalog does. Nothing on the page is there to sell. The work carries the argument, and the design's job is to frame it and then step back.
 
-The ground is a warm, very dark brown-black rather than a cold screen black, so the page feels like a darkroom, not a switched-off monitor. A single muted green is the only accent. Two personal sections, About and Contact, flip to a bone-paper ground, which gives the long scroll a dark, light, dark rhythm. Motion is present but restrained: headings rise once as they arrive, a live contour field breathes behind the hero, and pages crossfade into each other.
+The ground is warm Chalk, a tactile editorial paper rather than stark white. Carbon carries the structure: type, the featured leadership band, the contact close and the footer. Oat warms the supporting bands. The original Carman Seafoam is the signature, and Vermilion is a small expressive accent for numbers, punctuation and interaction. Alternating Chalk, Carbon and Oat bands give the long scroll its rhythm. Motion is present but restrained: headings rise once as they arrive, the hero's chain of 3D pieces steps slowly across the page, and pages crossfade into each other.
 
 The voice is quiet authority: confident, senior, direct. Rejected looks, all confirmed by the owner, include drifting or busy hero motion, color washes behind the work, composites made of mixed screenshots, before-and-after staged with boxed cards, drop shadows and arrows, and generated imagery standing in for a real event.
 
 **Key Characteristics:**
 - One serif family (Newsreader) for display and text, told apart by its optical-size axis, plus JetBrains Mono for labels.
-- Headlines carry emphasis by tone, never by hue: a dimmed setup clause before a full-strength payoff.
-- Warm near-black ground, one green accent, and bone-paper bands for the personal sections.
+- Headlines carry emphasis by tone, not hue: a dimmed setup clause before a full-strength payoff. The one exception is the home hero, whose second line is set whole in Seafoam.
+- Chalk ground, Carbon structure, Seafoam signature, Vermilion as a sparing expressive accent.
 - The work shown on neutral plates, never on a color wash.
 - Flat surfaces separated by tone and hairline borders, not shadows.
 - Motion that happens once and then holds still.
 
 ## Colors
 
-A darkroom palette: warm blacks that step up in lightness only, one sea-glass green, and bone for text and paper. Frontmatter keys match the CSS tokens in `src/app/globals.css`, so `colors.ink` is `--color-ink` and the Tailwind class `bg-ink`.
+Six brand colors, applied roughly 50% Chalk and warm neutrals, 30% Carbon, 15% Seafoam and 5% Vermilion, with Oat and White in support. These are guidelines, not quotas. Frontmatter keys match the CSS tokens in `src/app/globals.css`, so `colors.chalk` is `--color-chalk` and the Tailwind class `bg-chalk`.
 
-### Primary
-- **Sea Glass** (#3b9a7e, token `green`): the only accent. Section eyebrows, links, the primary button, the rule under the hero portrait, focus rings, text selection. Never a word inside a headline. 5.72:1 on Darkroom. **Sea Glass, bright** (#4fb593, `green-bright`) is the primary button's hover. **Sea Glass, deep** (#276b56, `green-dim`) is the accent on Bone grounds and in print.
+### Brand
+- **Carman Seafoam** (#3b9a7e, `seafoam`): the brand green, a slightly deeper take on the CC mark artwork's #1cb791, chosen by the owner because the artwork value reads too bright on screen. The signature: logo and marks, the primary button, the hero wordmark, the résumé feature panel, small graphic details. Never tint, lighten, resaturate or approximate it.
+- **Vermilion** (#f46b43, `vermilion`): the expressive accent. Section numbers, nav numbers and the active-nav underline, the section-rail dot, scroll progress, directional arrows on hover, the primary button's hover, and one piece of headline punctuation (the contact headline's full stop). It never competes with Seafoam for recognition and never fills a large area.
+- **Chalk** (#f5f4ef, `chalk`): the page ground.
+- **Carbon** (#202524, `carbon`): primary text and the dark structural bands. Use it where you would reach for black.
+- **Oat** (#e8dcc8, `oat`): secondary bands and supporting panels.
+- **White** (#ffffff, `white`): raised cards on Chalk.
 
-### Neutral
-- **Darkroom** (#0c0b09, `ink`): the page ground. Every neutral carries a little red and yellow; only lightness moves across the ramp.
-- **Darkroom, raised** (#131110, `ink-2`), **Surface** (#191614) and **Surface, raised** (#201d19): cards, plates and panels, one step up from the ground each.
-- **Hairline** (#2a2622, `line`) and **Hairline, firm** (#38322c, `line-2`): borders and rules.
-- **Bone white** (#f6f2ea, `bone`): primary text on Darkroom.
-- **Mute** (#968e83, 6.08:1) and **Mute, deep** (#8b8378, 5.26:1): secondary text and captions. Don't push either darker.
-- **Bone** (#f1ede4, `light-ground`): the paper ground of the light bands, with **light-text** (#1c1813), **light-card** (#fcfaf5), **light-line** (#dcd3c2) and **light-mute** (#645d53).
+### Accessible inks
+Seafoam (3.1:1) and Vermilion (2.7:1) fail WCAG AA as small text on Chalk. Small type uses darker functional inks instead, while the originals stay for fills, marks and large shapes:
+- **Seafoam ink** (#2f7b65, `seafoam-ink`, exposed as `green`): 4.6:1 on Chalk, 5.1:1 on White.
+- **Vermilion ink** (#c8370c, `vermilion-ink`, exposed as `accent` and `.sec-num`): 4.7:1 on Chalk.
+- On Oat they step darker again (#296b57 and #b2300a). On Carbon, Vermilion passes as it is (5.2:1) and Seafoam text lifts to #4fb593 (5.8:1 or better); Seafoam fills and marks stay #3b9a7e. Carbon type on a Seafoam fill is 4.5:1, so it is always full strength there.
+- Mute text: #5e6461 on Chalk (5.5:1), #575d5a on Oat, #a3a8a4 on Carbon. `.hl-lead` sits at 58% so a dimmed headline clause still clears 3:1 as large text.
+
+### Contextual tokens
+Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`, `line`, `green`, `accent`) whose values follow the ground. Semantic aliases for new work: `bg`, `bg-2`, `fg`, `fg-2`, `brand`, `brand-ink`, `expressive`, `expressive-ink`, `inverse`, `inverse-fg`, `border`, `border-strong`, `hover`, `focus`.
 
 ### Named Rules
 
-**The One Accent Rule.** Sea Glass is the only accent hue in the site's chrome. No second accent, no gradients built from the palette. Palettes inside case studies, project data and the `/lab` demos are content, not chrome, and stay as they are.
+**The Ground Rule.** A band takes its ground from one class, which redefines the contextual tokens for its subtree, so `text-bone`, `text-green`, `border-line` and `bg-ink-2` follow with no other markup. Chalk is the default. `.section-dark` makes a Carbon band (featured leadership work, the leadership page's programs and closing call to action, the contact section, the footer, the `/lab` demos). `.section-light` makes an Oat band (self-initiated work, the practice section, the leadership record). `.section-brand` makes a Seafoam feature panel, at most one per page, with everything on it in Carbon. The nav reads `.section-dark` bands and takes their tokens (`.tone-dark`) while it sits over one.
 
-**The Neutral Plate Rule.** Work sits on Darkroom, raised (`ink-2`) or a light neutral plate (#f4f2ef in composed covers), never on a site-color wash. The only color on screen beyond Sea Glass comes from the work itself.
+**The Two Accent Rule.** Seafoam is the signature and Vermilion is the expressive accent; nothing else colors the chrome. No gradients, no glows, no glass. Palettes inside case studies, project data and the `/lab` demos are content, not chrome, and stay as they are.
 
-**The Light Band Rule.** A light section is made by adding `.section-light`, which redefines the color tokens for its subtree, so the same `text-bone`, `text-green`, `border-line` and `bg-ink-2` classes flip to Bone values with no other markup. The nav flips with it. Light bands are for the personal sections (About, Contact); the work and the practice stay dark.
+**The Neutral Plate Rule.** Client work sits on a neutral plate and is never recolored or washed with a site color. Client logos, photography and case-study artwork keep their own colors.
 
 ## Typography
 
@@ -176,17 +191,17 @@ A darkroom palette: warm blacks that step up in lightness only, one sea-glass gr
 - **Body, mute** (`t-body-mute`): secondary text and captions.
 - **Label** (`t-label`, 11px, 0.22em) and **Label, small** (`t-label-sm`, 10px, 0.18em): all mono annotation.
 
-**The Tone, Not Hue Rule.** Never set a headline word in italic and recolor it, and never underline-swipe it. That treatment was removed site-wide because it reads as an AI-generated site. Emphasis inside a headline comes from `.hl-lead` dimming the setup clause, nothing else.
+**The Tone, Not Hue Rule.** Never set a headline word in italic and recolor it, and never underline-swipe it. That treatment was removed site-wide because it reads as an AI-generated site. Emphasis inside a headline comes from `.hl-lead` dimming the setup clause. The single exception is the home hero: a whole upright second line in Seafoam ("Creative built to deliver."), a brand statement rather than a recolored word.
 
 **The Ladder Rule.** Pick from these rungs. Don't write a new heading clamp, a new body opacity or a third label size; the site once had nine heading sizes on one page and read as a new hierarchy in every band. Deliberate one-off display moments are accents, not new rungs.
 
 ## Layout
 
-Content runs full width inside a fluid gutter (`container-x`, clamp 1.25rem to 4rem). Sections stack vertically with generous rhythm (64px, 96px from `sm`, 160px from `md`) and a hairline rule at the top of each (`rule-top`). Headings are left-anchored, never split into a narrow label column beside a wide content column. The hero is a 12-column grid: headline and proof on the left seven, the portrait framed as a print on the right four. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280). A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception.
+Content runs full width inside a fluid gutter (`container-x`, clamp 1.25rem to 4rem). Sections stack vertically with generous rhythm (64px, 96px from `sm`, 160px from `md`) and a hairline rule at the top of each (`rule-top`). Headings are left-anchored, never split into a narrow label column beside a wide content column. The home hero is a Chalk band, full height on desktop and capped by width on phones (`min(100svh, max(31rem, 118vw))`) and tablets (`min(100svh, max(40rem, 92vw))`) so the wordmark doesn't float in empty space: the chain of 3D pieces runs across it on a diagonal, the stacked wordmark sits behind as a tonal watermark, and the headline is anchored bottom left. Below it, Carbon, Chalk and Oat bands alternate. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280). A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception.
 
 ## Elevation & Depth
 
-Flat, with tonal layering. Depth comes from stepping Darkroom up to Darkroom, raised and Surface, and from 1px hairlines, never from stacked shadows. A 4% fractal-noise overlay gives the whole page a faint print grain.
+Flat, with tonal layering. Depth comes from flat color blocks (Chalk, Oat, Carbon, White cards) and 1px hairlines, never from stacked shadows. The hero's 3D pieces cast one soft physical shadow onto the Chalk; nothing else does. A 4% fractal-noise overlay gives the whole page a faint print grain.
 
 **Shadow Vocabulary:** one shadow only, `0 30px 80px -40px rgba(0,0,0,0.9)`, under the browser-chrome frames that hold website screenshots in case studies.
 
@@ -194,29 +209,29 @@ Flat, with tonal layering. Depth comes from stepping Darkroom up to Darkroom, ra
 
 ## Shapes
 
-Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, frames and rows 8px (`rounded-lg`), thumbnails inside rows 6px (`rounded-md`). Every button, chip and pill is fully rounded (`rounded-full`). Borders are 1px hairlines; a dashed `line-2` border marks a placeholder that is waiting for a real asset. The hero portrait sits in a 12px frame with a 3px Sea Glass rule along its bottom edge, like a print on a mat.
+Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, frames and rows 8px (`rounded-lg`), thumbnails inside rows 6px (`rounded-md`). Every button, chip and pill is fully rounded (`rounded-full`). Borders are 1px hairlines; a dashed `line-2` border marks a placeholder that is waiting for a real asset. The hero portrait sits in a 12px frame with a 3px Seafoam rule along its bottom edge, like a print on a mat.
 
 ## Components
 
-**Buttons: pill-shaped, mono, quiet.** The primary is a Sea Glass pill with Darkroom text (12px by 20px, mono 11px, 0.2em tracking, uppercase) and an up-right arrow that nudges on hover; hover brightens to Sea Glass, bright. The secondary is a transparent pill with a firm hairline border that turns Sea Glass on hover. The tertiary is bare mono text at 70% that brightens on hover. Focus shows a 2px Sea Glass ring offset 3px, keyboard only (`:focus-visible`).
+**Buttons: pill-shaped, mono, quiet.** The primary (`.btn-brand`) is a Seafoam pill with Carbon text (12px by 20px, mono 11px, 0.2em tracking, uppercase) that turns Vermilion on hover; on a Seafoam panel it inverts to Carbon with Chalk text. The secondary is a transparent pill with a firm hairline border that turns Seafoam ink on hover. The tertiary is bare mono text at 70% that brightens on hover. Focus shows a 2px ring offset 3px, keyboard only (`:focus-visible`): Carbon on light grounds, Chalk on Carbon.
 
-**Chips.** Small mono pills (9 to 10px) on Darkroom with a firm hairline border, sometimes led by a 6px Sea Glass dot. They label, they don't sell.
+**Chips.** Small mono pills (9 to 10px) with a firm hairline border, sometimes led by a 6px Seafoam dot. They label, they don't sell.
 
-**Leadership cards.** A 12px card on Darkroom, raised, with a hairline border. A 4:3 plate holds the cover, filling the plate edge to edge (`object-cover`); on hover the card lifts, the artwork scales slightly (about 4% over 700ms) and the title turns Sea Glass.
+**Leadership cards.** A 12px card on the Carbon band's raised tone, with a hairline border. A 4:3 plate holds the cover, filling the plate edge to edge (`object-cover`); on hover the card lifts, the artwork scales slightly (about 4% over 700ms) and the title turns Seafoam.
 
-**Work rows.** An 8px bordered row on Darkroom, raised, with a 4:3 thumbnail at left, a Display SM title and mono meta. The border firms on hover, the thumbnail scales and an arrow turns Sea Glass.
+**Work rows.** A row on Chalk with a 4:3 thumbnail, a Display SM title and mono meta. The thumbnail scales on hover and a Vermilion arrow slides in.
 
 **Case-study frames.** "The work" inside a case study is a stack of framed moments: a single screen with a known aspect fills its frame, pairs and galleries stay whole inside theirs (`object-contain`), and website screenshots sit in a browser-chrome frame with three dots. Captions are Newsreader in Mute at about 0.98rem, measure 64ch, set as sentences rather than mono labels.
 
 **Proof row.** Three figures over mono labels between two hairlines. Every figure comes from `SCALE` in `src/lib/career.ts` and always travels with its label.
 
-**Section eyebrow (incumbent, open to critique).** A mono line in Sea Glass above each home section heading, written `// 01 – Work`, numbered to match the section rail. It stays in place for now, but unlike the rest of this file it is not settled: critiques may flag it and propose alternatives. Don't remove or restyle it as a side effect of other work, and if the numbers change, change the rail with them.
+**Section eyebrow (incumbent, open to critique).** A mono line above each home section heading, written `// 01 – Work`: the number in Vermilion ink (`.sec-num`), the label in Seafoam ink, numbered to match the section rail. It stays in place for now, but unlike the rest of this file it is not settled: critiques may flag it and propose alternatives. Don't remove or restyle it as a side effect of other work, and if the numbers change, change the rail with them.
 
-**Navigation.** A sticky top bar: CC wordmark, four links with a spring-physics hover, and a Résumé chip. It underlines the current route and flips to the light treatment while it sits over a `.section-light` band.
+**Navigation.** A sticky top bar: CC wordmark, four links with a spring-physics hover, and a Résumé chip. Link numbers are Vermilion ink and the current route gets a Vermilion underline. It takes the Carbon band's tokens while it sits over a `.section-dark` band.
 
-**Custom cursor.** On fine pointers, a ring and dot replace the system cursor. The ring never fills solid, and only a short allow-list of `data-cursor` values shows a word beside it.
+**Custom cursor.** On fine pointers, a Carbon ring and dot (each with a faint Chalk halo, so they read on Carbon too) replace the system cursor; the ring turns Seafoam over anything clickable. It never fills solid, and only a short allow-list of `data-cursor` values shows a word beside it.
 
-**Hero contour field.** A live topographic field (marching squares over drifting noise) behind the hero, throttled to 30fps, paused off-screen and in hidden tabs, and drawn as one static frame under reduced motion. It sits at `z-0` with content at `z-10`; never a negative z-index.
+**Hero chain.** The home hero (`src/components/hero-objects/`) is a three.js scene: one 3D piece per published case study, built procedurally or extruded from a traced mark, hung on springs along a diagonal from top left to bottom right, on Chalk, in front of the stacked wordmark set tonal in Chalk shade (#e3ded2), like an embossed watermark, so the chain and headline lead (the full-color mark stays in the nav). The chain steps up and to the left in a slow move, then hold (1.8s, then 2.6s), and wraps back in off screen, so no piece is ever on screen twice. On phones it becomes a compact, gently tilted band centered between the nav and the headline. Hover lifts a piece and shows its title (Display SM) and category (Label, small) from `projects.ts`; a click opens the case study; drag and scroll nudge it. Three pieces also act on hover: the Pathway dentures chatter on a hinge, the Friends Rehab keys jangle on their ring, and the Colony mug tips and pours coffee in splashes, a glossy stream that thins as it falls. Light is a warm sky and ground wash, one high, nearly frontal key and a quiet fill; the page plane sits close behind the chain, so each piece casts a short, soft, warm shadow just below itself. Drafts never appear. The drift pauses while a piece is hovered or held, the scene stops rendering off screen and in hidden tabs, and reduced motion holds the chain still. The canvas sits at `z-0`, the headline at `z-10`. The earlier contour-field hero (`Hero.tsx`, `HeroIsolines.tsx`) is retired but kept in the repo.
 
 ## Do's and Don'ts
 
@@ -225,13 +240,13 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 - **Do** keep the motion quiet: one entrance per element, nothing that loops in the reader's eye line except the contour field.
 - **Do** give every motion a reduced-motion end state: Lenis smooth scroll switches off, transitions collapse, the contour field draws one still frame.
 - **Do** start motion on text from a position, not from `opacity: 0`, where a contrast scanner needs to read it (the hero kicker slides in from `x: -16`).
-- **Do** measure contrast on the composited page wherever text sits over the canvas; axe can't see the field. In the hero, greys are Bone white at 70% and 55%.
+- **Do** measure contrast on the composited page wherever text sits over the canvas; axe can't see it. The hero headline is Carbon on Chalk, with its second line in Seafoam (3.1:1, which passes only because it is display size; never use that line's treatment below 24px).
 - **Do** separate items with `/`, write date ranges with an en dash and single spaces (`2023 – Present`), and use US spelling in visible copy.
 - **Do** bump an image's filename (`-v2`, `-v3`) whenever its pixels change; optimized images are cached for a year.
 
 ### Don't:
-- **Don't** add a second accent color, a gradient wash, or any color behind the work.
-- **Don't** set a headline word in italic Sea Glass, or any recolored italic, or give it an underline swipe; use `.hl-lead` on the setup clause instead.
+- **Don't** add a third accent color, a gradient wash, or any color behind the work.
+- **Don't** set a headline word in italic Seafoam, or any recolored italic, or give it an underline swipe; use `.hl-lead` on the setup clause instead.
 - **Don't** add drop shadows, boxed cards or arrows to stage a comparison.
 - **Don't** introduce another typeface, a new heading size or a new body opacity; use the ladder.
 - **Don't** write an em dash in visible copy, or use `·` or `•` as a separator.

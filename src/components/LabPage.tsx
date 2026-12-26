@@ -191,14 +191,14 @@ export default function LabPage() {
                 data-cursor={s.num}
                 className={`relative px-3 py-2 rounded-full font-mono text-[10px] uppercase tracking-[0.2em] transition-colors whitespace-nowrap ${
                   isActive
-                    ? "text-ink"
+                    ? "text-carbon"
                     : "text-bone/70 hover:text-bone"
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="lab-nav-pill"
-                    className="absolute inset-0 -z-10 rounded-full bg-green"
+                    className="absolute inset-0 -z-10 rounded-full bg-seafoam"
                     transition={{
                       type: "spring",
                       stiffness: 320,
@@ -207,7 +207,7 @@ export default function LabPage() {
                   />
                 )}
                 <span className="relative">
-                  <span className={isActive ? "text-ink/70 mr-1.5" : "text-mute mr-1.5"}>
+                  <span className={isActive ? "text-carbon mr-1.5" : "text-mute mr-1.5"}>
                     {s.num}
                   </span>
                   {s.name}
@@ -218,11 +218,14 @@ export default function LabPage() {
         </nav>
       </div>
 
-      {/* The four systems stacked */}
-      <DesignSystemLab />
-      <StyleGuideTalksBack />
-      <CampaignFactory />
-      <Atelier />
+      {/* The four systems stacked, on Carbon: the demos are product mockups
+          drawn for a dark ground, and the lab reads as its own room. */}
+      <div className="section-dark">
+        <DesignSystemLab />
+        <StyleGuideTalksBack />
+        <CampaignFactory />
+        <Atelier />
+      </div>
 
       {/* Closing: contact CTA */}
       <section className="container-x py-16 sm:py-24 md:py-36 rule-top">
@@ -246,7 +249,7 @@ export default function LabPage() {
             <Link
               href="/#contact"
               data-cursor="email"
-              className="inline-flex items-center gap-3 rounded-full bg-green text-ink px-7 py-5 font-mono text-[12px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+              className="inline-flex items-center gap-3 rounded-full btn-brand px-7 py-5 font-mono text-[12px] uppercase tracking-[0.2em] transition-colors"
             >
               Get in touch
             </Link>

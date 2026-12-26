@@ -95,7 +95,7 @@ export default function Manifesto() {
       {/* Left-anchored, not a 4/8 label split — see the note in Intro.tsx. */}
       <header className="mb-10 md:mb-12">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green mb-5">
-          // 01 – How I Lead
+          <span className="sec-num">{"// 01"}</span> – How I Lead
         </p>
         <div>
           <motion.h2

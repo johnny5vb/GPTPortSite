@@ -47,12 +47,12 @@ export default function About() {
   return (
     <section
       id="about"
-      className="relative py-16 sm:py-24 md:py-40 container-x rule-top section-light"
+      className="relative py-16 sm:py-24 md:py-40 container-x rule-top"
     >
       <div className="grid grid-cols-12 gap-6 md:gap-10">
         <div className="col-span-12 md:col-span-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
-            // 02 – About
+            <span className="sec-num">{"// 02"}</span> – About
           </p>
 
           <motion.div
@@ -188,7 +188,7 @@ export default function About() {
                 <Link
                   href="/resume"
                   data-cursor="resume"
-                  className="group inline-flex items-center gap-2 rounded-full bg-green text-ink px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+                  className="group inline-flex items-center gap-2 rounded-full btn-brand px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
                 >
                   View Résumé
                   <ArrowDownToLine className="h-3.5 w-3.5" />

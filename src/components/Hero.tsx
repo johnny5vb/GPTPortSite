@@ -269,7 +269,7 @@ export default function Hero() {
               <a
                 href="#work"
                 data-cursor="work"
-                className="group inline-flex items-center gap-2 rounded-full bg-green text-ink px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+                className="group inline-flex items-center gap-2 rounded-full btn-brand px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
               >
                 View the Work
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

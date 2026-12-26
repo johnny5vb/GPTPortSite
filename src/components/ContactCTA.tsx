@@ -20,7 +20,7 @@ export default function ContactCTA() {
   return (
     <section
       id="contact"
-      className="relative py-16 sm:py-24 md:py-40 container-x rule-top overflow-hidden section-light"
+      className="relative py-16 sm:py-24 md:py-40 container-x overflow-hidden section-dark"
     >
       {/* Practice strip. This was an availability strip ("open to senior
           creative leadership roles / remote / select hybrid"); it now names
@@ -49,7 +49,7 @@ export default function ContactCTA() {
           transition={{ duration: 0.8 }}
           className="font-mono text-[11px] uppercase tracking-[0.22em] text-green mb-8"
         >
-          // 04 – Let&apos;s talk
+          <span className="sec-num">{"// 04"}</span>{" "}– Let&apos;s talk
         </motion.p>
 
         <VelocityHeading className="origin-left" maxSkew={1}>
@@ -62,7 +62,7 @@ export default function ContactCTA() {
           >
             <span className="hl-lead">Let&apos;s make the work,</span>
             <br />
-            and the team, better.
+            and the team, better<span className="text-vermilion">.</span>
           </motion.h2>
         </VelocityHeading>
 
@@ -76,7 +76,7 @@ export default function ContactCTA() {
             <a
               href={MAILTO}
               data-cursor="email"
-              className="group inline-flex items-center gap-3 rounded-full bg-green text-ink px-6 py-4 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+              className="group inline-flex items-center gap-3 rounded-full btn-brand px-6 py-4 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
             >
               Email me
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
