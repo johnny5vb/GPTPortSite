@@ -2543,3 +2543,14 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       independents (Friends Rehab, Colony, Special Forces Trust); two
       testimonials are verified, not four; and `PROFILE.resumePdf` is a real
       file (`/john-carman-resume.pdf`), not `null`.
+
+### Later session — mug and phone hero polish
+
+37. Colony mug hover rebuilt: dark coffee with a crema ring that reflects little
+    of the room (it no longer washes out to white), a damped slosh that lags
+    behind the mug as it rocks, and one teardrop splash from the open side of
+    the rim at the top of a swing.
+38. Phones get a composed cluster instead of the drifting chain: three tight,
+    overlapping rows fitted between the nav and the headline, tonal wordmark
+    behind, gentle float only. Phone hero height is now min(100svh, 92vw + 10rem).
+

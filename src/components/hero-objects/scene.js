@@ -3,7 +3,8 @@
  * prototype: each piece is built procedurally or extruded from a traced mark
  * (public/hero/logos-*.json), hangs on a spring to its slot on a diagonal, and
  * reacts to hover, drag and scroll. On hover the dentures chatter, the keys
- * jangle and the Colony mug tips and pours; reduced motion keeps them still.
+ * jangle and the Colony mug rocks, sloshes and splashes; reduced motion keeps
+ * them still.
  * Mounted and torn down by HeroObjects.tsx.
  */
 import * as THREE from 'three';
@@ -224,107 +225,175 @@ function mugObject() {
   const enamel = { roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.1 };
   const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, h, 96, 1, true, Math.PI, Math.PI * 2), new THREE.MeshPhysicalMaterial({ map: tex, ...enamel }));
   const inside = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.94, h, 96, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xf6f3ec, side: THREE.BackSide, ...enamel }));
-  const coffee = new THREE.Mesh(new THREE.CircleGeometry(r * 0.96, 64), new THREE.MeshPhysicalMaterial({ color: 0x2b170e, roughness: 0.2, clearcoat: 0.5, envMapIntensity: 0.4 }));
-  coffee.rotation.x = -Math.PI / 2; coffee.position.y = h * 0.36;
   const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.985, 0.013, 12, 96), new THREE.MeshStandardMaterial({ color: 0x1a1d22, metalness: 0.4, roughness: 0.35 }));
   rim.rotation.x = Math.PI / 2; rim.position.y = h / 2;
   const base = new THREE.Mesh(new THREE.CircleGeometry(r * 0.97, 64), new THREE.MeshPhysicalMaterial({ color: 0xf6f3ec, ...enamel })); base.rotation.x = Math.PI / 2; base.position.y = -h / 2;
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 16, 48, Math.PI), new THREE.MeshPhysicalMaterial({ color: 0xf6f3ec, ...enamel }));
   handle.rotation.z = -Math.PI / 2; handle.position.set(r * 0.98, 0.02, 0);
-  [body, inside, coffee, rim, base, handle].forEach(m => { m.castShadow = true; g.add(m); });
-  g.rotation.set(0.32, -0.5, 0);
+
+  // coffee: a polar grid (so it can ripple) with a crema ring at the edge. The
+  // material reflects little of the room, so it stays coffee-dark at the
+  // camera's low, grazing angle instead of washing out to white.
+  const NR = 12, NS = 64, R = r * 0.975, Y0 = h * 0.4;
+  const cpos = new Float32Array((NR * NS + 1) * 3), ccol = new Float32Array((NR * NS + 1) * 3), cidx = [];
+  const base2 = [], col = new THREE.Color(), dark = new THREE.Color(0x1c0e06), crema = new THREE.Color(0x7d5132);
+  base2.push(0, 0); dark.toArray(ccol, 0);
+  for (let i = 1; i <= NR; i++) for (let k = 0; k < NS; k++) {
+    const rho = R * i / NR, a = k / NS * Math.PI * 2, n = 1 + (i - 1) * NS + k;
+    base2.push(Math.cos(a) * rho, Math.sin(a) * rho);
+    col.copy(dark).lerp(crema, Math.pow(Math.max(0, (i / NR - 0.62) / 0.38), 1.6) * 0.85).toArray(ccol, n * 3);
+  }
+  for (let k = 0; k < NS; k++) cidx.push(0, 1 + (k + 1) % NS, 1 + k);
+  for (let i = 1; i < NR; i++) for (let k = 0; k < NS; k++) {
+    const a0 = 1 + (i - 1) * NS + k, a1 = 1 + (i - 1) * NS + (k + 1) % NS, b0 = a0 + NS, b1 = a1 + NS;
+    cidx.push(a0, a1, b0, a1, b1, b0);
+  }
+  const cgeo = new THREE.BufferGeometry();
+  cgeo.setAttribute('position', new THREE.BufferAttribute(cpos, 3).setUsage(THREE.DynamicDrawUsage));
+  cgeo.setAttribute('color', new THREE.BufferAttribute(ccol, 3));
+  cgeo.setIndex(cidx);
+  const coffee = new THREE.Mesh(cgeo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.16, specularIntensity: 0.45 }));
+  const lvl = new THREE.Group(); lvl.position.y = Y0; lvl.add(coffee);
+  const surf = (t, amp) => {
+    for (let n = 0; n < base2.length / 2; n++) {
+      const px = base2[n * 2], pz = base2[n * 2 + 1], rho = Math.hypot(px, pz) / R;
+      cpos[n * 3] = px; cpos[n * 3 + 2] = pz;
+      cpos[n * 3 + 1] = amp * rho * Math.sin(rho * 9 - t * 8 + Math.atan2(pz, px));
+    }
+    cgeo.attributes.position.needsUpdate = true; cgeo.computeVertexNormals();
+  };
+  surf(0, 0);
+
+  [body, inside, rim, base, handle, coffee].forEach(m => { m.castShadow = true; });
+  g.add(body, inside, rim, base, handle, lvl);
+  g.rotation.set(0.42, -0.5, 0); // tipped a little toward the camera so the coffee reads
   const tip = new THREE.Group(); tip.add(g);
   const wrap = new THREE.Group(); wrap.add(tip);
-  // hover pour: the mug tips and splashes coffee from the lowest point of the
-  // rim, one gush at a time. The liquid is a single glossy ribbon built each
-  // frame through ballistic points: it thins as it falls, breaks where it
-  // stretches, and the surface inside stays level as the mug tips.
-  const liquid = new THREE.MeshPhysicalMaterial({ color: 0x2a1609, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3 });
-  const MAXP = 220, SEG = 10;
+
+  // hover: the mug rocks; the coffee lags behind and sloshes (a damped
+  // oscillator that keeps trying to stay level), and when a swing carries the
+  // surface over the rim a small splash crests out and falls as a short glossy
+  // stream that breaks into drops. Splash points follow exact ballistic arcs.
+  const liquid = new THREE.MeshPhysicalMaterial({ color: 0x24120a, roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: 0.5 });
+  const MAXP = 200, SEG = 9;
   const pos = new Float32Array(MAXP * SEG * 3), idx = new Uint16Array(MAXP * SEG * 6);
   const sgeo = new THREE.BufferGeometry();
   sgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
   sgeo.setIndex(new THREE.BufferAttribute(idx, 1).setUsage(THREE.DynamicDrawUsage));
   const stream = new THREE.Mesh(sgeo, liquid); stream.frustumCulled = false; stream.castShadow = true; scene.add(stream);
-  const rimPts = Array.from({ length: 72 }, (_, k) => new V3(Math.cos(k / 72 * Math.PI * 2) * r * 0.99, h / 2, Math.sin(k / 72 * Math.PI * 2) * r * 0.99));
-  const lip = new V3(), lipS = new V3(), top = new V3(), tmp = new V3(), lipP = new V3(), vP = new V3();
+  const dropGeo = new THREE.SphereGeometry(1, 12, 10);
+  const drops = Array.from({ length: 40 }, () => { const m = new THREE.Mesh(dropGeo, liquid); m.visible = false; m.castShadow = true; scene.add(m); return m; });
+  const qg = new THREE.Quaternion(), qgi = new THREE.Quaternion(), qs = new THREE.Quaternion(), eul = new THREE.Euler();
+  const edge = new V3(), lip = new V3(), lipP = new V3(), vP = new V3(), ctr = new V3(), tmp = new V3();
   const T = new V3(), N = new V3(), B = new V3(), Z = new V3(0, 0, 1);
-  let chains = [], open = null, clock = 0, eacc = 0;
-  const EDT = 1 / 90;
-  const GUSH = 0.42, EVERY = 1.15;
+  const sl = { a: 0, av: 0, b: 0, bv: 0 }, W2 = Math.pow(Math.PI * 2 * 1.7, 2);
+  let chains = [], open = null, eacc = 0, prevTip = 0, prevTipV = 0, was = 0;
+  const EDT = 1 / 90, G = 2.6, MAXT = Math.asin((h / 2 - Y0 - 0.014) / R);
+  let burst = 0, armed = true; const vB = new V3();
   wrap.userData.anim = (t, hv, dt) => {
-    clock = hv > 0.5 ? clock + dt : 0;
-    const ph = clock % EVERY, env = hv > 0.5 && clock > 0.25 && ph < GUSH ? Math.sin(Math.PI * ph / GUSH) : 0;
-    tip.rotation.z = hv * 0.6 + env * 0.09;
+    if (dt <= 0) return;
+    // the mug rocks while hovered
+    const tipA = hv * (0.15 + 0.21 * Math.sin(t * 3.3));
+    tip.rotation.z = tipA;
+    const tipV = (tipA - prevTip) / dt, tipAcc = (tipV - prevTipV) / dt; prevTip = tipA; prevTipV = tipV;
+    if (hv > 0.5 && was <= 0.5) sl.bv += 1.2; was = hv;
+    // slosh: the surface angle (in the mug's frame) chases level, with lag
+    const sub = Math.ceil(dt / 0.004), h2 = dt / sub;
+    for (let k = 0; k < sub; k++) {
+      sl.av += (-W2 * (sl.a + tipA) - 2.4 * sl.av) * h2; sl.a += sl.av * h2;
+      sl.bv += (-W2 * sl.b - 2.4 * sl.bv - 0.05 * tipAcc) * h2; sl.b += sl.bv * h2;
+    }
+    // apply as a rotation about the tip frame's axes, expressed in g's frame.
+    // The drawn surface is held inside the rim; how far the swing would have
+    // carried it past the rim is what spills.
+    qg.copy(g.quaternion); qgi.copy(qg).invert();
+    const ra = sl.a, rb = sl.b * 0.6, mag = Math.hypot(ra, rb), cap = Math.min(1, MAXT / Math.max(mag, 1e-6));
+    const over = (mag - MAXT) * R;
+    qs.setFromEuler(eul.set(rb * cap, 0, ra * cap));
+    lvl.quaternion.copy(qgi).multiply(qs).multiply(qg);
+    const energy = Math.min(1, Math.abs(sl.av) * 0.35 + Math.abs(sl.bv) * 0.35);
+    surf(t, 0.004 + 0.012 * energy * hv);
     wrap.updateMatrixWorld(true);
-    // the surface rises toward the lip and sloshes with each splash (a truly
-    // level surface would sit edge-on to the camera and the mug would read empty)
-    coffee.position.y = h * (0.36 + hv * 0.07) + env * 0.014;
-    coffee.rotation.set(-Math.PI / 2 + env * 0.12, 0, 0);
-    const s = wrap.scale.x, r0 = s * 0.075;
+
+    const s = wrap.scale.x, r0 = s * 0.065;
     // integrate, cull, break where stretched
     const next = [];
     for (const c of chains) {
-      // exact ballistic arc from where each point left the lip: smooth at any frame rate
-      for (const q of c) { q.age += dt; q.p.copy(q.p0).addScaledVector(q.v, q.age); q.p.y -= 2.6 * q.age * q.age; }
+      for (const q of c) { q.age += dt; q.p.copy(q.p0).addScaledVector(q.v, q.age); q.p.y -= G * q.age * q.age; }
       let cur = [];
-      for (let k = 0; k < c.length; k++) {
-        const q = c[k];
-        if (q.age > 1.8 || q.p.y < -view.hh - 1) { if (cur.length) next.push(cur); cur = []; continue; }
-        if (cur.length && q.p.distanceTo(cur[cur.length - 1].p) > r0 * 4) { next.push(cur); cur = []; }
+      for (const q of c) {
+        if (q.age > 1.6 || q.p.y < -view.hh - 1) { if (cur.length) next.push(cur); cur = []; continue; }
+        if (cur.length && q.p.distanceTo(cur[cur.length - 1].p) > r0 * 2.4) { next.push(cur); cur = []; }
         cur.push(q);
       }
       if (cur.length) next.push(cur);
       if (c === open) open = next.length && next[next.length - 1].includes(c[c.length - 1]) ? next[next.length - 1] : null;
     }
     chains = next;
-    // emit (after integrating, so new points start exactly at the lip)
-    if (env > 0.04) {
-      let lo = Infinity;
-      for (const q of rimPts) { g.localToWorld(tmp.copy(q)); if (tmp.y < lo) { lo = tmp.y; lip.copy(tmp); } }
-      // smooth the pour point so the stream doesn't kink as the lip moves
-      if (!open) lipS.copy(lip); else lipS.lerp(lip, Math.min(1, dt * 10));
-      lip.copy(lipS);
-      g.localToWorld(top.set(0, h / 2, 0));
-      const out = tmp.subVectors(lip, top); out.y = 0; out.normalize();
-      const v0 = out.multiplyScalar(s * (0.55 + 0.5 * env)); v0.y += s * 0.35 * env; v0.z += s * 0.12;
-      if (!open) { open = []; chains.push(open); lipP.copy(lip); vP.copy(v0); }
-      // emit on a fixed clock, so the stream is equally continuous at any frame
-      // rate; each point is advanced by the time since it left the lip
+
+    // spill: each swing that would carry the surface past the rim throws one
+    // short splash from the high edge, then waits for the next swing
+    let best = -Infinity, bk = 0;
+    for (let k = 0; k < 32; k++) {
+      const a = Math.PI * 0.55 + k / 32 * Math.PI * 0.9; // the open side, away from the handle
+      edge.set(Math.cos(a) * R, 0, Math.sin(a) * R).applyQuaternion(lvl.quaternion).add(lvl.position);
+      if (edge.y > best) { best = edge.y; bk = a; }
+    }
+    if (over <= 0) armed = true;
+    if (hv > 0.5 && over > 0.004 && armed && Math.cos(bk) < -0.3) { burst = 0.16; armed = false; open = null; }
+    burst = Math.max(0, burst - dt);
+    if (burst > 0) {
+      const w = Math.min(1, 0.45 + over / 0.04) * Math.sin(Math.PI * burst / 0.16 + 0.15);
+      g.localToWorld(lip.set(Math.cos(bk) * r * 1.01, h / 2 + 0.01, Math.sin(bk) * r * 1.01));
+      g.localToWorld(ctr.set(0, h / 2, 0));
+      const out = tmp.subVectors(lip, ctr); out.y = 0; out.normalize();
+      // one steady throw per splash, so its arc stays a clean curve
+      if (!open) { vB.copy(out).multiplyScalar(s * 0.75); vB.y += s * 0.6; vB.z += s * 0.1; open = []; chains.push(open); lipP.copy(lip); vP.copy(vB); }
+      const v0 = vB;
       eacc += dt;
       while (eacc >= EDT) {
         eacc -= EDT;
-        // blend the pour point and speed across the frame, so a moving mug
-        // draws a smooth stream instead of a staircase
-        const f = Math.min(1, Math.max(0, 1 - eacc / Math.max(dt, 1e-4)));
-        const p0 = lipP.clone().lerp(lip, f), v = vP.clone().lerp(v0, f), p = p0.clone().addScaledVector(v, eacc); p.y -= 2.6 * eacc * eacc;
-        open.push({ p0, p, v, age: eacc, w: env });
+        const f = Math.min(1, Math.max(0, 1 - eacc / dt));
+        const p0 = lipP.clone().lerp(lip, f), v = vP.clone().lerp(v0, f), p = p0.clone().addScaledVector(v, eacc); p.y -= G * eacc * eacc;
+        open.push({ p0, p, v, age: eacc, w: Math.max(0.3, w) });
       }
       lipP.copy(lip); vP.copy(v0);
     } else { open = null; eacc = 0; }
-    // rebuild the ribbon
-    let vp = 0, ip = 0, used = 0;
+
+    // skin chains into a ribbon; short fragments become drops
+    let vp = 0, ip = 0, used = 0, nd = 0;
     for (const c of chains) {
-      if (c.length < 2 || used + c.length > MAXP) continue;
-      const base = used;
+      if (c.length < 3) {
+        for (const q of c) if (nd < drops.length) {
+          const m = drops[nd++], rr = r0 * 0.7 * q.w;
+          m.visible = true; m.position.copy(q.p); m.scale.set(rr, rr * (1.2 + Math.min(1.4, Math.abs(q.v.y - 2 * G * q.age) * 0.25)), rr);
+        }
+        continue;
+      }
+      if (used + c.length > MAXP) continue;
+      const b0i = used;
       for (let k = 0; k < c.length; k++) {
         const a = c[Math.max(0, k - 1)].p, b = c[Math.min(c.length - 1, k + 1)].p;
         T.subVectors(b, a); if (T.lengthSq() < 1e-10) T.set(0, -1, 0); T.normalize();
         N.crossVectors(T, Z); if (N.lengthSq() < 1e-6) N.set(1, 0, 0); N.normalize(); B.crossVectors(T, N);
-        const gap = Math.max(c[Math.min(c.length - 1, k + 1)].p.distanceTo(c[Math.max(0, k - 1)].p) / 2, 1e-4);
-        let rad = r0 * (0.35 + 0.65 * c[k].w) * Math.max(0.32, Math.sqrt(Math.min(1, (s * 0.006) / gap)));
-        if (k === 0 || k === c.length - 1) rad *= 0.45;
+        const gap = Math.max(b.distanceTo(a) / 2, 1e-4);
+        // rounded head (oldest point, furthest out), thinning tail
+        const u = k / (c.length - 1);
+        let rad = r0 * c[k].w * (0.28 + 0.72 * Math.pow(1 - u, 0.6)) * Math.max(0.6, Math.sqrt(Math.min(1, (s * 0.006) / gap)));
+        if (k === 0 && nd < drops.length) { const m = drops[nd++]; m.visible = true; m.position.copy(c[0].p); m.scale.setScalar(rad); }
+        if (k === c.length - 1) rad *= 0.4;
         for (let j = 0; j < SEG; j++) {
           const ang = j / SEG * Math.PI * 2, cx = Math.cos(ang) * rad, sy = Math.sin(ang) * rad;
           pos[vp++] = c[k].p.x + N.x * cx + B.x * sy; pos[vp++] = c[k].p.y + N.y * cx + B.y * sy; pos[vp++] = c[k].p.z + N.z * cx + B.z * sy;
         }
         if (k) for (let j = 0; j < SEG; j++) {
-          const a0 = (base + k - 1) * SEG + j, a1 = (base + k - 1) * SEG + (j + 1) % SEG, b0 = a0 + SEG, b1 = a1 + SEG;
-          idx[ip++] = a0; idx[ip++] = b0; idx[ip++] = a1; idx[ip++] = a1; idx[ip++] = b0; idx[ip++] = b1;
+          const a0 = (b0i + k - 1) * SEG + j, a1 = (b0i + k - 1) * SEG + (j + 1) % SEG, c0 = a0 + SEG, c1 = a1 + SEG;
+          idx[ip++] = a0; idx[ip++] = c0; idx[ip++] = a1; idx[ip++] = a1; idx[ip++] = c0; idx[ip++] = c1;
         }
       }
       used += c.length;
     }
+    for (let k = nd; k < drops.length; k++) drops[k].visible = false;
     sgeo.setDrawRange(0, ip);
     stream.visible = ip > 0;
     if (ip) { sgeo.attributes.position.needsUpdate = true; sgeo.index.needsUpdate = true; sgeo.computeVertexNormals(); sgeo.computeBoundingSphere(); }
@@ -445,17 +514,34 @@ function laptopObject() {
 
 /* ---------- the chain: overlapping bodies on springs ---------- */
 const bodies = [];
-const view = { hh: 0, hw: 0, narrow: false };
+const view = { hh: 0, hw: 0, narrow: false, cy: 0 };
+// phones: a composed cluster instead of the drifting chain. Three tight,
+// overlapping rows (4 / 3 / 4) with the biggest marks in the middle; every
+// piece stays on screen and only floats a little.
+const CLUSTER = {
+  keys: [-0.7, 0.5], sos: [-0.23, 0.44], teeth: [0.25, 0.5], laptop: [0.7, 0.42],
+  pfc: [-0.52, -0.02], carelon: [0, 0.03], sft: [0.53, -0.03],
+  cqap: [-0.72, -0.44], spikes: [-0.25, -0.5], fd: [0.24, -0.45], colony: [0.7, -0.5],
+};
+const CLUSTER_H = 1.7; // world units the cluster needs, top to bottom
+
 const loop = { u: 0, clock: 0, len: 1, step: 1, sMin: 0, off: 0, A: new V3(), dir: new V3(), nrm: new V3(), amp: 0 };
 function homes() {
-  const fit = view.narrow ? 0.72 : Math.min(1.2, Math.max(0.78, view.hw / 2.5));
+  if (view.narrow) {
+    bodies.forEach((b, i) => {
+      const key = item(i).key, P = PIECES[key];
+      const c = CLUSTER[key] || [Math.cos(i * 2.4) * 0.5, Math.sin(i * 2.4) * 0.4];
+      b.size = P.s * 0.9; b.r0.set(...P.r); b.z = P.z;
+      b.home.set(c[0], view.cy + c[1], b.z);
+      if (!b.live) { b.p.copy(b.home); b.r.copy(b.r0); }
+    });
+    return;
+  }
+  const fit = Math.min(1.2, Math.max(0.78, view.hw / 2.5));
   const { hw, hh } = view;
-  // on a phone the chain is a compact, gently tilted band through the middle,
-  // centered between the nav and the headline, instead of a tall diagonal
-  const A = view.narrow ? new V3(-0.85 * hw, 0.15 * hh, 0) : new V3(-0.86 * hw, 0.52 * hh, 0);
-  const B = view.narrow ? new V3(0.85 * hw, -0.03 * hh, 0) : new V3(0.82 * hw, -0.5 * hh, 0);
+  const A = new V3(-0.86 * hw, 0.52 * hh, 0), B = new V3(0.82 * hw, -0.5 * hh, 0);
   loop.A.copy(A); loop.dir.subVectors(B, A).normalize(); loop.nrm.set(-loop.dir.y, loop.dir.x, 0);
-  loop.amp = view.narrow ? 0.09 * hh : 0.035 * hh;
+  loop.amp = 0.035 * hh;
   let acc = 0, max = 0;
   bodies.forEach((b, i) => {
     const P = PIECES[item(i).key];
@@ -492,15 +578,25 @@ function layout() {
   const w = host.clientWidth, h = host.clientHeight;
   view.narrow = w < 820;
   camera.aspect = w / h;
-  // on a phone the hero is shorter than the screen, so set the camera from the
-  // width: the pieces keep the same size whatever the hero's height
-  camera.position.z = view.narrow
-    ? Math.min(11, Math.max(4.5, 1.02 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect)))
-    : 6.5;
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  // phones: the cluster fills the band between the nav and the headline. The
+  // camera is set from the width (so pieces fill it), pulled back only if the
+  // band is too short for the whole cluster.
+  let top = 0, bot = h;
+  if (view.narrow) {
+    const h1 = host.parentElement?.querySelector('h1');
+    top = Math.min(88, h * 0.16);
+    bot = h1 ? h1.parentElement.offsetTop + h1.offsetTop - 14 : h * 0.72;
+    const band = Math.max(120, bot - top);
+    camera.position.z = Math.min(14, Math.max(1.06 / (tan * camera.aspect), CLUSTER_H * h / (2 * tan * band)));
+  } else camera.position.z = 6.5;
   renderer.setSize(w, h, false);
   camera.updateProjectionMatrix();
-  view.hh = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  view.hh = camera.position.z * tan;
   view.hw = view.hh * camera.aspect;
+  view.cy = view.narrow ? view.hh - ((top + bot) / 2) * (2 * view.hh / h) : 0;
+  // the tonal wordmark sits right behind the cluster
+  if (wordmark) wordmark.style.top = view.narrow ? `${(top + bot) / 2}px` : '';
   homes();
 }
 
@@ -512,12 +608,13 @@ function step(time) {
   for (let i = 0; i < n; i++) {
     const b = bodies[i];
     if (!b.live) continue;
-    const fl = reduce ? 0 : 0.018 * Math.sin(time * 0.7 + i * 1.7);
-    const hx = b.home.x, hy = b.home.y + fl, hz = b.home.z + (i === hover ? 0.38 : 0);
+    const fa = reduce ? 0 : view.narrow ? 1 : 0;
+    const fl = reduce ? 0 : (view.narrow ? 0.03 : 0.018) * Math.sin(time * 0.7 + i * 1.7);
+    const hx = b.home.x + fa * 0.022 * Math.sin(time * 0.45 + i * 2.3), hy = b.home.y + fl, hz = b.home.z + (i === hover ? 0.38 : 0);
     const f = new V3((hx - b.p.x) * 16, (hy - b.p.y) * 16, (hz - b.p.z) * 16);
     // neighbours pull on each other
     for (let j of [i - 1, i + 1]) {
-      if (j < 0 || j >= n || !bodies[j].live) continue;
+      if (view.narrow || j < 0 || j >= n || !bodies[j].live) continue;
       const o = bodies[j], rest = b.home.distanceTo(o.home), d = b.p.distanceTo(o.p) || 1e-6;
       if (rest > (b.size + o.size) * 1.5) continue;
       f.addScaledVector(new V3().subVectors(o.p, b.p), 22 * (d - rest) / d);
@@ -538,7 +635,7 @@ function step(time) {
     // rotation springs back to its resting pose, with a hover tilt toward the cursor
     const tilt = i === hover ? new V3(-(ptr.y - b.p.y) * 0.5, (ptr.x - b.p.x) * 0.5, 0) : new V3();
     for (const ax of ['x', 'y', 'z']) {
-      const target = b.r0[ax] + tilt[ax];
+      const target = b.r0[ax] + tilt[ax] + (ax === 'z' ? fa * 0.05 * Math.sin(time * 0.5 + i * 1.3) : 0);
       b.w[ax] += ((target - b.r[ax]) * 11 - b.w[ax] * 2.6) * DT;
       b.r[ax] += b.w[ax] * DT;
     }
@@ -649,7 +746,7 @@ canvas.addEventListener('pointercancel', () => release(false));
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
     if (!visible || document.hidden) return;
     bodies.forEach((b, i) => { if (!b.live && (reduce || now - t0 > 300 + i * 95)) { b.live = true; b.liveAt = reduce ? -9 : now / 1000; } });
-    if (!reduce && hover < 0 && !drag && now - t0 > 1700 + bodies.length * 95) {
+    if (!reduce && !view.narrow && hover < 0 && !drag && now - t0 > 1700 + bodies.length * 95) {
       loop.clock += dt;
       const k = Math.floor(loop.clock / (MOVE + HOLD)), ph = loop.clock - k * (MOVE + HOLD);
       loop.u = (k + (ph < MOVE ? easeIO(ph / MOVE) : 1)) * loop.step;
