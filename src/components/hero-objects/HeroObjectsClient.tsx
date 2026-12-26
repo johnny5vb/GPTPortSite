@@ -83,7 +83,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
       <div
         ref={wordmark}
         aria-hidden
-        className={`pointer-events-none absolute left-1/2 top-[44%] z-0 w-[62vw] -translate-x-1/2 -translate-y-1/2 transition-[opacity,transform] duration-[1400ms,600ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:top-[43%] md:w-[min(60vw,104vh)] ${
+        className={`pointer-events-none absolute left-1/2 top-[44%] z-0 w-[52vw] -translate-x-1/2 -translate-y-1/2 transition-[opacity,transform] duration-[1400ms,600ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:top-[43%] md:w-[min(60vw,104vh)] ${
           ready ? "opacity-100" : "opacity-0"
         }`}
       >
