@@ -16,11 +16,14 @@ import VelocityHeading from "./VelocityHeading";
 
 export default function Work() {
   return (
-    <section id="work" className="relative py-16 sm:py-24 md:py-40 container-x rule-top">
+    <section id="work" className="relative">
+      {/* Carbon band: the section heading and the featured leadership work.
+          Portfolio imagery stays the focal point; the palette frames it. */}
+      <div className="section-dark container-x py-16 sm:py-24 md:py-36">
       {/* Left-anchored, not a 4/8 label split — see the note in Intro.tsx. */}
       <header className="mb-16 md:mb-20">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green mb-5">
-          // 01 – Work
+          <span className="sec-num">{"// 01"}</span> – Work
         </p>
         <div>
           <VelocityHeading className="origin-left">
@@ -72,10 +75,13 @@ export default function Work() {
           <LeadershipCard key={p.slug} project={p} index={i} />
         ))}
       </div>
+      </div>
+
+      <div className="container-x py-16 sm:py-24 md:py-28">
 
       {/* Selected independent work — real client engagements, deliberately a
           lighter weight than the leadership feature above. */}
-      <h3 className="mt-20 mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone border-t border-line pt-6">
+      <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-bone border-t border-line pt-6">
         Independent work
       </h3>
       <div className="space-y-2">
@@ -83,13 +89,19 @@ export default function Work() {
           <ProjectRow key={p.slug} project={p} index={i} />
         ))}
       </div>
+      </div>
+
+      {/* Oat band: self-initiated and secondary work, a warmer, slightly more
+          expressive shelf that never competes with the leadership band. */}
+      {(SYSTEMS_PROJECTS.length > 0 || SECONDARY_PROJECTS.length > 0) && (
+      <div className="section-light container-x py-16 sm:py-24 md:py-28">
 
       {/* Systems & side projects — self-initiated. A compact shelf at the foot
           of the section so nothing built for myself reads as a client
           engagement or competes with the leadership work. */}
       {SYSTEMS_PROJECTS.length > 0 && (
         <>
-          <div className="mt-20 border-t border-line pt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-6">
+          <div className="border-t border-line pt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-6">
             <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute">
               Self-initiated
             </h3>
@@ -117,6 +129,8 @@ export default function Work() {
             ))}
           </div>
         </>
+      )}
+      </div>
       )}
     </section>
   );
@@ -307,7 +321,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
           className="absolute inset-0 -z-10 origin-left"
           style={{
             background:
-              "linear-gradient(90deg, rgba(59,154,126,0.06), rgba(59,154,126,0))",
+              "linear-gradient(90deg, rgba(28,183,145,0.06), rgba(28,183,145,0))",
           }}
         />
 
@@ -380,11 +394,11 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
           </motion.div>
         </div>
 
-        <div className="col-span-12 md:col-span-3 text-sm text-mute leading-relaxed">
+        <div className="col-span-12 md:col-span-4 lg:col-span-3 text-sm text-mute leading-relaxed">
           {project.blurb}
         </div>
 
-        <div className="col-span-12 md:col-span-1 flex md:justify-end gap-1.5 flex-wrap mt-3 md:mt-0">
+        <div className="col-span-12 lg:col-span-1 flex lg:justify-end gap-1.5 flex-wrap mt-3 lg:mt-0 lg:pr-9">
           {project.tags.map((t) => (
             <span
               key={t}
@@ -398,7 +412,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
         <motion.div
           animate={{ x: hover ? 0 : -8, opacity: hover ? 1 : 0.4 }}
           transition={{ duration: 0.4 }}
-          className="absolute right-0 top-1/2 -translate-y-1/2 hidden md:flex items-center text-green"
+          className="absolute right-0 top-1/2 -translate-y-1/2 hidden md:flex items-center text-accent"
         >
           <ArrowUpRight className="h-5 w-5" />
         </motion.div>

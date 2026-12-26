@@ -86,42 +86,37 @@ file conventions: `src/app/icon.svg`, `apple-icon.tsx`, `opengraph-image.tsx`.
 
 ## Brand tokens
 
-Defined in `src/app/globals.css` under `@theme {}`. Don't redefine these — use
-the existing custom properties / Tailwind class names everywhere.
+Defined in `src/app/globals.css` under `@theme {}`; DESIGN.md has the full
+rules. Don't redefine these — use the existing custom properties / Tailwind
+class names everywhere.
 
 ```
-ink         #0c0b09   (background — warm; was cold #080808)
-ink-2       #131110
-surface     #191614
-surface-2   #201d19
-line        #2a2622
-line-2      #38322c
-bone        #f6f2ea   (primary text)
-mute        #968e83   (6.08:1 on ink)
-mute-2      #8b8378   (5.26:1 on ink — don't push darker)
-green       #3b9a7e   (brand accent — muted from #1cb791 in change #47; 5.72:1 on ink)
-green-bright #4fb593
-green-dim   #276b56   (print stylesheet only — green on white)
+chalk          #f5f4ef   (page ground)
+carbon         #202524   (primary text, dark bands)
+seafoam        #1cb791   (ORIGINAL brand green, from the CC mark; never alter)
+vermilion      #f46b43   (expressive accent: numbers, punctuation, hover, arrows)
+oat            #e8dcc8   (secondary bands, supporting panels)
+white          #ffffff   (raised cards on chalk)
+seafoam-ink    #137d63   (AA text variant on chalk; exposed as `green`)
+vermilion-ink  #c8370c   (AA text variant on chalk; exposed as `accent`, `.sec-num`)
 ```
 
-Every neutral carries a little red and yellow so the ground reads as very
-dark brown-black rather than a switched-off screen; only lightness moves
-across the ramp. Fonts via CSS vars: `--font-display` and `--font-sans` both
+The older names (`ink`, `ink-2`, `surface`, `bone`, `mute`, `line`, `green`)
+are now **contextual**: their values follow the ground. Light (Chalk) is the
+default; `.section-dark` flips a subtree to Carbon, `.section-light` to Oat,
+`.section-brand` to a Seafoam panel. So `text-bone` is Carbon on Chalk and
+Chalk on Carbon, with no markup change. Semantic aliases for new work: `bg`,
+`fg`, `brand`, `expressive`, `inverse`, `border`, `hover`, `focus` (and
+`-2` / `-ink` / `-strong` variants). The primary button is `.btn-brand`.
+
+History: the brand green was muted to `#3b9a7e` ("Sea Glass") in change #47;
+the owner confirmed `#1cb791` is the original and it is restored everywhere
+(tokens, `CCMark`/`CCWordmark` fills, `public/brand/*.svg`, favicon, apple
+icon, OG image). Fonts via CSS vars: `--font-display` and `--font-sans` both
 point at `--font-newsreader`; `--font-mono` is JetBrains Mono. **Headlines
-carry emphasis by tone, not hue (#93).** The old accent treatment set one
-phrase in `<em className="font-display-wonk text-green">` — serif italic,
-recoloured green, with an underline swipe in the hero — which is one of the
-clearest AI-site tells. It was removed everywhere. A two-part headline now
-dims its setup clause (`<span className="hl-lead">`, bone at 48%) and leaves
-the payoff full-strength; short headings sit flat. The green stays the brand
-accent but only in the mono eyebrows, links and UI, never inside a headline
-word. `.font-display-wonk` is still defined and still used for a few
-decorative italic moments in retired/lab components; it is not a headline
-treatment any more. The green is hardcoded in ~18 files three ways — the token, SVG
-`fill`s in `CCMark`/`CCWordmark`/`public/brand/*.svg`, and an `rgba()` in
-the `HeroIsolines` canvas — so a colour change is a sweep, not a token edit.
-Demo palettes (Atlas/Reservoir presets, Atelier severities, deck chart data)
-and `projects.ts` palettes are **data**, not chrome, and stay put.
+carry emphasis by tone, not hue (#93):** `.hl-lead` dims the setup clause
+(bone at 58%, which clears 3:1 as large text on Chalk). Demo palettes and
+`projects.ts` palettes are **data**, not chrome, and stay put.
 
 ---
 
@@ -820,6 +815,25 @@ finer-grained detail.
 Tooling note: PyMuPDF renders the source PDFs; LibreOffice fails on these PPTX
 files, so deck graphics are pulled straight from the OOXML zip (`ppt/media/`),
 filtering out logos and icons by size.
+
+### Later session — 3D hero + expanded color system (not yet live)
+
+35. **3D hero.** `src/components/hero-objects/` replaces the contour-field
+    hero on `/`: a three.js chain of one 3D piece per published case study,
+    on Chalk, in front of the stacked wordmark at full strength, stepping up
+    and left in a slow move-then-hold loop. Adds `three` + `@types/three`.
+    Assets in `/public/hero/`. `Hero.tsx` is kept but unused.
+36. **Color system.** Chalk ground, Carbon structure, original Seafoam
+    `#1cb791` restored as the signature, Vermilion as the expressive accent,
+    Oat for supporting bands. Home rhythm: Chalk hero → Carbon featured
+    leadership → Chalk independent → Oat self-initiated → Chalk About →
+    Seafoam résumé panel → Oat practice → Carbon contact + footer. The
+    leadership page and `/lab` demos got Carbon/Oat bands too. The nav now
+    inverts over `.section-dark` bands. `ScrollBackdrop` (green radial
+    gradients) was deleted; the Services hover glow became a flat Seafoam bar.
+    axe-core (WCAG 2.2 AA): 0 violations on `/`, `/leadership`, `/resume`,
+    `/work/*`, `/lab`, `/capabilities`. Footer and deck-dot link targets were
+    raised to 24px along the way.
 
 Scratch artifacts from earlier sessions (safe to delete): `hero-mockups.html`,
 `hero-mockups-2.html`, and `.claude/launch.json`. Dependencies unchanged this

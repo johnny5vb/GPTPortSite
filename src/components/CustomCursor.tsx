@@ -84,15 +84,15 @@ export default function CustomCursor() {
             width: hovering ? 42 : 30,
             height: hovering ? 42 : 30,
             borderColor: hovering
-              ? "rgba(59, 154, 126, 1)"
-              : "rgba(245, 243, 239, 0.55)",
+              ? "rgba(28, 183, 145, 1)"
+              : "rgba(32, 37, 36, 0.6)",
             backgroundColor: hovering
-              ? "rgba(59, 154, 126, 0.12)"
-              : "rgba(59, 154, 126, 0)",
+              ? "rgba(28, 183, 145, 0.12)"
+              : "rgba(28, 183, 145, 0)",
             scale: pressed ? 0.82 : 1,
           }}
           transition={{ type: "spring", stiffness: 400, damping: 32 }}
-          className="-translate-x-1/2 -translate-y-1/2 rounded-full border"
+          className="-translate-x-1/2 -translate-y-1/2 rounded-full border shadow-[0_0_0_1px_rgba(245,244,239,0.35)]"
           style={{ borderWidth: 1 }}
         />
       </motion.div>
@@ -103,7 +103,7 @@ export default function CustomCursor() {
         <motion.div
           animate={{ scale: hovering ? 0.6 : 1 }}
           transition={{ duration: 0.18 }}
-          className="h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-bone"
+          className="h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-carbon shadow-[0_0_0_1px_rgba(245,244,239,0.7)]"
         />
       </motion.div>
 
@@ -116,7 +116,7 @@ export default function CustomCursor() {
             y: label ? 26 : 18,
           }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute left-4 whitespace-nowrap rounded-full bg-green px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink"
+          className="absolute left-4 whitespace-nowrap rounded-full bg-seafoam px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-carbon"
         >
           {label}
         </motion.span>

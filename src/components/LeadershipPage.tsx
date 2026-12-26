@@ -139,7 +139,7 @@ export default function LeadershipPage() {
               <Link
                 href="/resume"
                 data-cursor="resume"
-                className="group inline-flex items-center gap-2 rounded-full bg-green text-ink px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+                className="group inline-flex items-center gap-2 rounded-full btn-brand px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
               >
                 View Résumé
                 <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -197,6 +197,7 @@ export default function LeadershipPage() {
       <Block
         eyebrow="Featured leadership work"
         heading="Programs led, and tools built."
+        tone="dark"
       >
         <div
           className={`grid grid-cols-1 gap-4 md:gap-6 ${
@@ -253,7 +254,7 @@ export default function LeadershipPage() {
       </Block>
 
       {/* Leadership proof */}
-      <Block eyebrow="Leadership proof" heading="The record behind it.">
+      <Block eyebrow="Leadership proof" heading="The record behind it." tone="oat">
         <ul className="space-y-3 max-w-[64ch]">
           {PROOF.map((p) => (
             <li key={p} className="group/row flex items-start gap-3 leading-relaxed">
@@ -294,7 +295,7 @@ export default function LeadershipPage() {
       </Block>
 
       {/* Closing CTA */}
-      <section className="container-x py-14 sm:py-20 md:py-32 rule-top">
+      <section className="container-x py-14 sm:py-20 md:py-32 section-dark">
         <div className="grid grid-cols-12 gap-6 items-end">
           <div className="col-span-12 md:col-span-8">
             <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green mb-4">
@@ -310,7 +311,7 @@ export default function LeadershipPage() {
             <Link
               href="/resume"
               data-cursor="resume"
-              className="inline-flex items-center gap-2 rounded-full bg-green text-ink px-6 py-4 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+              className="inline-flex items-center gap-2 rounded-full btn-brand px-6 py-4 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
             >
               View Résumé
               <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -338,14 +339,19 @@ export default function LeadershipPage() {
 function Block({
   eyebrow,
   heading,
+  tone,
   children,
 }: {
   eyebrow: string;
   heading: string;
+  /* Optional ground: Carbon for featured moments, Oat for supporting ones. */
+  tone?: "dark" | "oat";
   children: React.ReactNode;
 }) {
+  const ground =
+    tone === "dark" ? "section-dark" : tone === "oat" ? "section-light" : "rule-top";
   return (
-    <section className="container-x py-16 md:py-24 rule-top">
+    <section className={`container-x py-16 md:py-24 ${ground}`}>
       <div className="grid grid-cols-12 gap-6 md:gap-10">
         <div className="col-span-12 md:col-span-4">
           <motion.div

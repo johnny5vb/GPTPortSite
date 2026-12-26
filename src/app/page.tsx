@@ -1,4 +1,4 @@
-import Hero from "@/components/Hero";
+import HeroObjects from "@/components/hero-objects/HeroObjects";
 import Work from "@/components/Work";
 import About from "@/components/About";
 import ResumePreview from "@/components/ResumePreview";
@@ -9,7 +9,7 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <main id="main-content" className="relative">
-      <Hero />
+      <HeroObjects />
       <Work />
       <About />
       <ResumePreview />

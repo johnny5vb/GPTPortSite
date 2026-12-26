@@ -120,7 +120,7 @@ export default function Hero() {
           className="absolute -top-32 left-1/2 -translate-x-1/2 h-[600px] w-[900px] rounded-full"
           style={{
             background:
-              "radial-gradient(closest-side, rgba(59,154,126,0.14), transparent)",
+              "radial-gradient(closest-side, rgba(28,183,145,0.14), transparent)",
             filter: "blur(40px)",
           }}
         />
@@ -269,7 +269,7 @@ export default function Hero() {
               <a
                 href="#work"
                 data-cursor="work"
-                className="group inline-flex items-center gap-2 rounded-full bg-green text-ink px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+                className="group inline-flex items-center gap-2 rounded-full btn-brand px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
               >
                 View the Work
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

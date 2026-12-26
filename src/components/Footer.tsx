@@ -21,7 +21,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative rule-top overflow-hidden">
+    <footer className="relative overflow-hidden section-dark border-t border-line">
       <div className="container-x pb-10 pt-10">
         <div className="grid grid-cols-12 gap-6 items-start">
           {/* Identity + positioning */}
@@ -33,7 +33,7 @@ export default function Footer() {
               </div>
               <div className="mt-1 font-mono uppercase tracking-[0.18em] text-mute">
                 Creative direction{" "}
-                <span className="text-green">/</span>{" "}
+                <span className="text-accent">/</span>{" "}
                 Brand &amp; creative operations
               </div>
               <div className="mt-2 text-mute-2 font-sans normal-case tracking-normal">
@@ -48,7 +48,7 @@ export default function Footer() {
           {/* Nav */}
           <div className="col-span-12 md:col-span-4 font-mono text-[11px] uppercase tracking-[0.22em]">
             <div className="text-mute mb-2">// explore</div>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+            <ul className="grid grid-cols-2 gap-x-6">
               {NAV.map((l) => (
                 <li key={l.label}>
                   <a
@@ -56,7 +56,7 @@ export default function Footer() {
                     {...(l.external
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
-                    className="text-bone/80 hover:text-green"
+                    className="inline-block py-[5px] text-bone/80 hover:text-green"
                   >
                     {l.label} →
                   </a>

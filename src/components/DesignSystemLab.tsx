@@ -27,13 +27,13 @@ const THEMES: Theme[] = [
     id: "carman",
     name: "Carman",
     category: "editorial",
-    blurb: "House theme, dark, editorial, signature green.",
-    bg: "#0c0b09",
-    surface: "#141414",
-    ink: "#f5f3ef",
-    mute: "#8a8a8a",
-    accent: "#3b9a7e",
-    accent2: "#4fb593",
+    blurb: "House theme, Carbon and Chalk, signature seafoam.",
+    bg: "#202524",
+    surface: "#1a1e1d",
+    ink: "#f5f4ef",
+    mute: "#bfc3c0",
+    accent: "#1cb791",
+    accent2: "#f46b43",
     font: "var(--font-sans)",
     display: "var(--font-display)",
   },
@@ -138,7 +138,7 @@ export default function DesignSystemLab() {
       <header className="grid grid-cols-12 gap-6 mb-12 md:mb-16">
         <div className="col-span-12 md:col-span-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
-            // 04 – Brand-in-a-Day OS
+            <span className="sec-num">{"// 04"}</span> – Brand-in-a-Day OS
           </p>
           <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-mute">
             A Carman Creative system / live demo

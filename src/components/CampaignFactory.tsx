@@ -144,7 +144,7 @@ export default function CampaignFactory() {
       <header className="grid grid-cols-12 gap-6 mb-12 md:mb-16">
         <div className="col-span-12 md:col-span-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
-            // 06 – Campaign Factory
+            <span className="sec-num">{"// 06"}</span> – Campaign Factory
           </p>
           <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-mute">
             A Carman Creative system / concept

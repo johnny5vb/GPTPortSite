@@ -31,9 +31,9 @@ const SUMMARY = [
 export default function ResumePreview() {
   return (
     <section className="relative container-x py-16 md:py-24 rule-top">
-      <div className="rounded-2xl border border-line bg-ink-2 p-8 md:p-10">
+      <div className="section-brand rounded-2xl p-8 md:p-10">
         <div className="grid grid-cols-12 gap-6 md:gap-10 items-start">
-          <div className="col-span-12 md:col-span-4">
+          <div className="col-span-12 lg:col-span-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
               // Résumé
             </p>
@@ -47,7 +47,7 @@ export default function ResumePreview() {
               <Link
                 href={PROFILE.resumeHref}
                 data-cursor="resume"
-                className="group inline-flex items-center gap-2 rounded-full bg-green text-ink px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+                className="group inline-flex items-center gap-2 rounded-full btn-brand px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
               >
                 View Résumé
                 <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -55,7 +55,7 @@ export default function ResumePreview() {
             </div>
           </div>
 
-          <div className="col-span-12 md:col-span-8">
+          <div className="col-span-12 lg:col-span-8">
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t border-line">
               {SUMMARY.map((row, i) => (
                 <motion.div

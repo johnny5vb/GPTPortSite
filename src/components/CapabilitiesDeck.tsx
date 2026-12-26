@@ -172,7 +172,7 @@ function DeckChrome({
             <Link
               href="/"
               data-cursor="exit"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-green text-ink font-mono text-[10px] uppercase tracking-[0.22em] hover:bg-green-bright transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full btn-brand font-mono text-[10px] uppercase tracking-[0.22em] transition-colors"
             >
               Exit deck
             </Link>
@@ -189,7 +189,7 @@ function DeckChrome({
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
-                  className="group flex items-center gap-3"
+                  className="group flex min-h-6 items-center gap-3"
                   data-cursor={s.num}
                 >
                   <span
@@ -604,7 +604,7 @@ function Contact() {
             <a
               href={`mailto:${PROFILE.contact.email}`}
               data-cursor="email"
-              className="inline-flex items-center gap-3 rounded-full bg-green text-ink px-7 py-5 font-mono text-[12px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+              className="inline-flex items-center gap-3 rounded-full btn-brand px-7 py-5 font-mono text-[12px] uppercase tracking-[0.2em] transition-colors"
             >
               {PROFILE.contact.email}
               <ArrowUpRight className="h-4 w-4" />

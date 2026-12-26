@@ -69,7 +69,7 @@ export default function ResumePage() {
               href={PROFILE.resumePdf}
               download
               data-cursor="download"
-              className="inline-flex items-center gap-2 rounded-full bg-green text-ink px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] hover:bg-green-bright transition-colors"
+              className="inline-flex items-center gap-2 rounded-full btn-brand px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors"
             >
               Download PDF
               <Download className="h-3.5 w-3.5" />
@@ -209,7 +209,7 @@ export default function ResumePage() {
               href="https://www.carmancreative.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-green hover:text-green-bright"
+              className="text-green underline decoration-green/50 underline-offset-2 hover:text-green-bright"
             >
               carmancreative.com
             </a>

@@ -59,11 +59,11 @@ const SERVICES: Service[] = [
 
 export default function Services() {
   return (
-    <section id="services" className="relative py-16 sm:py-24 md:py-40 container-x rule-top">
+    <section id="services" className="relative py-16 sm:py-24 md:py-40 container-x section-light">
       <header className="grid grid-cols-12 gap-6 mb-12 md:mb-16">
         <div className="col-span-12 md:col-span-4">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
-            // 03 – Practice
+            <span className="sec-num">{"// 03"}</span> – Practice
           </p>
         </div>
         <div className="col-span-12 md:col-span-8">
@@ -109,9 +109,10 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
     >
       <motion.span
         aria-hidden
-        animate={{ scale: hover ? 1 : 0, opacity: hover ? 1 : 0 }}
+        initial={false}
+        animate={{ scaleX: hover ? 1 : 0 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute -top-32 -right-32 h-80 w-80 rounded-full bg-green/20 blur-3xl"
+        className="absolute inset-x-0 top-0 h-[3px] origin-left bg-seafoam"
       />
       <div className="flex items-baseline justify-between mb-6">
         <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute">
@@ -120,7 +121,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
         <motion.span
           animate={{ rotate: hover ? 45 : 0 }}
           transition={{ duration: 0.4 }}
-          className="text-bone/40 group-hover:text-green text-2xl leading-none"
+          className="text-bone/40 group-hover:text-accent text-2xl leading-none"
         >
           +
         </motion.span>

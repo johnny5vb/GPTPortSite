@@ -80,7 +80,7 @@ export default function SectionRail() {
                       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                       className="font-mono text-[10px] uppercase tracking-[0.22em] text-bone/85 whitespace-nowrap rounded-full bg-ink/90 backdrop-blur-sm px-2.5 py-1"
                     >
-                      <span className="text-mute mr-1.5">{s.num}</span>
+                      <span className="sec-num mr-1.5">{s.num}</span>
                       {s.label}
                     </motion.span>
                   )}
@@ -91,7 +91,7 @@ export default function SectionRail() {
                   <motion.span
                     animate={{
                       scale: isActive ? 1 : 0.45,
-                      backgroundColor: isActive ? "#3b9a7e" : "#5a5a5a",
+                      backgroundColor: isActive ? "#f46b43" : "#8a8f8c",
                     }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     className="block h-2.5 w-2.5 rounded-full"
@@ -99,7 +99,7 @@ export default function SectionRail() {
                   {isActive && (
                     <motion.span
                       layoutId="rail-ring"
-                      className="absolute inset-0 rounded-full border border-green/60"
+                      className="absolute inset-0 rounded-full border border-vermilion/60"
                       transition={{
                         type: "spring",
                         stiffness: 280,
