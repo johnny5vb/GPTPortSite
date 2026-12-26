@@ -820,7 +820,7 @@ filtering out logos and icons by size.
 
 35. **3D hero.** `src/components/hero-objects/` replaces the contour-field
     hero on `/`: a three.js chain of one 3D piece per published case study,
-    on Chalk, in front of the stacked wordmark at full strength, stepping up
+    on Chalk, in front of the stacked wordmark (tonal, in Chalk shade #e3ded2), stepping up
     and left in a slow move-then-hold loop. Adds `three` + `@types/three`.
     Assets in `/public/hero/`. `Hero.tsx` is kept but unused.
 36. **Color system.** Chalk ground, Carbon structure, Seafoam `#3b9a7e`

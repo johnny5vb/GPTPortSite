@@ -20,7 +20,8 @@ export type HeroItem = {
  * headline and wordmark render on the server and never wait on WebGL. Without
  * WebGL the scene mounts nothing and the section still reads.
  *
- * The wordmark keeps its brand pair (Carbon over Seafoam). The headline's
+ * The wordmark is tonal (Chalk shade), an embossed watermark that lets the
+ * chain and headline lead; the full-color mark lives in the nav. The headline's
  * second line is Seafoam: display size, so #3b9a7e clears 3:1 on Chalk.
  */
 export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {

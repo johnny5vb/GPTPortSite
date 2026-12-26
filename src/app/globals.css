@@ -19,6 +19,8 @@
      CC mark artwork's #1cb791); never tint, lighten or resaturate it. Rough share of any page: ~50% Chalk and warm neutrals,
      ~30% Carbon, ~15% Seafoam, ~5% Vermilion. Oat and White support. */
   --color-chalk: #f5f4ef;
+  /* one step down from Chalk: the hero's tonal (embossed) wordmark, decorative only */
+  --color-chalk-shade: #e3ded2;
   --color-carbon: #202524;
   --color-seafoam: #3b9a7e;
   --color-vermilion: #f46b43;
