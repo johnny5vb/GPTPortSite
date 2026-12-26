@@ -2,7 +2,9 @@
  * The home hero's chain of 3D client pieces. Ported from the standalone
  * prototype: each piece is built procedurally or extruded from a traced mark
  * (public/hero/logos-*.json), hangs on a spring to its slot on a diagonal, and
- * reacts to hover, drag and scroll. Mounted and torn down by HeroObjects.tsx.
+ * reacts to hover, drag and scroll. On hover the dentures chatter, the keys
+ * jangle and the Colony mug tips and spills; reduced motion keeps them still.
+ * Mounted and torn down by HeroObjects.tsx.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -52,19 +54,24 @@ host.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.8;
+scene.environmentIntensity = 0.85;
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
 camera.position.set(0, 0, 6.5);
-const keyL = new THREE.DirectionalLight(0xfff6ea, 1.45);
-keyL.position.set(-2.2, 3.2, 6);
+// Lighting: a soft sky/ground wash so nothing reads harsh, one warm key set
+// high and nearly frontal so each shadow falls short and just below its piece,
+// and a quiet fill from the right. The page plane sits close behind the chain
+// and takes a warm, low-opacity shadow: natural shade on Chalk, not gray blots.
+scene.add(new THREE.HemisphereLight(0xfffaf2, 0xe8dcc8, 0.55));
+const keyL = new THREE.DirectionalLight(0xfff4e6, 1.2);
+keyL.position.set(-1.1, 2.4, 8);
 keyL.castShadow = true;
-keyL.shadow.mapSize.set(2048, 2048);
-Object.assign(keyL.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 });
-keyL.shadow.radius = 6; keyL.shadow.bias = -0.0004;
+keyL.shadow.mapSize.set(1024, 1024);
+Object.assign(keyL.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 20 });
+keyL.shadow.radius = 7; keyL.shadow.bias = -0.0006; keyL.shadow.normalBias = 0.01;
 scene.add(keyL, keyL.target);
-const fill = new THREE.DirectionalLight(0xcfe0ff, 0.5); fill.position.set(3, -1, 3); scene.add(fill);
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.16, color: 0x202524 }));
-wall.position.z = -1.1; wall.receiveShadow = true; scene.add(wall);
+const fill = new THREE.DirectionalLight(0xfff1e2, 0.35); fill.position.set(3, 0.5, 4); scene.add(fill);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.11, color: 0x4a3a2c }));
+wall.position.z = -0.6; wall.receiveShadow = true; scene.add(wall);
 
 /* ---------- helpers ---------- */
 const metal = (color, roughness) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness });
@@ -152,7 +159,29 @@ function logoObject(L, o = {}) {
     g.add(m);
   }
   let top = 0;
-  if (L.base) { const bd = L.base.depth * ds, bv = o.bend ? 0 : 0.008; slab(L.base.polys, bd, -bd / 2, L.base.edge, bv); top = bd / 2 + bv; }
+  if (L.base) {
+    const bd = L.base.depth * ds, bv = o.bend ? 0 : 0.008;
+    if (o.jaw) {
+      // each jaw is its own slab on a hinge at its back (right) end, so the
+      // mouth can chatter open and shut on hover
+      const jaws = [];
+      for (const p of L.base.polys) {
+        slab([p], bd, -bd / 2, L.base.edge, bv);
+        const m = g.children.pop();
+        let ix = 0, cy = 0;
+        for (let k = 0; k < p.o.length; k += 2) { if (p.o[k] > p.o[ix]) ix = k; cy += p.o[k + 1]; }
+        cy /= p.o.length / 2;
+        const pv = new THREE.Group(); pv.position.set(p.o[ix], p.o[ix + 1], 0);
+        m.position.set(-p.o[ix], -p.o[ix + 1], 0); pv.add(m); g.add(pv);
+        jaws.push({ pv, lower: cy < 0 });
+      }
+      g.userData.anim = (t, hv) => {
+        const a = hv * (0.5 - 0.5 * Math.cos(t * 21));
+        for (const j of jaws) j.pv.rotation.z = j.lower ? a * 0.34 : -a * 0.12;
+      };
+    } else slab(L.base.polys, bd, -bd / 2, L.base.edge, bv);
+    top = bd / 2 + bv;
+  }
   for (const ly of (o.flat ? [] : L.layers)) {
     const z0 = ly.z != null ? ly.z : top, d = ly.depth * ds;
     slab(ly.polys, d, z0, ly.edge, o.bevel || 0);
@@ -204,7 +233,42 @@ function mugObject() {
   handle.rotation.z = -Math.PI / 2; handle.position.set(r * 0.98, 0.02, 0);
   [body, inside, coffee, rim, base, handle].forEach(m => { m.castShadow = true; g.add(m); });
   g.rotation.set(0.32, -0.5, 0);
-  const wrap = new THREE.Group(); wrap.add(g); return wrap;
+  const tip = new THREE.Group(); tip.add(g);
+  const wrap = new THREE.Group(); wrap.add(tip);
+  // hover spill: the mug tips and drops of coffee pour from the lowest point of
+  // the rim, falling under gravity in world space
+  const dropGeo = new THREE.SphereGeometry(1, 10, 8), dropMat = new THREE.MeshPhysicalMaterial({ color: 0x3a1d0e, roughness: 0.12, clearcoat: 1 });
+  const drops = Array.from({ length: 120 }, () => { const m = new THREE.Mesh(dropGeo, dropMat); m.visible = false; m.castShadow = true; scene.add(m); return { m, v: new V3(), life: 0, r: 0 }; });
+  const rimPts = Array.from({ length: 16 }, (_, k) => new V3(Math.cos(k / 16 * Math.PI * 2) * r, h / 2, Math.sin(k / 16 * Math.PI * 2) * r));
+  const lip = new V3(), top = new V3(), tmp = new V3();
+  let emit = 0, nextDrop = 0;
+  wrap.userData.anim = (t, hv, dt) => {
+    tip.rotation.z = hv * (0.6 + 0.04 * Math.sin(t * 8));
+    coffee.position.y = h * 0.36 + hv * 0.012 * Math.sin(t * 11);
+    if (hv > 0.55) {
+      wrap.updateMatrixWorld(true);
+      emit += dt * 95;
+      while (emit >= 1) {
+        emit -= 1;
+        let lo = Infinity;
+        for (const q of rimPts) { g.localToWorld(tmp.copy(q)); if (tmp.y < lo) { lo = tmp.y; lip.copy(tmp); } }
+        g.localToWorld(top.set(0, h / 2, 0));
+        const d = drops[nextDrop++ % drops.length], s = wrap.scale.x;
+        d.r = s * (0.009 + Math.random() * 0.009); d.life = 1.2;
+        d.m.position.copy(lip).add(tmp.set((Math.random() - 0.5) * 0.012, 0, (Math.random() - 0.5) * 0.012));
+        d.v.subVectors(lip, top).normalize().multiplyScalar(s * (0.95 + Math.random() * 0.25));
+        d.v.y += 0.2 + Math.random() * 0.08; d.v.x += (Math.random() - 0.5) * 0.05; d.v.z += (Math.random() - 0.5) * 0.05;
+        d.m.visible = true;
+      }
+    }
+    for (const d of drops) {
+      if (!d.m.visible) continue;
+      d.life -= dt; d.v.y -= 7.5 * dt; d.m.position.addScaledVector(d.v, dt);
+      d.m.scale.set(d.r, d.r * (1.4 + Math.min(2.6, Math.abs(d.v.y) * 0.7)), d.r).multiplyScalar(Math.min(1, d.life / 0.35));
+      if (d.life <= 0) d.m.visible = false;
+    }
+  };
+  return wrap;
 }
 
 /* ---------- house keys on a split ring, with the FRP fob ---------- */
@@ -242,7 +306,8 @@ function keysObject() {
     { bow: 'sc', mat: M.nickel, gm: grooveN, cuts: [0.028, 0.012, 0.032, 0.016, 0.024], rz: 0.06, z: 0.0 },
     { bow: 'kw', mat: M.nickel, gm: grooveN, cuts: [0.014, 0.03, 0.022, 0.034, 0.012], cap: capMat, rz: 0.46, z: 0.03 },
   ];
-  keys.forEach(d => { const k = key(d); k.position.set(0, -RR + 0.02, d.z); k.rotation.set(0, d.rz * 0.4, d.rz); g.add(k); });
+  const swing = [];
+  keys.forEach(d => { const k = key(d); k.position.set(0, -RR + 0.02, d.z); k.rotation.set(0, d.rz * 0.4, d.rz); g.add(k); swing.push({ o: k, z: d.rz, y: d.rz * 0.4, th: 0, w: 0 }); });
   // FRP fob: teal acrylic tag with the logo, on a small jump ring
   const tex = texLoader.load(assets.frpLogo); tex.colorSpace = THREE.SRGBColorSpace;
   const fw = 0.27, fh = 0.33, fs = rr(new THREE.Shape(), -fw / 2, -fh, fw, fh, 0.05); fs.holes.push(circ(0, -0.04, 0.018));
@@ -254,9 +319,22 @@ function keysObject() {
   const fg = new THREE.Group(); fg.add(fob, face);
   const jr = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.006, 10, 32), metal(0xdedede, 0.2)); jr.rotation.y = Math.PI / 2; jr.position.y = -0.02; fg.add(jr);
   fg.position.set(0.05, -RR + 0.01, 0.05); fg.rotation.set(0.05, -0.25, 0.72);
-  g.add(fg);
+  g.add(fg); swing.push({ o: fg, z: 0.72, y: -0.25, th: 0, w: 0 });
   g.position.y = 0.36;
-  const wrap = new THREE.Group(); wrap.add(g); return wrap;
+  const wrap = new THREE.Group(); wrap.add(g);
+  // hover jangle: every key is a little pendulum on the ring, kicked when the
+  // cursor arrives and nudged at random while it stays
+  let was = 0;
+  wrap.userData.anim = (t, hv, dt) => {
+    if (hv > 0.5 && was <= 0.5) swing.forEach((p, i) => { p.w += (i % 2 ? 1 : -1) * (5 + Math.random() * 3); });
+    was = hv;
+    for (const p of swing) {
+      if (hv > 0.5 && Math.random() < dt * 3.5) p.w += (Math.random() - 0.5) * 8;
+      p.w += (-70 * p.th - 2.6 * p.w) * dt; p.th = Math.max(-0.65, Math.min(0.65, p.th + p.w * dt));
+      p.o.rotation.z = p.z + p.th; p.o.rotation.y = p.y + p.th * 0.45;
+    }
+  };
+  return wrap;
 }
 
 /* ---------- laptop with the ordering platform on screen ---------- */
@@ -311,10 +389,10 @@ const loop = { u: 0, clock: 0, len: 1, step: 1, sMin: 0, off: 0, A: new V3(), di
 function homes() {
   const fit = view.narrow ? 0.72 : Math.min(1.2, Math.max(0.78, view.hw / 2.5));
   const { hw, hh } = view;
-  // on a phone the chain is a compact, gently tilted band across the upper
-  // middle, clear of the nav and the headline, instead of a tall diagonal
-  const A = view.narrow ? new V3(-0.85 * hw, 0.3 * hh, 0) : new V3(-0.86 * hw, 0.52 * hh, 0);
-  const B = view.narrow ? new V3(0.85 * hw, 0.12 * hh, 0) : new V3(0.82 * hw, -0.5 * hh, 0);
+  // on a phone the chain is a compact, gently tilted band through the middle,
+  // centered between the nav and the headline, instead of a tall diagonal
+  const A = view.narrow ? new V3(-0.85 * hw, 0.15 * hh, 0) : new V3(-0.86 * hw, 0.52 * hh, 0);
+  const B = view.narrow ? new V3(0.85 * hw, -0.03 * hh, 0) : new V3(0.82 * hw, -0.5 * hh, 0);
   loop.A.copy(A); loop.dir.subVectors(B, A).normalize(); loop.nrm.set(-loop.dir.y, loop.dir.x, 0);
   loop.amp = view.narrow ? 0.09 * hh : 0.035 * hh;
   let acc = 0, max = 0;
@@ -352,9 +430,14 @@ function place(snap = false) {
 function layout() {
   const w = host.clientWidth, h = host.clientHeight;
   view.narrow = w < 820;
-  camera.position.z = view.narrow ? 8.2 : 6.5;
+  camera.aspect = w / h;
+  // on a phone the hero is shorter than the screen, so set the camera from the
+  // width: the pieces keep the same size whatever the hero's height
+  camera.position.z = view.narrow
+    ? Math.min(11, Math.max(4.5, 1.02 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect)))
+    : 6.5;
   renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+  camera.updateProjectionMatrix();
   view.hh = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   view.hw = view.hh * camera.aspect;
   homes();
@@ -401,12 +484,17 @@ function step(time) {
   }
   ptr.vx *= 0.82; ptr.vy *= 0.82;
 }
-function sync() {
+function sync(t, dt) {
   bodies.forEach((b, i) => {
     b.g.position.copy(b.p);
     b.g.rotation.set(b.r.x, b.r.y, b.r.z);
     b.s += ((i === hover ? 1.06 : 1) - b.s) * 0.16;
     b.g.scale.setScalar(b.size * b.s);
+    // per-piece hover animation (jaw, keys, mug); held still for reduced motion
+    if (b.g.userData.anim && !reduce) {
+      b.hv += ((i === hover && !drag ? 1 : 0) - b.hv) * Math.min(1, dt * 7);
+      b.g.userData.anim(t, b.hv, dt);
+    }
   });
 }
 
@@ -471,14 +559,14 @@ canvas.addEventListener('pointercancel', () => release(false));
         sft: { coat: 0.5, rough: 0.48, rim: 0xd2a65a, depth: 0.8 },
         spikes: { rough: 0.8, depth: 0.3, bend: 0.28, flat: true, env: 0.15 },
         sos: { coat: 0, rough: 0.62, env: 0.35, depth: 0.5 },
-        teeth: { coat: 0.4, rough: 0.4, depth: 0.8 },
+        teeth: { coat: 0.4, rough: 0.4, depth: 0.8, jaw: true },
         carelon: { coat: 0.6, rough: 0.4 },
         pfc: { rough: 0.85, env: 0.2 },
         fd: { coat: 0.4, rough: 0.5, depth: 0.9 },
       }[p.key]);
     g.userData.i = i; scene.add(g);
     const r0 = new V3();
-    bodies.push({ g, size: p.size, home: new V3(), p: new V3(), v: new V3(), r: r0.clone(), r0, w: new V3(), s: 1, live: false, liveAt: -9 });
+    bodies.push({ g, size: p.size, home: new V3(), p: new V3(), v: new V3(), r: r0.clone(), r0, w: new V3(), s: 1, hv: 0, live: false, liveAt: -9 });
   });
   layout();
   bodies.forEach((b, i) => {
@@ -507,7 +595,7 @@ canvas.addEventListener('pointercancel', () => release(false));
       place();
     }
     acc += dt; while (acc >= DT) { step(now / 1000); acc -= DT; }
-    sync(); renderer.render(scene, camera);
+    sync(now / 1000, dt); renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(frame);
 })();

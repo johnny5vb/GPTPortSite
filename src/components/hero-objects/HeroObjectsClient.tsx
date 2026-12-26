@@ -20,8 +20,8 @@ export type HeroItem = {
  * headline and wordmark render on the server and never wait on WebGL. Without
  * WebGL the scene mounts nothing and the section still reads.
  *
- * The wordmark keeps its brand pair (Carbon over Seafoam). Vermilion appears
- * once, as the headline's comma.
+ * The wordmark keeps its brand pair (Carbon over Seafoam). The headline's
+ * second line is Seafoam: display size, so #3b9a7e clears 3:1 on Chalk.
  */
 export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
   const host = useRef<HTMLDivElement>(null);
@@ -78,12 +78,12 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
   return (
     <section
       id="top"
-      className="relative min-h-[100svh] overflow-hidden bg-chalk"
+      className="relative h-[min(100svh,max(31rem,118vw))] md:h-[min(100svh,max(40rem,92vw))] overflow-hidden bg-chalk"
     >
       <div
         ref={wordmark}
         aria-hidden
-        className={`pointer-events-none absolute left-1/2 top-[44%] z-0 w-[52vw] -translate-x-1/2 -translate-y-1/2 transition-[opacity,transform] duration-[1400ms,600ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:top-[43%] md:w-[min(60vw,104vh)] ${
+        className={`pointer-events-none absolute left-1/2 top-[47%] z-0 w-[52vw] -translate-x-1/2 -translate-y-1/2 transition-[opacity,transform] duration-[1400ms,600ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:top-[43%] md:w-[min(60vw,104vh)] ${
           ready ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -96,11 +96,11 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
       />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 container-x pb-8 md:pb-12">
-        <h1 className="font-display text-[clamp(2.4rem,5.6vw,5rem)] leading-[1.04] tracking-[-0.04em] text-bone [font-variation-settings:'opsz'_60]">
-          <Line delay={0.5}>
-            <span className="hl-lead">Brands built to last<span className="text-vermilion">,</span></span>
+        <h1 className="font-display text-[clamp(1.5rem,7.2vw,2.75rem)] md:text-[clamp(2.4rem,5.6vw,5rem)] leading-[1.04] tracking-[-0.04em] text-bone [font-variation-settings:'opsz'_60]">
+          <Line delay={0.5}>Brands built to last.</Line>
+          <Line delay={0.6}>
+            <span className="text-seafoam">Creative built to deliver.</span>
           </Line>
-          <Line delay={0.6}>teams built to deliver</Line>
         </h1>
       </div>
 
