@@ -91,7 +91,7 @@ export default function SectionRail() {
                   <motion.span
                     animate={{
                       scale: isActive ? 1 : 0.45,
-                      backgroundColor: isActive ? "#f46b43" : "#8a8f8c",
+                      backgroundColor: isActive ? "#3b9a7e" : "#8a8f8c",
                     }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     className="block h-2.5 w-2.5 rounded-full"
@@ -99,7 +99,7 @@ export default function SectionRail() {
                   {isActive && (
                     <motion.span
                       layoutId="rail-ring"
-                      className="absolute inset-0 rounded-full border border-vermilion/60"
+                      className="absolute inset-0 rounded-full border border-seafoam/60"
                       transition={{
                         type: "spring",
                         stiffness: 280,

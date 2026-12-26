@@ -2553,4 +2553,8 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
 38. Phones get a composed cluster instead of the drifting chain: three tight,
     overlapping rows fitted between the nav and the headline, tonal wordmark
     behind, gentle float only. Phone hero height is now min(100svh, 92vw + 10rem).
-
+39. Red and green no longer pair up in the chrome (it read as holiday). Section
+    and nav numbers are ink; the active-nav underline, section-rail dot, scroll
+    progress, Work arrow and footer slash are Seafoam; the primary button
+    deepens to Carbon on hover. Vermilion survives only as the contact
+    headline's full stop.

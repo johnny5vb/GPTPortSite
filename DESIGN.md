@@ -99,7 +99,8 @@ components:
     rounded: "{rounded.full}"
     padding: "12px 20px"
   button-primary-hover:
-    backgroundColor: "{colors.vermilion}"
+    backgroundColor: "{colors.carbon}"
+    textColor: "{colors.chalk}"
   button-secondary:
     textColor: "{colors.bone}"
     typography: "{typography.label}"
@@ -139,18 +140,18 @@ The voice is quiet authority: confident, senior, direct. Rejected looks, all con
 **Key Characteristics:**
 - One serif family (Newsreader) for display and text, told apart by its optical-size axis, plus JetBrains Mono for labels.
 - Headlines carry emphasis by tone, not hue: a dimmed setup clause before a full-strength payoff. The one exception is the home hero, whose second line is set whole in Seafoam.
-- Chalk ground, Carbon structure, Seafoam signature, Vermilion as a sparing expressive accent.
+- Chalk ground, Carbon structure, Seafoam signature, Vermilion as a single rare accent.
 - The work shown on neutral plates, never on a color wash.
 - Flat surfaces separated by tone and hairline borders, not shadows.
 - Motion that happens once and then holds still.
 
 ## Colors
 
-Six brand colors, applied roughly 50% Chalk and warm neutrals, 30% Carbon, 15% Seafoam and 5% Vermilion, with Oat and White in support. These are guidelines, not quotas. Frontmatter keys match the CSS tokens in `src/app/globals.css`, so `colors.chalk` is `--color-chalk` and the Tailwind class `bg-chalk`.
+Six brand colors, applied roughly 50% Chalk and warm neutrals, 30% Carbon, 15% Seafoam and a trace of Vermilion, with Oat and White in support. These are guidelines, not quotas. Frontmatter keys match the CSS tokens in `src/app/globals.css`, so `colors.chalk` is `--color-chalk` and the Tailwind class `bg-chalk`.
 
 ### Brand
 - **Carman Seafoam** (#3b9a7e, `seafoam`): the brand green, a slightly deeper take on the CC mark artwork's #1cb791, chosen by the owner because the artwork value reads too bright on screen. The signature: logo and marks, the primary button, the hero wordmark, the résumé feature panel, small graphic details. Never tint, lighten, resaturate or approximate it.
-- **Vermilion** (#f46b43, `vermilion`): the expressive accent. Section numbers, nav numbers and the active-nav underline, the section-rail dot, scroll progress, directional arrows on hover, the primary button's hover, and one piece of headline punctuation (the contact headline's full stop). It never competes with Seafoam for recognition and never fills a large area.
+- **Vermilion** (#f46b43, `vermilion`): the rare accent. Next to Seafoam in small repeated markers it read as red-and-green holiday, so it no longer appears in the interface chrome. It is kept for one deliberate moment, the contact headline's full stop, and for illustration and content. Never repeat it as a marker and never fill a large area with it.
 - **Chalk** (#f5f4ef, `chalk`): the page ground.
 - **Carbon** (#202524, `carbon`): primary text and the dark structural bands. Use it where you would reach for black.
 - **Oat** (#e8dcc8, `oat`): secondary bands and supporting panels.
@@ -159,7 +160,7 @@ Six brand colors, applied roughly 50% Chalk and warm neutrals, 30% Carbon, 15% S
 ### Accessible inks
 Seafoam (3.1:1) and Vermilion (2.7:1) fail WCAG AA as small text on Chalk. Small type uses darker functional inks instead, while the originals stay for fills, marks and large shapes:
 - **Seafoam ink** (#2f7b65, `seafoam-ink`, exposed as `green`): 4.6:1 on Chalk, 5.1:1 on White.
-- **Vermilion ink** (#c8370c, `vermilion-ink`, exposed as `accent` and `.sec-num`): 4.7:1 on Chalk.
+- **Vermilion ink** (#c8370c, `vermilion-ink`, exposed as `accent`): 4.7:1 on Chalk, for the rare case Vermilion must be small text.
 - On Oat they step darker again (#296b57 and #b2300a). On Carbon, Vermilion passes as it is (5.2:1) and Seafoam text lifts to #4fb593 (5.8:1 or better); Seafoam fills and marks stay #3b9a7e. Carbon type on a Seafoam fill is 4.5:1, so it is always full strength there.
 - Mute text: #5e6461 on Chalk (5.5:1), #575d5a on Oat, #a3a8a4 on Carbon. `.hl-lead` sits at 58% so a dimmed headline clause still clears 3:1 as large text.
 
@@ -170,7 +171,7 @@ Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`,
 
 **The Ground Rule.** A band takes its ground from one class, which redefines the contextual tokens for its subtree, so `text-bone`, `text-green`, `border-line` and `bg-ink-2` follow with no other markup. Chalk is the default. `.section-dark` makes a Carbon band (featured leadership work, the leadership page's programs and closing call to action, the contact section, the footer, the `/lab` demos). `.section-light` makes an Oat band (self-initiated work, the practice section, the leadership record). `.section-brand` makes a Seafoam feature panel, at most one per page, with everything on it in Carbon. The nav reads `.section-dark` bands and takes their tokens (`.tone-dark`) while it sits over one.
 
-**The Two Accent Rule.** Seafoam is the signature and Vermilion is the expressive accent; nothing else colors the chrome. No gradients, no glows, no glass. Palettes inside case studies, project data and the `/lab` demos are content, not chrome, and stay as they are.
+**The One Accent Rule.** Seafoam is the only color in the chrome; ink (Carbon, or Chalk on Carbon) does the rest. Vermilion appears once, as the contact headline's full stop, never as a repeated marker. No gradients, no glows, no glass. Palettes inside case studies, project data and the `/lab` demos are content, not chrome, and stay as they are.
 
 **The Neutral Plate Rule.** Client work sits on a neutral plate and is never recolored or washed with a site color. Client logos, photography and case-study artwork keep their own colors.
 
@@ -213,21 +214,21 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 
 ## Components
 
-**Buttons: pill-shaped, mono, quiet.** The primary (`.btn-brand`) is a Seafoam pill with Carbon text (12px by 20px, mono 11px, 0.2em tracking, uppercase) that turns Vermilion on hover; on a Seafoam panel it inverts to Carbon with Chalk text. The secondary is a transparent pill with a firm hairline border that turns Seafoam ink on hover. The tertiary is bare mono text at 70% that brightens on hover. Focus shows a 2px ring offset 3px, keyboard only (`:focus-visible`): Carbon on light grounds, Chalk on Carbon.
+**Buttons: pill-shaped, mono, quiet.** The primary (`.btn-brand`) is a Seafoam pill with Carbon text (12px by 20px, mono 11px, 0.2em tracking, uppercase) that deepens to Carbon with Chalk text on hover; on a Seafoam panel it inverts to Carbon with Chalk text and lightens to Chalk on hover. The secondary is a transparent pill with a firm hairline border that turns Seafoam ink on hover. The tertiary is bare mono text at 70% that brightens on hover. Focus shows a 2px ring offset 3px, keyboard only (`:focus-visible`): Carbon on light grounds, Chalk on Carbon.
 
 **Chips.** Small mono pills (9 to 10px) with a firm hairline border, sometimes led by a 6px Seafoam dot. They label, they don't sell.
 
 **Leadership cards.** A 12px card on the Carbon band's raised tone, with a hairline border. A 4:3 plate holds the cover, filling the plate edge to edge (`object-cover`); on hover the card lifts, the artwork scales slightly (about 4% over 700ms) and the title turns Seafoam.
 
-**Work rows.** A row on Chalk with a 4:3 thumbnail, a Display SM title and mono meta. The thumbnail scales on hover and a Vermilion arrow slides in.
+**Work rows.** A row on Chalk with a 4:3 thumbnail, a Display SM title and mono meta. The thumbnail scales on hover and a Seafoam arrow slides in.
 
 **Case-study frames.** "The work" inside a case study is a stack of framed moments: a single screen with a known aspect fills its frame, pairs and galleries stay whole inside theirs (`object-contain`), and website screenshots sit in a browser-chrome frame with three dots. Captions are Newsreader in Mute at about 0.98rem, measure 64ch, set as sentences rather than mono labels.
 
 **Proof row.** Three figures over mono labels between two hairlines. Every figure comes from `SCALE` in `src/lib/career.ts` and always travels with its label.
 
-**Section eyebrow (incumbent, open to critique).** A mono line above each home section heading, written `// 01 – Work`: the number in Vermilion ink (`.sec-num`), the label in Seafoam ink, numbered to match the section rail. It stays in place for now, but unlike the rest of this file it is not settled: critiques may flag it and propose alternatives. Don't remove or restyle it as a side effect of other work, and if the numbers change, change the rail with them.
+**Section eyebrow (incumbent, open to critique).** A mono line above each home section heading, written `// 01 – Work`: the number in ink (`.sec-num`, Carbon on light grounds, Chalk on Carbon), the label in Seafoam ink, numbered to match the section rail. It stays in place for now, but unlike the rest of this file it is not settled: critiques may flag it and propose alternatives. Don't remove or restyle it as a side effect of other work, and if the numbers change, change the rail with them.
 
-**Navigation.** A sticky top bar: CC wordmark, four links with a spring-physics hover, and a Résumé chip. Link numbers are Vermilion ink and the current route gets a Vermilion underline. It takes the Carbon band's tokens while it sits over a `.section-dark` band.
+**Navigation.** A sticky top bar: CC wordmark, four links with a spring-physics hover, and a Résumé chip. Link numbers are ink and the current route gets a Seafoam underline; the section-rail dot and the scroll progress line are Seafoam too. It takes the Carbon band's tokens while it sits over a `.section-dark` band.
 
 **Custom cursor.** On fine pointers, a Carbon ring and dot (each with a faint Chalk halo, so they read on Carbon too) replace the system cursor; the ring turns Seafoam over anything clickable. It never fills solid, and only a short allow-list of `data-cursor` values shows a word beside it.
 

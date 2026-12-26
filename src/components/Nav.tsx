@@ -217,7 +217,7 @@ function MagneticNavLink({
       <span className="sec-num mr-2">{num}</span>
       {label}
       <span
-        className={`pointer-events-none absolute left-4 right-4 bottom-2 h-px origin-left bg-vermilion transition-transform duration-500 ${
+        className={`pointer-events-none absolute left-4 right-4 bottom-2 h-px origin-left bg-seafoam transition-transform duration-500 ${
           isActive && isRoute
             ? "scale-x-100"
             : "scale-x-0 group-hover:scale-x-100"
