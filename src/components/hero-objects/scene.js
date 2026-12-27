@@ -1,44 +1,41 @@
 /**
- * The home hero's chain of 3D client pieces. Ported from the standalone
- * prototype: each piece is built procedurally or extruded from a traced mark
- * (public/hero/logos-*.json), hangs on a spring to its slot on a diagonal, and
- * reacts to hover, drag and scroll. On hover the dentures chatter, the keys
- * jangle and the Colony mug rocks, sloshes and splashes; reduced motion keeps
- * them still.
- * Mounted and torn down by HeroObjects.tsx.
+ * The home hero's pile of 3D client pieces around John's portrait card.
+ * Each piece is built procedurally or extruded from a traced mark
+ * (public/hero/logos-*.json) and sits on a spring at its slot on the stage
+ * (stage.mjs): a few tucked behind the card, the rest laid over it, with the CC
+ * sticker and two tags (card.js). The pile floats gently; hover lifts a piece
+ * (a piece behind the card comes in front), and the dentures chatter, the keys
+ * jangle and the Colony mug rocks, sloshes and splashes. Reduced motion keeps
+ * everything still. Mounted and torn down by HeroObjectsClient.tsx.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { STAGE, FRAME, CARD, SLOTS, FRONT_ORDER, TAGS, Z, zFor, unitsPerStage, stageToWorld } from './stage.mjs';
+import { portraitCard, markSticker, tagObject } from './card.js';
 
-export function mountHeroScene({ host, label, wordmark, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady }) {
+export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, poster = false }) {
 const ac = new AbortController(), signal = ac.signal;
 let raf = 0, alive = true, visible = true;
 const V3 = THREE.Vector3;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const PROJ = items;
-// pieces run on a diagonal from top left to bottom right; s size, z depth, r resting rotation
+// each piece's resting tilt (x, y, z in radians), before its slot's turn
 const PIECES = {
-  laptop:  { s: 0.42, z: 0.0,  r: [0.06, 0.28, -0.06] },
-  keys:    { s: 0.64,  z: 0.4,  r: [0.1, -0.35, 0.3] },
-  pfc:     { s: 0.68, z: 0.1,  r: [0.18, 0.3, -0.12] },
-  spikes:  { s: 0.6, z: 0.34, r: [-0.12, 0.2, -0.22] },
-  carelon: { s: 0.86, z: 0.04, r: [0.14, -0.34, 0.1] },
-  cqap:    { s: 0.54, z: 0.44, r: [0.22, -0.4, 0.08] },
-  sos:     { s: 0.54, z: 0.2,  r: [0.1, 0.3, -0.36] },
-  sft:     { s: 0.76, z: 0.08, r: [-0.08, -0.22, 0.14] },
-  teeth:   { s: 0.48, z: 0.42, r: [0.08, -0.28, 0.04] },
-  fd:      { s: 0.62, z: 0.16, r: [-0.1, 0.32, -0.12] },
-  colony:  { s: 0.56,  z: 0.3,  r: [0.04, 0.2, -0.06] },
+  laptop:  { r: [0.06, 0.28, -0.06] },
+  keys:    { r: [0.1, -0.35, 0.3] },
+  pfc:     { r: [0.18, 0.3, -0.12] },
+  carelon: { r: [0.14, -0.34, 0.1] },
+  cqap:    { r: [0.22, -0.4, 0.08] },
+  sos:     { r: [0.1, 0.3, -0.36] },
+  sft:     { r: [-0.08, -0.22, 0.14] },
+  teeth:   { r: [0.08, -0.28, 0.04] },
+  fd:      { r: [-0.1, 0.32, -0.12] },
+  colony:  { r: [0.04, 0.2, -0.06] },
+  mark:    { r: [0.05, -0.12, 0] },
 };
-// The chain runs along a diagonal from top left to bottom right and drifts up
-// and to the left in slow steps, wrapping back in off screen at bottom right.
-// The loop is never shorter than the on-screen run of the path, so a piece
-// only comes back into view after it has fully left: no piece shows twice.
-const COPIES = 1, TIGHT = 0.76, MOVE = 1.8, HOLD = 2.6;
-const item = i => PROJ[i % PROJ.length];
-const easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const CAM_Z = 6.5;
 
 /* ---------- renderer ---------- */
 let renderer;
@@ -57,22 +54,22 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.85;
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-camera.position.set(0, 0, 6.5);
-// Lighting: a soft sky/ground wash so nothing reads harsh, one warm key set
-// high and nearly frontal so each shadow falls short and just below its piece,
-// and a quiet fill from the right. The page plane sits close behind the chain
-// and takes a warm, low-opacity shadow: natural shade on Chalk, not gray blots.
-scene.add(new THREE.HemisphereLight(0xfffaf2, 0xe8dcc8, 0.55));
-const keyL = new THREE.DirectionalLight(0xfff4e6, 1.2);
-keyL.position.set(-1.1, 2.4, 8);
+camera.position.set(0, 0, CAM_Z);
+// Lighting for the Carbon ground: a soft sky wash with a dark ground bounce,
+// one warm key set high and nearly frontal so each piece drops a short shadow
+// straight down onto the card or the page, and a quiet fill from the right.
+// The page plane takes a black shadow, as the mockup's drop shadows do.
+scene.add(new THREE.HemisphereLight(0xfffaf2, 0x202524, 0.7));
+const keyL = new THREE.DirectionalLight(0xfff4e6, 1.25);
+keyL.position.set(-0.3, 2.6, 8);
 keyL.castShadow = true;
 keyL.shadow.mapSize.set(1024, 1024);
-Object.assign(keyL.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 20 });
-keyL.shadow.radius = 7; keyL.shadow.bias = -0.0006; keyL.shadow.normalBias = 0.01;
+Object.assign(keyL.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 1, far: 20 });
+keyL.shadow.radius = 8; keyL.shadow.bias = -0.0006; keyL.shadow.normalBias = 0.01;
 scene.add(keyL, keyL.target);
-const fill = new THREE.DirectionalLight(0xfff1e2, 0.35); fill.position.set(3, 0.5, 4); scene.add(fill);
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.11, color: 0x4a3a2c }));
-wall.position.z = -0.6; wall.receiveShadow = true; scene.add(wall);
+const fill = new THREE.DirectionalLight(0xfff1e2, 0.4); fill.position.set(3, 0.5, 4); scene.add(fill);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.35, color: 0x000000 }));
+wall.position.z = Z.wall; wall.receiveShadow = true; scene.add(wall);
 
 /* ---------- helpers ---------- */
 const metal = (color, roughness) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness });
@@ -512,136 +509,153 @@ function laptopObject() {
   const wrap = new THREE.Group(); wrap.add(g); return wrap;
 }
 
-/* ---------- the chain: overlapping bodies on springs ---------- */
+/* ---------- the pile: bodies on springs, each homed to its stage slot ---------- */
 const bodies = [];
-const view = { hh: 0, hw: 0, narrow: false, cy: 0 };
-// phones: a composed cluster instead of the drifting chain. Three tight,
-// overlapping rows (4 / 3 / 4) with the biggest marks in the middle; every
-// piece stays on screen and only floats a little.
-const CLUSTER = {
-  keys: [-0.7, 0.5], sos: [-0.23, 0.44], teeth: [0.25, 0.5], laptop: [0.7, 0.42],
-  pfc: [-0.52, -0.02], carelon: [0, 0.03], sft: [0.53, -0.03],
-  cqap: [-0.72, -0.44], spikes: [-0.25, -0.5], fd: [0.24, -0.45], colony: [0.7, -0.5],
-};
-const CLUSTER_H = 1.7; // world units the cluster needs, top to bottom
+// view.hw / view.hh: half the stage frame's width and height in world units
+// at z 0. The frame is fitted inside the canvas without stretching (the
+// canvas is normally cut to the frame's shape, so it fills it exactly).
+const view = { hw: 1, hh: 1, camZ: CAM_Z, cw: 1, ch: 1 };
+const CARD_ROT = -CARD.rot * Math.PI / 180;
+let card = null, cardSize = 1;
+const tags = [];
+const _v = new V3(), _q = new THREE.Quaternion(), _qz = new THREE.Quaternion(), _e = new THREE.Euler(), Z_AXIS = new V3(0, 0, 1);
 
-const loop = { u: 0, clock: 0, len: 1, step: 1, sMin: 0, off: 0, A: new V3(), dir: new V3(), nrm: new V3(), amp: 0 };
+// The extent of a group's visible meshes: in world x/y when `cam` is omitted,
+// else projected through the camera to stage units.
+function extent(root, cam) {
+  root.updateMatrixWorld(true);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  root.traverseVisible(o => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      _v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      let x = _v.x, y = _v.y;
+      if (cam) {
+        _v.project(cam);
+        const fx = _v.x * view.cw / view.hw, fy = _v.y * view.ch / view.hh;
+        x = FRAME.x0 + (fx + 1) / 2 * FRAME.w; y = FRAME.y0 + (1 - fy) / 2 * FRAME.h;
+      }
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  });
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+// Rest pose: the piece's own resting tilt, then the slot's turn about the
+// screen axis (CSS degrees are clockwise; three.js z turns counterclockwise).
+function restPose(key, slot) {
+  _e.set(...(PIECES[key]?.r || [0, 0, 0]));
+  _q.setFromEuler(_e);
+  _qz.setFromAxisAngle(Z_AXIS, -slot.rot * Math.PI / 180);
+  return new THREE.Euler().setFromQuaternion(_qz.multiply(_q));
+}
+
+// Measure each piece once, at scale 1 in its resting tilt without the slot
+// turn: its width and height on screen and the offset of its center.
+function measure(b) {
+  b.g.position.set(0, 0, 0); b.g.scale.setScalar(1);
+  b.g.rotation.set(...(PIECES[b.key]?.r || [0, 0, 0]));
+  const e = extent(b.g);
+  b.box = { w: e.w, h: e.h, cx: e.x + e.w / 2, cy: e.y + e.h / 2 };
+}
+
 function homes() {
-  if (view.narrow) {
-    bodies.forEach((b, i) => {
-      const key = item(i).key, P = PIECES[key];
-      const c = CLUSTER[key] || [Math.cos(i * 2.4) * 0.5, Math.sin(i * 2.4) * 0.4];
-      b.size = P.s * 0.9; b.r0.set(...P.r); b.z = P.z;
-      b.home.set(c[0], view.cy + c[1], b.z);
-      if (!b.live) { b.p.copy(b.home); b.r.copy(b.r0); }
-    });
-    return;
+  for (const b of bodies) {
+    const s = SLOTS[b.key], z = zFor(b.key), k = unitsPerStage(z, view);
+    b.size = s.w * k / b.box.w;
+    b.r0.copy(restPose(b.key, s));
+    // the slot is the CSS box before its turn; it turns about its center
+    const c = stageToWorld(s.x + s.w / 2, s.y + s.w * b.box.h / b.box.w / 2, z, view);
+    _v.set(b.box.cx, b.box.cy, 0).multiplyScalar(b.size).applyAxisAngle(Z_AXIS, -s.rot * Math.PI / 180);
+    b.home.set(c.x - _v.x, c.y - _v.y, z);
+    b.k = k;
+    if (!b.live) { b.p.copy(b.home); b.r.copy(b.r0); }
   }
-  const fit = Math.min(1.2, Math.max(0.78, view.hw / 2.5));
-  const { hw, hh } = view;
-  const A = new V3(-0.86 * hw, 0.52 * hh, 0), B = new V3(0.82 * hw, -0.5 * hh, 0);
-  loop.A.copy(A); loop.dir.subVectors(B, A).normalize(); loop.nrm.set(-loop.dir.y, loop.dir.x, 0);
-  loop.amp = 0.035 * hh;
-  let acc = 0, max = 0;
-  bodies.forEach((b, i) => {
-    const P = PIECES[item(i).key];
-    b.size = P.s * fit; b.r0.set(...P.r); b.z = P.z; max = Math.max(max, b.size);
-    if (i) acc += (bodies[i - 1].size + b.size) / 2 * TIGHT;
-    b.s0 = acc;
-  });
-  const chain = acc + (bodies[bodies.length - 1].size + bodies[0].size) / 2 * TIGHT;
-  // where the path leaves the screen, with room for a whole piece beyond each edge
-  const m = max * 0.75 + loop.amp, d = loop.dir;
-  const xs = [(-hw - m - A.x) / d.x, (hw + m - A.x) / d.x].sort((a, b) => a - b);
-  const ys = [(-hh - m - A.y) / d.y, (hh + m - A.y) / d.y].sort((a, b) => a - b);
-  loop.sMin = Math.max(xs[0], ys[0]);
-  const span = Math.min(xs[1], ys[1]) - loop.sMin;
-  loop.len = Math.max(chain, span);
-  loop.step = chain / bodies.length;
-  loop.off = (span - chain) / 2; // start with the chain centered on screen
-  place(true);
+  if (card) {
+    cardSize = CARD.w * unitsPerStage(Z.card, view);
+    const c = stageToWorld(CARD.x + CARD.w / 2, CARD.y + CARD.h / 2, Z.card, view);
+    card.position.set(c.x, c.y, Z.card);
+    card.rotation.set(0, 0, CARD_ROT);
+  }
+  for (const t of tags) {
+    const z = zFor(t.on.key) + Z.tag, k = unitsPerStage(z, view), W = t.g.userData.stageW;
+    t.size = W * k;
+    const c = stageToWorld(t.def.x + W / 2, t.def.y + 16, z, view);
+    t.home.set(c.x, c.y, z);
+    t.g.rotation.set(0, 0, -t.def.rot * Math.PI / 180);
+  }
 }
-// position every home for the current drift offset; a piece that wraps from
-// the top-left exit to the bottom-right entry is moved there while off screen
-function place(snap = false) {
-  const { len, sMin, off, A, dir, nrm, amp } = loop;
-  bodies.forEach((b, i) => {
-    const s = ((((b.s0 - loop.u + off) % len) + len) % len) + sMin;
-    const wrapped = b.sNow !== undefined && s - b.sNow > len / 2;
-    b.sNow = s;
-    const side = i % 2 ? 1 : -1;
-    b.home.set(A.x + dir.x * s + nrm.x * amp * side, A.y + dir.y * s + nrm.y * amp * side, b.z);
-    if (snap || wrapped) { if (wrapped || !b.live) { b.p.copy(b.home); b.v.set(0, 0, 0); b.r.copy(b.r0); b.w.set(0, 0, 0); } }
-  });
-}
+
 function layout() {
   const w = host.clientWidth, h = host.clientHeight;
-  view.narrow = w < 820;
+  if (!w || !h) return;
   camera.aspect = w / h;
-  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  // phones: the cluster fills the band between the nav and the headline. The
-  // camera is set from the width (so pieces fill it), pulled back only if the
-  // band is too short for the whole cluster.
-  let top = 0, bot = h;
-  if (view.narrow) {
-    const h1 = host.parentElement?.querySelector('h1');
-    top = Math.min(88, h * 0.16);
-    bot = h1 ? h1.parentElement.offsetTop + h1.offsetTop - 14 : h * 0.72;
-    const band = Math.max(120, bot - top);
-    camera.position.z = Math.min(14, Math.max(1.06 / (tan * camera.aspect), CLUSTER_H * h / (2 * tan * band)));
-  } else camera.position.z = 6.5;
+  camera.position.z = CAM_Z;
   renderer.setSize(w, h, false);
   camera.updateProjectionMatrix();
-  view.hh = camera.position.z * tan;
-  view.hw = view.hh * camera.aspect;
-  view.cy = view.narrow ? view.hh - ((top + bot) / 2) * (2 * view.hh / h) : 0;
-  // the tonal wordmark sits right behind the cluster
-  if (wordmark) wordmark.style.top = view.narrow ? `${(top + bot) / 2}px` : '';
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  view.ch = CAM_Z * tan;
+  view.cw = view.ch * camera.aspect;
+  const fa = FRAME.w / FRAME.h;
+  if (camera.aspect > fa) { view.hh = view.ch; view.hw = view.hh * fa; }
+  else { view.hw = view.cw; view.hh = view.hw / fa; }
   homes();
+  writeRects();
+  host.dataset.view = `${w}x${h}`;
 }
 
-const ptr = { x: 0, y: 0, vx: 0, vy: 0, on: false, last: -1e9, t: 0 };
-let drag = null, hover = -1;
+// Each piece's resting outline in stage units (and the card's and tags'), for
+// the hero's browser checks. Measured at the home pose so the float and any
+// spring motion in flight don't change it.
+function writeRects() {
+  if (!bodies.length || !card) return;
+  const out = [];
+  const at = (g, p, r, s, key) => {
+    const keep = [g.position.clone(), g.rotation.clone(), g.scale.clone()];
+    g.position.copy(p); g.rotation.copy(r); g.scale.setScalar(s);
+    out.push({ key, z: p.z, ...extent(g, camera) });
+    g.position.copy(keep[0]); g.rotation.copy(keep[1]); g.scale.copy(keep[2]);
+  };
+  for (const b of bodies) at(b.g, b.home, b.r0, b.size, b.key);
+  at(card, card.position, card.rotation, cardSize, 'card');
+  for (const t of tags) at(t.g, t.home, t.g.rotation, t.size, `tag-${t.on.key}`);
+  host.dataset.rects = JSON.stringify(out.map(r => ({ key: r.key, z: +r.z.toFixed(3), x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.w.toFixed(1), h: +r.h.toFixed(1) })));
+}
+
+const ptr = { x: 0, y: 0, on: false };
+let drag = null, hover = -1, clock = 0, settled = false;
 const DT = 1 / 120;
+const still = reduce || poster;
+function setHover(i) {
+  hover = i;
+  host.dataset.hover = i >= 0 ? bodies[i].key : '';
+}
 function step(time) {
-  const n = bodies.length;
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < bodies.length; i++) {
     const b = bodies[i];
     if (!b.live) continue;
-    const fa = reduce ? 0 : view.narrow ? 1 : 0;
-    const fl = reduce ? 0 : (view.narrow ? 0.03 : 0.018) * Math.sin(time * 0.7 + i * 1.7);
-    const hx = b.home.x + fa * 0.022 * Math.sin(time * 0.45 + i * 2.3), hy = b.home.y + fl, hz = b.home.z + (i === hover ? 0.38 : 0);
-    const f = new V3((hx - b.p.x) * 16, (hy - b.p.y) * 16, (hz - b.p.z) * 16);
-    // neighbours pull on each other
-    for (let j of [i - 1, i + 1]) {
-      if (view.narrow || j < 0 || j >= n || !bodies[j].live) continue;
-      const o = bodies[j], rest = b.home.distanceTo(o.home), d = b.p.distanceTo(o.p) || 1e-6;
-      if (rest > (b.size + o.size) * 1.5) continue;
-      f.addScaledVector(new V3().subVectors(o.p, b.p), 22 * (d - rest) / d);
-    }
-    if (drag && drag.i === i) { f.set((drag.tx - b.p.x) * 140, (drag.ty - b.p.y) * 140, (drag.tz + 0.3 - b.p.z) * 60); }
-    if (ptr.on && !drag) {
-      const dx = b.p.x - ptr.x, dy = b.p.y - ptr.y, d = Math.hypot(dx, dy), R = b.size * 0.62;
-      if (d < R) {
-        const k = 1 - d / R;
-        f.x += ptr.vx * k * 7; f.y += ptr.vy * k * 7;
-        b.w.y += ptr.vx * k * 0.08; b.w.x -= ptr.vy * k * 0.08; b.w.z += (dx * ptr.vy - dy * ptr.vx) * k * 0.05;
-      }
-    }
-    const landing = time - b.liveAt < 1.6;
-    const damp = drag && drag.i === i ? 12 : landing ? 1.9 : 4.2;
+    const k = b.k, behind = SLOTS[b.key].layer === 'behind';
+    const fx = still ? 0 : 2 * k * Math.sin(time * 0.45 + i * 2.3);
+    const fy = still ? 0 : 4 * k * Math.sin(time * 0.7 + i * 1.7);
+    const hz = i === hover ? (behind ? Z.hoverBehind : b.home.z + Z.hoverLift) : b.home.z;
+    const landing = clock - b.liveAt < 0.9;
+    const stiff = landing ? 40 : 16;
+    const f = new V3((b.home.x + fx - b.p.x) * stiff, (b.home.y + fy - b.p.y) * stiff, (hz - b.p.z) * stiff);
+    if (drag && drag.i === i) f.set((drag.tx - b.p.x) * 140, (drag.ty - b.p.y) * 140, (drag.tz + 0.3 - b.p.z) * 60);
+    const damp = drag && drag.i === i ? 12 : landing ? 9 : 4.2;
     b.v.addScaledVector(f, DT).multiplyScalar(1 - damp * DT);
     b.p.addScaledVector(b.v, DT);
     // rotation springs back to its resting pose, with a hover tilt toward the cursor
-    const tilt = i === hover ? new V3(-(ptr.y - b.p.y) * 0.5, (ptr.x - b.p.x) * 0.5, 0) : new V3();
+    const tilt = i === hover && ptr.on ? new V3(-(ptr.y - b.p.y) * 0.5, (ptr.x - b.p.x) * 0.5, 0) : new V3();
     for (const ax of ['x', 'y', 'z']) {
-      const target = b.r0[ax] + tilt[ax] + (ax === 'z' ? fa * 0.05 * Math.sin(time * 0.5 + i * 1.3) : 0);
-      b.w[ax] += ((target - b.r[ax]) * 11 - b.w[ax] * 2.6) * DT;
+      const target = b.r0[ax] + tilt[ax] + (ax === 'z' && !still ? 0.03 * Math.sin(time * 0.5 + i * 1.3) : 0);
+      b.w[ax] += ((target - b.r[ax]) * (landing ? 30 : 11) - b.w[ax] * (landing ? 9 : 2.6)) * DT;
       b.r[ax] += b.w[ax] * DT;
     }
   }
-  ptr.vx *= 0.82; ptr.vy *= 0.82;
 }
+const easeOut = t => 1 - Math.pow(1 - t, 3);
 function sync(t, dt) {
   bodies.forEach((b, i) => {
     b.g.position.copy(b.p);
@@ -649,11 +663,18 @@ function sync(t, dt) {
     b.s += ((i === hover ? 1.06 : 1) - b.s) * 0.16;
     b.g.scale.setScalar(b.size * b.s);
     // per-piece hover animation (jaw, keys, mug); held still for reduced motion
-    if (b.g.userData.anim && !reduce) {
+    if (b.g.userData.anim && !still) {
       b.hv += ((i === hover && !drag ? 1 : 0) - b.hv) * Math.min(1, dt * 7);
       b.g.userData.anim(t, b.hv, dt);
     }
   });
+  // a tag rides along with the piece it hangs from
+  for (const tg of tags) {
+    const b = tg.on;
+    tg.g.position.set(tg.home.x + b.p.x - b.home.x, tg.home.y + b.p.y - b.home.y, tg.home.z + b.p.z - b.home.z);
+    tg.g.scale.setScalar(tg.size);
+  }
+  if (card) card.scale.setScalar(cardSize * (still ? 1 : 0.94 + 0.06 * easeOut(Math.min(1, clock / 0.4))));
 }
 
 /* ---------- interaction ---------- */
@@ -665,98 +686,159 @@ function toWorld(e, z = 0) {
   ray.setFromCamera(ndc, camera); plane.constant = -z;
   return ray.ray.intersectPlane(plane, hit) ? hit.clone() : null;
 }
+// The nearest thing under the pointer: a piece (or the tag hanging from it)
+// gives its index; the card and the sticker cover what is behind them.
 function pick() {
-  const hits = ray.intersectObjects(bodies.map(b => b.g), true);
+  const targets = [...bodies.map(b => b.g), ...tags.map(t => t.g)];
+  if (card) targets.push(card);
+  const hits = ray.intersectObjects(targets, true);
   if (!hits.length) return -1;
-  let o = hits[0].object; while (o && o.userData.i === undefined) o = o.parent;
-  return o ? o.userData.i : -1;
+  let o = hits[0].object; while (o && o.userData.i === undefined && !o.userData.block) o = o.parent;
+  return o && !o.userData.block ? o.userData.i : -1;
 }
-const wm = wordmark;
+const itemOf = i => PROJ[bodies[i].item];
 canvas.addEventListener('pointermove', e => {
   const w = toWorld(e); if (!w) return;
-  const now = performance.now(), dt = Math.max(8, now - (ptr.t || now - 16)) / 1000;
-  if (ptr.on) { ptr.vx = ptr.vx * 0.5 + (w.x - ptr.x) / dt * 0.5; ptr.vy = ptr.vy * 0.5 + (w.y - ptr.y) / dt * 0.5; }
-  ptr.x = w.x; ptr.y = w.y; ptr.t = now; ptr.on = true; ptr.last = now;
-  if (!reduce && wm) wm.style.transform = `translate(${-(e.clientX / innerWidth - 0.5) * 14}px,${-(e.clientY / innerHeight - 0.5) * 10}px)`;
+  ptr.x = w.x; ptr.y = w.y; ptr.on = true;
   if (drag) {
     const wz = toWorld(e, drag.tz); if (wz) { drag.tx = wz.x; drag.ty = wz.y; }
     drag.moved += Math.hypot(e.movementX || 0, e.movementY || 0); label.classList.remove('on'); return;
   }
-  hover = pick();
-  canvas.style.cursor = hover >= 0 && item(hover).href ? 'pointer' : hover >= 0 ? 'grab' : 'default';
-  if (hover >= 0) { label.firstChild.textContent = item(hover).name; label.lastChild.textContent = item(hover).meta; label.style.transform = `translate(${e.clientX + 18}px,${e.clientY + 14}px)`; label.classList.add('on'); }
+  setHover(pick());
+  canvas.style.cursor = hover >= 0 && itemOf(hover).href ? 'pointer' : 'default';
+  if (hover >= 0) { label.firstChild.textContent = itemOf(hover).name; label.lastChild.textContent = itemOf(hover).meta; label.style.transform = `translate(${e.clientX + 18}px,${e.clientY + 14}px)`; label.classList.add('on'); }
   else label.classList.remove('on');
-});
-host.addEventListener('hero:focus', e => { hover = e.detail; if (hover >= 0 && bodies[hover]) bodies[hover].w.y += 3; }, { signal });
-canvas.addEventListener('pointerleave', () => { ptr.on = false; hover = -1; label.classList.remove('on'); });
+}, { signal });
+host.addEventListener('hero:focus', e => {
+  const i = bodies.findIndex(b => b.item === e.detail);
+  setHover(i);
+  if (i >= 0 && !still) bodies[i].w.y += 3;
+}, { signal });
+canvas.addEventListener('pointerleave', () => { ptr.on = false; setHover(-1); label.classList.remove('on'); }, { signal });
 canvas.addEventListener('pointerdown', e => {
   toWorld(e); const i = pick(); if (i < 0) return;
   const b = bodies[i], w = toWorld(e, b.home.z); if (!w) return;
   drag = { i, tx: w.x, ty: w.y, tz: b.home.z, moved: 0, t: performance.now() };
   canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
-});
+}, { signal });
 const release = open => {
   if (!drag) return;
   const d = drag; drag = null; canvas.style.cursor = 'default';
-  if (open && d.moved < 6 && performance.now() - d.t < 600) onOpen(d.i % PROJ.length);
+  if (open && d.moved < 6 && performance.now() - d.t < 600) onOpen(bodies[d.i].item);
 };
-canvas.addEventListener('pointerup', () => release(true));
-canvas.addEventListener('pointercancel', () => release(false));
+canvas.addEventListener('pointerup', () => release(true), { signal });
+canvas.addEventListener('pointercancel', () => release(false), { signal });
+
+// Pieces tucked behind the card sit in its shade: a little dimmer and less
+// saturated, as in the mockup. Materials are cloned first since pieces share them.
+function shade(g) {
+  const hsl = {};
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = [].concat(o.material).map(m => {
+      const c = m.clone();
+      if (c.color) { c.color.getHSL(hsl); c.color.setHSL(hsl.h, hsl.s * 0.85, hsl.l * 0.8); }
+      if ('envMapIntensity' in c) c.envMapIntensity *= 0.8;
+      return c;
+    });
+    if (o.material.length === 1) o.material = o.material[0];
+  });
+}
 
 /* ---------- boot ---------- */
 (async () => {
-  await document.fonts.load(`500 40px ${fontDisplay}`).catch(() => {});
+  const [, cardG, markG] = await Promise.all([
+    document.fonts.load(`500 40px ${fontDisplay}`).catch(() => {}),
+    portraitCard({ url: assets.portrait, fontDisplay, name: 'John Carman', role: 'Creative director, Virginia Beach', w: CARD.w, h: CARD.h }),
+    markSticker({ url: assets.mark }),
+  ]);
   if (!alive) return;
-  
-  Array.from({ length: PROJ.length * COPIES }, (_, i) => item(i)).forEach((p, i) => {
+
+  card = cardG; card.userData.block = true; scene.add(card);
+  PROJ.forEach((p, item) => {
+    if (!SLOTS[p.key]) return; // a piece with no slot in the pile is left out
     const L = LOGOS[p.key] && Object.assign(LOGOS[p.key], { smooth: p.key === 'carelon' ? 4 : 1 });
     const g = p.key === 'keys' ? keysObject() : p.key === 'laptop' ? laptopObject() : p.key === 'colony' ? mugObject()
       : p.key === 'cqap' ? checkObject()
       : logoObject(L, {
-        colony: { metal: 0.9, rough: 0.34, env: 1.1, rim: 0xb9b6ae, depth: 1.25 },
         sft: { coat: 0.5, rough: 0.48, rim: 0xd2a65a, depth: 0.8 },
-        spikes: { rough: 0.8, depth: 0.3, bend: 0.28, flat: true, env: 0.15 },
         sos: { coat: 0, rough: 0.62, env: 0.35, depth: 0.5 },
         teeth: { coat: 0.4, rough: 0.4, depth: 0.8, jaw: true },
         carelon: { coat: 0.6, rough: 0.4 },
         pfc: { rough: 0.85, env: 0.2 },
         fd: { coat: 0.4, rough: 0.5, depth: 0.9 },
       }[p.key]);
-    g.userData.i = i; scene.add(g);
-    const r0 = new V3();
-    bodies.push({ g, size: p.size, home: new V3(), p: new V3(), v: new V3(), r: r0.clone(), r0, w: new V3(), s: 1, hv: 0, live: false, liveAt: -9 });
+    bodies.push({ key: p.key, item, g });
   });
+  markG.userData.block = true;
+  bodies.push({ key: 'mark', item: -1, g: markG, deco: true });
+  bodies.forEach((b, i) => {
+    Object.assign(b, { home: new V3(), p: new V3(), v: new V3(), r: new THREE.Euler(), r0: new THREE.Euler(), w: new V3(), s: 1, hv: 0, live: false, liveAt: -9, size: 1, k: 1 });
+    if (!b.deco) b.g.userData.i = i;
+    measure(b);
+    if (SLOTS[b.key].layer === 'behind') shade(b.g);
+    scene.add(b.g);
+  });
+  for (const def of TAGS) {
+    const on = bodies.find(b => b.key === def.on); if (!on) continue;
+    const g = tagObject({ text: def.text, tone: def.tone, fontDisplay });
+    g.userData.i = bodies.indexOf(on);
+    // drawn over its piece: parts of a tilted piece (the laptop's base) come
+    // nearer the camera than the tag, which would otherwise hide it
+    g.traverse(o => { if (o.isMesh) { o.renderOrder = 10; [].concat(o.material).forEach(m => { m.depthTest = false; m.depthWrite = false; }); } });
+    scene.add(g);
+    tags.push({ def, on, g, home: new V3(), size: 1 });
+  }
+  // entrance order: the pieces behind the card first, then the front from the bottom up
+  const order = [...bodies].sort((a, b) => (SLOTS[a.key].layer === 'behind' ? -1 : FRONT_ORDER.indexOf(a.key)) - (SLOTS[b.key].layer === 'behind' ? -1 : FRONT_ORDER.indexOf(b.key)));
+  order.forEach((b, n) => { b.delay = 0.15 + n * 0.055; });
+  const lastLive = Math.max(...bodies.map(b => b.delay));
   layout();
   bodies.forEach((b, i) => {
     b.p.copy(b.home); b.r.copy(b.r0);
-    if (!reduce) { b.p.y = view.hh + b.size * 0.8; b.r.set(b.r0.x + 0.6, b.r0.y - 0.9, b.r0.z + (i % 2 ? 0.5 : -0.5)); }
+    if (!still) {
+      // start scattered: pushed 90 stage units out from the stage center, turned a little
+      const c = stageToWorld(STAGE.w / 2, STAGE.h / 2, b.home.z, view);
+      _v.set(b.home.x - c.x, b.home.y - c.y, 0);
+      const len = _v.length() || 1;
+      b.p.addScaledVector(_v, 90 * b.k / len);
+      b.r.z += i % 2 ? 0.4 : -0.4;
+    }
   });
-  addEventListener('resize', layout, { signal });
-  let lastY = scrollY;
-  addEventListener('scroll', () => {
-    const d = scrollY - lastY; lastY = scrollY; if (reduce) return;
-    bodies.forEach((b, i) => { b.w.z += d * 0.0016 * (i % 2 ? 1 : -1); b.w.x += d * 0.0012; b.v.y += d * 0.002; });
-  }, { passive: true, signal });
-  onReady?.();
+  const ro = new ResizeObserver(() => layout());
+  ro.observe(host); signal.addEventListener('abort', () => ro.disconnect());
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '120px' });
   io.observe(host); signal.addEventListener('abort', () => io.disconnect());
-  const t0 = performance.now(); let acc = 0, prev = t0;
+
+  const markSettled = () => {
+    settled = true;
+    host.dataset.settledAt = String(Math.round(performance.now()));
+    host.dataset.settled = '1';
+    writeRects();
+  };
+  host.dataset.readyAt = String(Math.round(performance.now()));
+  host.dataset.ready = '1';
+  host.dataset.settled = '0';
+  if (still) { bodies.forEach(b => { b.live = true; }); markSettled(); }
+  onReady?.();
+
+  let acc = 0, prev = performance.now(), drawn = false;
   const frame = now => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
     if (!visible || document.hidden) return;
-    bodies.forEach((b, i) => { if (!b.live && (reduce || now - t0 > 300 + i * 95)) { b.live = true; b.liveAt = reduce ? -9 : now / 1000; } });
-    if (!reduce && !view.narrow && hover < 0 && !drag && now - t0 > 1700 + bodies.length * 95) {
-      loop.clock += dt;
-      const k = Math.floor(loop.clock / (MOVE + HOLD)), ph = loop.clock - k * (MOVE + HOLD);
-      loop.u = (k + (ph < MOVE ? easeIO(ph / MOVE) : 1)) * loop.step;
-      place();
+    // the entrance clock only runs while the hero is on screen
+    clock += dt;
+    if (!still) {
+      bodies.forEach(b => { if (!b.live && clock >= b.delay) { b.live = true; b.liveAt = clock; } });
+      if (!settled && clock >= lastLive + 0.55) markSettled();
     }
     acc += dt; while (acc >= DT) { step(now / 1000); acc -= DT; }
     sync(now / 1000, dt); renderer.render(scene, camera);
+    if (poster && !drawn) { drawn = true; requestAnimationFrame(() => { host.dataset.poster = 'ready'; }); }
   };
   raf = requestAnimationFrame(frame);
-})();
+})().catch(() => {});
 
 return () => {
   alive = false; ac.abort(); cancelAnimationFrame(raf);
@@ -764,4 +846,3 @@ return () => {
   pmrem.dispose(); renderer.dispose(); renderer.domElement.remove();
 };
 }
-

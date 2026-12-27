@@ -60,3 +60,8 @@ test('every slot sits inside the frame', () => {
 test('tags point at existing slots', () => {
   for (const t of TAGS) assert.ok(t.on in SLOTS, `${t.on} exists`);
 });
+
+test('laptop is no bigger than the largest logo piece', () => {
+  // Owner's call: the Marketing Bench laptop read much bigger than the rest.
+  assert.ok(SLOTS.laptop.w <= SLOTS.carelon.w, `laptop ${SLOTS.laptop.w} wider than carelon ${SLOTS.carelon.w}`);
+});

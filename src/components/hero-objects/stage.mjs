@@ -28,7 +28,7 @@ export const SLOTS = {
   mark: slot(520, 56, 104, 12, 'front'),
   keys: slot(280, 12, 100, -8, 'front'),
   carelon: slot(10, 210, 240, -10, 'front'),
-  laptop: slot(460, 430, 300, 6, 'front'),
+  laptop: slot(500, 460, 240, 6, 'front'),
   teeth: slot(550, 260, 150, 16, 'front'),
   pfc: slot(170, 545, 140, -12, 'front'),
   colony: slot(360, 560, 118, 4, 'front'),

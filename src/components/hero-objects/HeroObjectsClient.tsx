@@ -50,12 +50,13 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
       destroy = mountHeroScene({
         host: host.current,
         label: label.current,
-        wordmark: wordmark.current,
         items: list,
         logos,
         assets: {
           frpLogo: "/hero/frp-logo-v1.jpg",
           colonyLogo: "/hero/colony-logo-v1.jpg",
+          portrait: "/brand/portrait-hero-v3.jpg",
+          mark: "/brand/logo-mark.svg",
         },
         fontDisplay,
         onOpen: (i: number) => {
