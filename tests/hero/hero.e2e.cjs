@@ -305,6 +305,41 @@ async function main() {
     assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
   });
 
+  /* ---------- home title and descriptions (Task 4) ---------- */
+  const TITLE = 'John Carman / Creative Director / Carman Creative';
+  const DESC = 'John Carman is a creative director and designer in Virginia Beach making brand identities, campaigns, websites and the systems behind them. See the work.';
+  let head;
+  const readHead = async () => {
+    if (head) return head;
+    const { page } = await open(1280, 800);
+    head = await page.evaluate(() => {
+      const meta = (sel) => document.querySelector(sel)?.getAttribute('content') ?? null;
+      const lds = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => {
+        try { return JSON.parse(s.textContent); } catch { return null; }
+      });
+      return {
+        title: document.title,
+        desc: meta('meta[name="description"]'),
+        og: meta('meta[property="og:description"]'),
+        tw: meta('meta[name="twitter:description"]'),
+        person: lds.find((d) => d && d['@type'] === 'Person')?.description ?? null,
+      };
+    });
+    return head;
+  };
+  for (const [name, field, want] of [
+    ['home title', 'title', TITLE],
+    ['home description', 'desc', DESC],
+    ['og description', 'og', DESC],
+    ['twitter description', 'tw', DESC],
+    ['person ld', 'person', DESC],
+  ]) {
+    await check(name, async () => {
+      const got = (await readHead())[field];
+      assert(got === want, `reads "${got}"`);
+    });
+  }
+
   await browser.close();
   console.log(failed ? `${failed} failed` : 'all passed');
   process.exit(failed ? 1 : 0);

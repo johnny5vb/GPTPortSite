@@ -5,6 +5,7 @@ import CustomCursor from "@/components/CustomCursor";
 import RouteChrome from "@/components/RouteChrome";
 import SmoothScroll from "@/components/SmoothScroll";
 import { ViewTransitions } from "next-view-transitions";
+import { HOME_DESCRIPTION } from "@/lib/seo";
 
 // One serif family for display *and* body. Its optical-size axis does the
 // work Fraunces' SOFT/WONK axes used to — tight and dramatic at 60pt, open
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Creative direction, brand systems, and creative operations. Twenty years across enterprise brand, campaigns, and design systems, most of it inside large healthcare organizations.",
+    HOME_DESCRIPTION,
   metadataBase: new URL("https://www.carmancreative.com"),
   applicationName: "Carman Creative",
   authors: [{ name: "John Carman", url: "https://www.carmancreative.com" }],
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Carman Creative",
     description:
-      "Creative direction, brand systems, and creative operations. Twenty years across enterprise brand, campaigns, and design systems, most of it inside large healthcare organizations.",
+      HOME_DESCRIPTION,
     url: "https://www.carmancreative.com",
     siteName: "Carman Creative",
     type: "website",
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Carman Creative",
     description:
-      "Creative direction, brand systems, and creative operations. Twenty years across enterprise brand, campaigns, and design systems, most of it inside large healthcare organizations.",
+      HOME_DESCRIPTION,
   },
 };
 
@@ -67,7 +68,7 @@ const personLd = {
   // Elevance separately, so this does not contradict the record.
   jobTitle: "Creative leadership & systems",
   description:
-    "Creative leadership and systems across brand and creative operations. Twenty years across brand, creative direction, creative operations, and design systems, most of it inside large healthcare organizations.",
+    HOME_DESCRIPTION,
   knowsAbout: [
     "Creative direction",
     "Brand strategy and identity systems",
