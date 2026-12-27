@@ -366,6 +366,11 @@
     background: var(--color-carbon);
     color: var(--color-chalk);
   }
+  /* On a Carbon section a Carbon hover would vanish: it turns Chalk instead. */
+  .section-dark .btn-brand:hover {
+    background: var(--color-chalk);
+    color: var(--color-carbon);
+  }
 
   /* Section numbers (eyebrows, nav, rail) are ink, so the green eyebrow word
      carries the color on its own. Vermilion is kept for one rare moment. */

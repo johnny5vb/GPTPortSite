@@ -17,7 +17,10 @@ const HOST = '#top [data-settled]';
 let failed = 0;
 
 let afterEach = async () => {};
+// ONLY=<regex> runs just the checks whose names match.
+const only = process.env.ONLY && new RegExp(process.env.ONLY);
 async function check(name, fn) {
+  if (only && !only.test(name)) return;
   try {
     await fn();
     console.log(`PASS ${name}`);
@@ -166,6 +169,128 @@ async function main() {
     await settle(page, 15000);
     sameAs(await rects(page), normal);
     await ctx.close();
+  });
+
+  /* ---------- layout, copy, poster and touch (Task 3) ---------- */
+  const SIZES = [[360, 740], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]];
+  const HEADLINE = 'The idea, the design and the system behind it';
+  const box = (page, sel) => page.$eval(sel, (el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x, y: r.y + scrollY, w: r.width, h: r.height };
+  });
+
+  for (const [w, h] of SIZES) {
+    await check(`no sideways scroll @${w}x${h}`, async () => {
+      const { page } = await open(w, h);
+      await page.waitForLoadState('load');
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert(sw <= w, `page is ${sw}px wide`);
+    });
+    await check(`stage clear of copy @${w}x${h}`, async () => {
+      const { page } = await open(w, h);
+      await page.waitForLoadState('load');
+      const st = await box(page, '[data-stage]');
+      const cp = await box(page, '[data-copy]');
+      assert(!rectsOverlap(st, cp), `stage ${JSON.stringify(st)} overlaps copy ${JSON.stringify(cp)}`);
+      if (w < 960) assert(st.y + st.h <= cp.y + 0.5, 'stage is not above the copy');
+    });
+  }
+
+  await check('headline text', async () => {
+    const { page } = await open(1440, 900);
+    const t = (await page.textContent('#top h1')).replace(/\s+/g, ' ').trim();
+    assert(t === HEADLINE, `h1 reads "${t}"`);
+  });
+
+  await check('buttons on first screen @390x844', async () => {
+    const { page } = await open(390, 844);
+    await page.waitForLoadState('load');
+    for (const name of ['See the work', 'Download résumé']) {
+      const b = await page.getByRole('link', { name, exact: true }).first().boundingBox();
+      assert(b, `${name} missing`);
+      assert(b.y + b.height <= 844, `${name} ends at ${Math.round(b.y + b.height)}px`);
+    }
+  });
+
+  const posterShows = async (page) => {
+    await page.waitForTimeout(3000);
+    const p = await page.$eval('[data-poster-img]', (img) => ({
+      op: getComputedStyle(img).opacity,
+      wrapOp: getComputedStyle(img.parentElement).opacity,
+      nw: img.naturalWidth,
+    }));
+    assert(p.op === '1' && p.wrapOp === '1', `poster opacity ${p.op}/${p.wrapOp}`);
+    assert(p.nw > 0, 'poster did not load');
+    assert((await page.$('#top canvas')) === null, 'a canvas was mounted');
+  };
+
+  await check('poster without WebGL', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+        return /webgl/.test(type) ? null : get.call(this, type, ...a);
+      };
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await posterShows(page);
+  });
+
+  await check('poster on save-data', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'connection', { get: () => ({ saveData: true }), configurable: true });
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await posterShows(page);
+  });
+
+  // A point on the Carelon piece, found by moving over its outline until the
+  // scene reports it under the pointer (its mark has holes in it).
+  const pointOn = async (page, key) => {
+    const r = (await rects(page))[key];
+    const c = await page.$eval(HOST, (el) => {
+      const b = el.getBoundingClientRect();
+      return { x: b.x, y: b.y, w: b.width, h: b.height };
+    });
+    const toPage = (sx, sy) => ({
+      x: c.x + ((sx - FRAME.x0) / FRAME.w) * c.w,
+      y: c.y + ((sy - FRAME.y0) / FRAME.h) * c.h,
+    });
+    for (let fy = 0.5; fy < 0.9; fy += 0.08) {
+      for (let fx = 0.5; fx < 0.9; fx += 0.08) {
+        for (const [ax, ay] of [[fx, fy], [1 - fx, fy], [fx, 1 - fy], [1 - fx, 1 - fy]]) {
+          const pt = toPage(r.x + r.w * ax, r.y + r.h * ay);
+          await page.mouse.move(pt.x, pt.y);
+          await page.waitForTimeout(30);
+          if ((await page.getAttribute(HOST, 'data-hover')) === key) return pt;
+        }
+      }
+    }
+    throw new Error(`no point found on ${key}`);
+  };
+
+  await check('tap opens case study', async () => {
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await settle(page);
+    const pt = await pointOn(page, 'carelon');
+    await page.touchscreen.tap(pt.x, pt.y);
+    await page.waitForURL(/\/work\/beacon-carelon-transformation$/, { timeout: 3000 });
+  });
+
+  await check('drag does not open', async () => {
+    const { page } = await open(1440, 900);
+    await settle(page);
+    const pt = await pointOn(page, 'carelon');
+    await page.mouse.down();
+    await page.mouse.move(pt.x + 60, pt.y + 30, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(1500);
+    assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
   });
 
   await browser.close();

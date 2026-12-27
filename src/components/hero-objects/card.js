@@ -10,6 +10,10 @@ const CHALK = '#f5f4ef';
 const CHALK_SHADE = '#e3ded2';
 const CARBON = '#202524';
 const SEAFOAM = '#3b9a7e';
+// The hero's lights add up to more than 1 on a face turned to the camera, so a
+// flat brand color prints about 1.8x too bright in linear light. Faces that
+// must read as true Seafoam (the sticker, the tags) are scaled back by this.
+const TRUE_COLOR = new THREE.Color().setScalar(0.56);
 
 function roundedRect(w, h, r) {
   const s = new THREE.Shape();
@@ -107,7 +111,7 @@ export async function portraitCard({ url, fontDisplay, name, role, w, h }) {
   ctx.fillStyle = CARBON;
   ctx.font = `500 ${nameSize}px ${fontDisplay}`;
   ctx.fillText(name, 22.4 * px, nameMid);
-  ctx.globalAlpha = 0.7;
+  ctx.globalAlpha = 0.78; // a touch above the mockup's 0.7: the card is lit and filtered
   ctx.font = `400 ${roleSize}px ${fontDisplay}`;
   ctx.fillText(role, 22.4 * px, roleMid);
   ctx.globalAlpha = 1;
@@ -129,7 +133,9 @@ export async function markSticker({ url }) {
   c.getContext('2d').drawImage(img, 0, 0, S, S);
   const shape = new THREE.Shape();
   shape.absarc(0, 0, 0.5, 0, Math.PI * 2, false);
-  const face = new THREE.MeshPhysicalMaterial({ map: texture(c), roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.5 });
+  // a satin print: a glossy coat mirrors the bright room light and washes the
+  // Seafoam out to mint
+  const face = new THREE.MeshPhysicalMaterial({ map: texture(c), color: TRUE_COLOR, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.1 });
   const edge = new THREE.MeshStandardMaterial({ color: '#2f7b65', roughness: 0.6 });
   const g = new THREE.Group();
   g.add(slab(shape, 1, 1, 0.03, face, edge));
@@ -166,7 +172,7 @@ export function tagObject({ text, tone, fontDisplay }) {
   const hole = new THREE.Path();
   hole.absarc(-0.5 + (8.8 + 4) / W, 0, 4 / W, 0, Math.PI * 2, true);
   shape.holes.push(hole);
-  const face = new THREE.MeshPhysicalMaterial({ map: texture(c), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: 0.4 });
+  const face = new THREE.MeshPhysicalMaterial({ map: texture(c), color: TRUE_COLOR, roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2, envMapIntensity: 0.15 });
   const edge = new THREE.MeshPhysicalMaterial({ color: tone === 'seafoam' ? '#2f7b65' : CHALK_SHADE, roughness: 0.3 });
   const g = new THREE.Group();
   g.add(slab(shape, 1, h, 0.05, face, edge));
