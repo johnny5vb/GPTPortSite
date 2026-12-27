@@ -173,8 +173,11 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
   (See the work / Download résumé) beside a stage where his portrait card
   (`card.js`) sits in a pile of 3D client pieces in fixed slots
   (`stage.mjs`), some tucked behind the card. A still of the pile
-  (`/hero/poster-v1.webp`, from `scripts/hero-poster.cjs`) shows first and
-  stays without WebGL or with Save-Data on. Checks: `npm run test:hero`
+  (`/hero/poster-v2.webp`, from `scripts/hero-poster.cjs`; regenerate it
+  after visual changes and bump the version) shows first, stays without
+  WebGL or with Save-Data on, and returns if WebGL is lost. The pieces'
+  outlines (`data-rects`) are written only under automation, for the
+  checks. Checks: `npm run test:hero`
   (stage math) and `node tests/hero/hero.e2e.cjs` (browser, against
   `next start -p 3100`).
 - **`Hero.tsx`** — On disk, unused since the 3D hero (#35). Two-column portrait hero: headline

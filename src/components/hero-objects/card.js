@@ -169,7 +169,7 @@ export function tagObject({ text, tone, fontDisplay }) {
   const ctx = c.getContext('2d');
   ctx.fillStyle = tone === 'seafoam' ? SEAFOAM : CHALK;
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = tone === 'seafoam' ? CHALK : CARBON; // spec: Seafoam with Chalk text
+  ctx.fillStyle = CARBON; // Carbon lettering on Seafoam and Chalk alike (AA)
   ctx.font = font;
   ctx.textBaseline = 'middle';
   ctx.fillText(text, pad.l * px, (H / 2) * px + size * px * 0.06);

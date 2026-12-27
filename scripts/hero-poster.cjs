@@ -6,14 +6,14 @@
  *
  * Opens the home page with ?poster=1 (the scene skips its entrance and float
  * and draws on a transparent canvas), hides everything but the canvas, and
- * writes public/hero/poster-v1.webp with transparency, at 2x.
+ * writes public/hero/poster-v2.webp with transparency, at 2x.
  */
 const path = require('path');
 const { chromium } = require('playwright');
 const sharp = require('sharp');
 
 const BASE = process.argv[2] || 'http://localhost:3100';
-const OUT = path.join(__dirname, '../public/hero/poster-v1.webp');
+const OUT = path.join(__dirname, '../public/hero/poster-v2.webp');
 
 (async () => {
   const browser = await chromium.launch();

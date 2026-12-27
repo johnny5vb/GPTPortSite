@@ -14,9 +14,12 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import { STAGE, FRAME, CARD, SLOTS, FRONT_ORDER, TAGS, Z, zFor, unitsPerStage, stageToWorld } from './stage.mjs';
 import { portraitCard, markSticker, tagObject } from './card.js';
 
-export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, poster = false }) {
+export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, onLost, poster = false }) {
 const ac = new AbortController(), signal = ac.signal;
-let raf = 0, alive = true, visible = true;
+let raf = 0, alive = true, visible = true, lost = false;
+// The pieces' outlines (data-rects) feed the browser checks only; measuring
+// every vertex is too costly to run for visitors.
+const forChecks = navigator.webdriver === true || new URLSearchParams(location.search).has('rects');
 const V3 = THREE.Vector3;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -42,6 +45,14 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
 catch { return () => {}; }
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+// If the browser drops the GL context (phones do this to background tabs),
+// stop and hand back to the still poster rather than leave an empty or dim stage.
+renderer.domElement.addEventListener('webglcontextlost', () => {
+  lost = true; cancelAnimationFrame(raf);
+  renderer.domElement.style.visibility = 'hidden';
+  label.classList.remove('on');
+  onLost?.();
+}, { signal });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -609,7 +620,7 @@ function layout() {
 // the hero's browser checks. Measured at the home pose so the float and any
 // spring motion in flight don't change it.
 function writeRects() {
-  if (!bodies.length || !card) return;
+  if (!forChecks || !bodies.length || !card) return;
   const out = [];
   const at = (g, p, r, s, key) => {
     const keep = [g.position.clone(), g.rotation.clone(), g.scale.clone()];
@@ -708,17 +719,20 @@ function showLabel(i, x, y) {
 let kbd = -1;
 const _lp = new V3();
 function followKeyboard() {
-  if (kbd < 0 || (ptr.on && hover >= 0 && hover !== kbd)) return;
+  if (lost || kbd < 0 || (ptr.on && hover >= 0 && hover !== kbd)) return;
   const r = canvas.getBoundingClientRect();
   bodies[kbd].g.getWorldPosition(_lp).project(camera);
-  showLabel(kbd, r.left + (_lp.x + 1) / 2 * r.width, r.top + (1 - _lp.y) / 2 * r.height);
+  const x = r.left + (_lp.x + 1) / 2 * r.width, y = r.top + (1 - _lp.y) / 2 * r.height;
+  // the piece has left the screen: don't leave its label floating over the page
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) { label.classList.remove('on'); return; }
+  showLabel(kbd, x, y);
 }
 canvas.addEventListener('pointermove', e => {
   const w = toWorld(e); if (!w) return;
   ptr.x = w.x; ptr.y = w.y; ptr.on = true;
   if (drag) {
     const wz = toWorld(e, drag.tz); if (wz) { drag.tx = wz.x; drag.ty = wz.y; }
-    drag.moved += Math.hypot(e.movementX || 0, e.movementY || 0); label.classList.remove('on'); return;
+    drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); label.classList.remove('on'); return;
   }
   setHover(pick());
   canvas.style.cursor = hover >= 0 && itemOf(hover).href ? 'pointer' : 'default';
@@ -737,15 +751,20 @@ canvas.addEventListener('pointerleave', () => { ptr.on = false; setHover(-1); la
 canvas.addEventListener('pointerdown', e => {
   toWorld(e); const i = pick(); if (i < 0) return;
   const b = bodies[i], w = toWorld(e, b.home.z); if (!w) return;
-  drag = { i, tx: w.x, ty: w.y, tz: b.home.z, moved: 0, t: performance.now() };
+  // a tap may wobble a little (more for a finger); farther than that is a drag
+  drag = { i, tx: w.x, ty: w.y, tz: b.home.z, x0: e.clientX, y0: e.clientY, far: 0, slop: e.pointerType === 'touch' ? 12 : 6, t: e.timeStamp };
   canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
 }, { signal });
 const release = open => {
   if (!drag) return;
   const d = drag; drag = null; canvas.style.cursor = 'default';
-  if (open && d.moved < 6 && performance.now() - d.t < 600) onOpen(bodies[d.i].item);
+  // timed by the events' own stamps, so a busy main thread can't stretch a tap
+  if (open && d.far < d.slop && (d.up ?? d.t) - d.t < 600) onOpen(bodies[d.i].item);
 };
-canvas.addEventListener('pointerup', () => release(true), { signal });
+canvas.addEventListener('pointerup', e => {
+  if (drag) { drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); drag.up = e.timeStamp; }
+  release(true);
+}, { signal });
 canvas.addEventListener('pointercancel', () => release(false), { signal });
 
 // Pieces tucked behind the card sit in its shade: a little dimmer and less
@@ -826,7 +845,7 @@ function shade(g) {
   });
   const ro = new ResizeObserver(() => layout());
   ro.observe(host); signal.addEventListener('abort', () => ro.disconnect());
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '120px' });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) label.classList.remove('on'); }, { rootMargin: '120px' });
   io.observe(host); signal.addEventListener('abort', () => io.disconnect());
 
   const markSettled = () => {

@@ -202,6 +202,98 @@ async function main() {
     assert(a >= 0.85 && 0.299 * r + 0.587 * g + 0.114 * b < 60, `label background is rgba(${r},${g},${b},${a.toFixed(2)})`);
   });
 
+  // Tabbing to a piece's hidden link on a phone (short screen, as in Safari
+  // with its bars) keeps that piece on screen.
+  await check('keyboard focus keeps the piece on screen @390x664', async () => {
+    const { page } = await open(390, 664);
+    await settle(page);
+    let found = false;
+    for (let i = 0; i < 80 && !found; i++) {
+      await page.keyboard.press('Tab');
+      found = await page.evaluate(() => (document.activeElement?.textContent || '').startsWith('Creative Operations & Marketing Bench'));
+    }
+    assert(found, 'never reached the Marketing Bench link (Creative Operations & Marketing Bench)');
+    await page.waitForTimeout(600);
+    const key = await page.getAttribute(HOST, 'data-hover');
+    assert(key, 'no piece highlighted');
+    const r = (await rects(page))[key];
+    const c = await page.$eval(HOST, (el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width }; });
+    const k = c.w / FRAME.w;
+    const cy = c.y + (r.y + r.h / 2 - FRAME.y0) * k;
+    assert(cy > 0 && cy < 664, `${key} centre at ${Math.round(cy)}px, off a 664px screen`);
+  });
+
+  // With the still poster in place of the live pile, a focused piece link
+  // must be visible (WCAG 2.4.7), not a clipped 1px tab stop.
+  await check('poster mode shows a focused piece link', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+        return /webgl/.test(type) ? null : get.call(this, type, ...a);
+      };
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await page.waitForTimeout(1500);
+    let found = false;
+    for (let i = 0; i < 80 && !found; i++) {
+      await page.keyboard.press('Tab');
+      found = await page.evaluate(() => (document.activeElement?.textContent || '').startsWith('Special Forces Trust'));
+    }
+    assert(found, 'never reached the Special Forces Trust link');
+    const b = await page.evaluate(() => {
+      const el = document.activeElement, r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height, x: r.x, y: r.y, clip: getComputedStyle(el).clipPath + ' ' + getComputedStyle(el).clip };
+    });
+    assert(b.w > 40 && b.h > 16, `focused link is ${Math.round(b.w)}x${Math.round(b.h)} (${b.clip})`);
+    assert(b.x >= 0 && b.y >= 0 && b.x + b.w <= 1440 && b.y + b.h <= 900, `focused link off screen at ${Math.round(b.x)},${Math.round(b.y)}`);
+  });
+
+  await check('label hides when its piece scrolls away', async () => {
+    const { page } = await open(1440, 900);
+    await settle(page);
+    await page.$$eval('#top nav[aria-label] a', (as) => as.find((a) => a.textContent.startsWith('Special Forces Trust')).focus());
+    await page.waitForFunction((sel) => document.querySelector(sel)?.classList.contains('on'), LABEL, { timeout: 2000 });
+    await page.evaluate(() => window.scrollTo(0, 1600));
+    await page.waitForTimeout(800);
+    const l = await page.$eval(LABEL, (el) => ({ on: el.classList.contains('on'), op: getComputedStyle(el).opacity }));
+    assert(!l.on && l.op === '0', `label still showing after scrolling away (on=${l.on}, opacity ${l.op})`);
+  });
+
+  // If the browser drops the WebGL context (phones do this to background
+  // tabs), the still poster comes back instead of an empty stage.
+  await check('poster returns when WebGL is lost', async () => {
+    const { page } = await open(1440, 900);
+    await settle(page);
+    await page.waitForTimeout(800);
+    const before = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img.parentElement).opacity);
+    assert(before === '0', `poster not hidden while live (${before})`);
+    await page.evaluate(() => {
+      const cv = document.querySelector('#top canvas');
+      const gl = cv.getContext('webgl2') || cv.getContext('webgl');
+      gl.getExtension('WEBGL_lose_context').loseContext();
+    });
+    await page.waitForTimeout(1000);
+    const after = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img.parentElement).opacity);
+    assert(after === '1', `poster opacity ${after} after context loss`);
+  });
+
+  // The pieces' outlines (data-rects) are for these checks only: measuring
+  // every vertex is too costly to run for visitors.
+  await check('piece outlines are measured only under automation', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await settle(page);
+    assert((await page.getAttribute(HOST, 'data-rects')) === null, 'data-rects written for a visitor');
+  });
+
   await check('reduced motion is settled at once', async () => {
     const { ctx, page } = await open(1440, 900, { reducedMotion: 'reduce' });
     // Settled in the same moment the scene is ready: no entrance to wait out.
@@ -373,9 +465,54 @@ async function main() {
     assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
   });
 
-  // The spec: "Carelon" is Seafoam with Chalk text. Counts Chalk-bright
-  // pixels inside the tag; Carbon lettering leaves almost none.
-  await check('carelon tag has chalk lettering', async () => {
+  // Real fingers wobble a few pixels during a tap; that is still a tap. A
+  // touch that travels is a drag and must not open anything.
+  // Each event carries a timestamp 16 ms after the last, as a real finger's
+  // would; the headless renderer is too slow to deliver them in real time.
+  const touchPath = async (ctx, page, pt, path) => {
+    const cdp = await ctx.newCDPSession(page);
+    const tp = (x, y) => [{ x: Math.round(x), y: Math.round(y), id: 1 }];
+    let ts = Date.now() / 1000;
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp: (ts += 0.016) });
+    await send('touchStart', tp(pt.x, pt.y));
+    for (const [dx, dy] of path) await send('touchMove', tp(pt.x + dx, pt.y + dy));
+    await send('touchEnd', []);
+  };
+  for (const path of [[[2, 1], [4, 1], [2, 2], [3, 0]], [[3, 2], [5, 3]]]) {
+    await check(`touch tap with finger jitter opens case study ${JSON.stringify(path)}`, async () => {
+      const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      await settle(page);
+      const pt = await pointOn(page, 'carelon');
+      await page.mouse.move(5, 5);
+      await touchPath(ctx, page, pt, path);
+      await page.waitForURL(/\/work\/beacon-carelon-transformation$/, { timeout: 3000 });
+    });
+  }
+
+  await check('touch held 800 ms does not open', async () => {
+    const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await settle(page);
+    const pt = await pointOn(page, 'carelon');
+    await page.mouse.move(5, 5);
+    await touchPath(ctx, page, pt, Array.from({ length: 50 }, () => [0, 0]));
+    await page.waitForTimeout(1500);
+    assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
+  });
+
+  await check('touch drag does not open', async () => {
+    const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await settle(page);
+    const pt = await pointOn(page, 'carelon');
+    await page.mouse.move(5, 5);
+    await touchPath(ctx, page, pt, Array.from({ length: 10 }, (_, i) => [(i + 1) * 5, i % 2]));
+    await page.waitForTimeout(1500);
+    assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
+  });
+
+  // The spec's call after review: the Carelon tag is Seafoam with Carbon
+  // lettering (AA). Counts dark pixels inside the tag; Chalk lettering leaves
+  // almost none.
+  await check('carelon tag has carbon lettering', async () => {
     const { page } = await open(1440, 900, { reducedMotion: 'reduce' });
     await settle(page);
     await page.waitForTimeout(400);
@@ -402,11 +539,16 @@ async function main() {
       const x = cv.getContext('2d');
       x.drawImage(img, 0, 0);
       const d = x.getImageData(0, 0, cv.width, cv.height).data;
-      let n = 0, all = 0;
-      for (let i = 0; i < d.length; i += 4, all++) if (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] > 185) n++;
-      return n / all;
+      let dark = 0, bright = 0, all = 0;
+      for (let i = 0; i < d.length; i += 4, all++) {
+        const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (l < 75) dark++;
+        if (l > 185) bright++;
+      }
+      return { dark: dark / all, bright: bright / all };
     }, png);
-    assert(bright > 0.04, `only ${(bright * 100).toFixed(1)}% of the tag is Chalk-bright`);
+    assert(bright.dark > 0.04, `only ${(bright.dark * 100).toFixed(1)}% of the tag is Carbon-dark`);
+    assert(bright.bright < 0.01, `${(bright.bright * 100).toFixed(1)}% of the tag is Chalk-bright`);
   });
 
   /* ---------- home title and descriptions (Task 4) ---------- */

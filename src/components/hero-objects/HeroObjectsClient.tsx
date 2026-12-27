@@ -21,7 +21,7 @@ export type HeroItem = {
  * piece (stage.mjs); the canvas bleeds 8% past it on every side so pieces can
  * hang over its edge, and the section clips that bleed.
  *
- * A still of the pile (public/hero/poster-v1.webp, made by
+ * A still of the pile (public/hero/poster-v2.webp, made by
  * scripts/hero-poster.cjs) shows from first paint and stays when there is no
  * WebGL or the visitor has Save-Data on; the live scene (scene.js, loaded
  * after first paint) replaces it once it reports ready.
@@ -69,6 +69,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
           if (href) routerRef.current.push(href);
         },
         onReady: () => !cancelled && setLive(true),
+        onLost: () => !cancelled && setLive(false),
       });
     })().catch(() => {});
     return () => {
@@ -79,6 +80,11 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   const focusPiece = (i: number) =>
     host.current?.dispatchEvent(new CustomEvent("hero:focus", { detail: i }));
+
+  // The focused piece link when the still poster stands in for the live pile:
+  // undoes sr-only and sets it on the same Carbon plate as the label.
+  const chip =
+    "focus:left-3 focus:top-3 focus:z-20 focus:m-0 focus:h-auto focus:w-auto focus:overflow-visible focus:[clip:auto] focus:whitespace-nowrap focus:rounded-lg focus:border focus:border-line focus:bg-carbon/95 focus:px-3.5 focus:py-2.5 focus:font-display focus:text-lg focus:text-chalk";
 
   const btn =
     "inline-block whitespace-nowrap rounded-full px-[22px] py-[15px] font-ui text-[15.5px] font-medium leading-none tracking-[0.005em] max-[420px]:px-[18px] min-[960px]:max-[1180px]:px-4 min-[960px]:max-[1180px]:py-[13px] min-[960px]:max-[1180px]:text-[14.5px]";
@@ -132,7 +138,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
           >
             <Image
               data-poster-img
-              src="/hero/poster-v1.webp"
+              src="/hero/poster-v2.webp"
               alt=""
               fill
               priority
@@ -143,6 +149,27 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
             ref={host}
             className="absolute inset-[-8cqw] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:touch-pan-y"
           />
+
+          {/* A hidden link per piece. They sit at the stage's top-left so that
+              tabbing to one keeps the pile on screen. With the live pile, focus
+              lifts the piece and labels it; with the still poster, the focused
+              link itself shows, as a chip. */}
+          <nav aria-label="Pieces in the hero" className="absolute left-0 top-0">
+            <ul>
+              {items.map((it, i) => (
+                <li key={it.key}>
+                  <Link
+                    href={it.href}
+                    onFocus={() => focusPiece(i)}
+                    onBlur={() => focusPiece(-1)}
+                    className={`sr-only ${live ? "" : chip}`}
+                  >
+                    {it.name}, {it.meta}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
 
@@ -158,21 +185,6 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
         <span className="t-label-sm mt-1 block text-chalk/75" />
       </div>
 
-      <nav aria-label="Pieces in the hero" className="sr-only">
-        <ul>
-          {items.map((it, i) => (
-            <li key={it.key}>
-              <Link
-                href={it.href}
-                onFocus={() => focusPiece(i)}
-                onBlur={() => focusPiece(-1)}
-              >
-                {it.name}, {it.meta}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </section>
   );
 }
