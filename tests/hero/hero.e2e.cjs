@@ -227,6 +227,21 @@ async function main() {
     assert(t === HEADLINE, `h1 reads "${t}"`);
   });
 
+  // Owner: the line under the headline and its buttons are set in a sans
+  // serif (Geist); the headline stays in Newsreader.
+  await check('hero line and buttons are sans, headline serif', async () => {
+    const { page } = await open(1440, 900);
+    await page.waitForLoadState('load');
+    const f = await page.evaluate(() => {
+      const ff = (el) => getComputedStyle(el).fontFamily;
+      const copy = document.querySelector('[data-copy]');
+      return { h1: ff(copy.querySelector('h1')), p: ff(copy.querySelector('p')), btns: [...copy.querySelectorAll('a')].map(ff) };
+    });
+    assert(/Newsreader/i.test(f.h1), `headline is ${f.h1}`);
+    assert(/Geist/i.test(f.p) && !/Newsreader/i.test(f.p.split(',')[0]), `line is ${f.p}`);
+    assert(f.btns.length === 2 && f.btns.every((b) => /Geist/i.test(b.split(',')[0])), `buttons are ${f.btns.join(' | ')}`);
+  });
+
   await check('buttons on first screen @390x844', async () => {
     const { page } = await open(390, 844);
     await page.waitForLoadState('load');
@@ -234,6 +249,7 @@ async function main() {
       const b = await page.getByRole('link', { name, exact: true }).first().boundingBox();
       assert(b, `${name} missing`);
       assert(b.y + b.height <= 844, `${name} ends at ${Math.round(b.y + b.height)}px`);
+      assert(b.height >= 44, `${name} is ${b.height}px tall (touch target 44)`);
     }
   });
 

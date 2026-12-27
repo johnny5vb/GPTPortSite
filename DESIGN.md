@@ -81,6 +81,14 @@ typography:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "10px"
     letterSpacing: "0.18em"
+  hero-line:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "clamp(16px, 1.25vw, 18px)"
+    lineHeight: 1.6
+  hero-button:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
 rounded:
   md: "6px"
   lg: "8px"
@@ -138,7 +146,7 @@ The ground is warm Chalk, a tactile editorial paper rather than stark white. Car
 The voice is quiet authority: confident, senior, direct. Rejected looks, all confirmed by the owner, include drifting or busy hero motion, color washes behind the work, composites made of mixed screenshots, before-and-after staged with boxed cards, drop shadows and arrows, and generated imagery standing in for a real event.
 
 **Key Characteristics:**
-- One serif family (Newsreader) for display and text, told apart by its optical-size axis, plus JetBrains Mono for labels.
+- One serif family (Newsreader) for display and text, told apart by its optical-size axis, plus JetBrains Mono for labels. The home hero's supporting line and its two buttons are the one place a sans (Geist) appears, chosen by the owner.
 - Headlines carry emphasis by tone, not hue: a dimmed setup clause before a full-strength payoff. The home hero is one line of thought set whole in Chalk on Carbon.
 - Chalk ground, Carbon structure, Seafoam signature, Vermilion as a single rare accent.
 - The work shown on neutral plates, never on a color wash.
@@ -180,6 +188,8 @@ Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`,
 **Display and Body Font:** Newsreader (fallback Georgia, serif), one family with an optical-size axis: `opsz` 60 for display, tight and high-contrast, and `opsz` 14 for text, with open apertures and sturdier strokes. Headlines take emphasis by tone within one color: in a two-part headline the setup clause is wrapped in `.hl-lead` (Bone white at 48%, mixed from `--color-bone` so it holds on the light bands too) and the payoff stays full strength; short headings sit flat. `.font-display-wonk` (Newsreader's true italic) survives only for a few decorative moments in retired and `/lab` components and is not a headline treatment.
 
 **Label Font:** JetBrains Mono (fallback ui-monospace), uppercase and tracked, for labels, dates, stats, chips and button text. This is settled house style, not a template habit.
+
+**Interface Sans:** Geist (`font-ui`, fallback system-ui), for the home hero's supporting line (16 to 18px, 1.6) and its two buttons (15px, 500, sentence case). `font-sans` stays Newsreader: it is the body face.
 
 ### Hierarchy
 - **Hero** (500, clamp 38px to 76px at 4.6vw, 1.04, -0.01em, at most 9.5em wide): the home page headline only.

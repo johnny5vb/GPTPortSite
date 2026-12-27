@@ -80,6 +80,9 @@
   --font-display: var(--font-newsreader);
   --font-sans: var(--font-newsreader);
   --font-mono: var(--font-jetbrains);
+  /* `font-ui`: Geist, for interface copy beside display type (the home hero's
+     line and buttons). `font-sans` stays Newsreader: it is the body face. */
+  --font-ui: var(--font-geist);
 }
 
 @layer base {

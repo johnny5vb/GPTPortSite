@@ -81,7 +81,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
     host.current?.dispatchEvent(new CustomEvent("hero:focus", { detail: i }));
 
   const btn =
-    "inline-block whitespace-nowrap rounded-full px-[22px] py-[15px] font-display text-[17px] leading-none max-[420px]:px-[18px] max-[420px]:py-[13px] max-[420px]:text-[16px] min-[960px]:max-[1180px]:px-4 min-[960px]:max-[1180px]:py-[13px] min-[960px]:max-[1180px]:text-[15px]";
+    "inline-block whitespace-nowrap rounded-full px-[22px] py-[15px] font-ui text-[15px] font-medium leading-none tracking-[-0.005em] max-[420px]:px-[18px] min-[960px]:max-[1180px]:px-4 min-[960px]:max-[1180px]:py-[13px] min-[960px]:max-[1180px]:text-[14px]";
 
   return (
     <section id="top" className="section-dark relative overflow-hidden bg-carbon">
@@ -102,7 +102,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
               The idea, the design and the system behind it
             </motion.span>
           </h1>
-          <p className="mb-[1.5em] max-w-[24em] font-display text-[clamp(17px,1.45vw,21px)] leading-[1.5] text-bone/80">
+          <p className="mb-[1.6em] max-w-[27em] text-pretty font-ui text-[clamp(16px,1.25vw,18px)] leading-[1.6] text-bone/80">
             Work that holds up, from logo to launch. I&rsquo;m John Carman, a
             creative director and designer in Virginia Beach making brand
             identities, campaigns, websites and the systems behind them.
