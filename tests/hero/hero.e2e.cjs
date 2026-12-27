@@ -294,6 +294,23 @@ async function main() {
     assert((await page.getAttribute(HOST, 'data-rects')) === null, 'data-rects written for a visitor');
   });
 
+  // On a slow phone the first frame's timestamp can predate the moment the
+  // scene finished building. The clock must not run backwards: the card
+  // once drew huge and upside down, then shrank to a dot, then grew back.
+  await check('card never flips when the first frame is stamped early', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => raf((ts) => cb(ts - 1500));
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await settle(page);
+    const min = Number(await page.getAttribute(HOST, 'data-card-min'));
+    assert(min >= 0.9, `card scale factor fell to ${min.toFixed(2)}`);
+  });
+
   await check('reduced motion is settled at once', async () => {
     const { ctx, page } = await open(1440, 900, { reducedMotion: 'reduce' });
     // Settled in the same moment the scene is ready: no entrance to wait out.

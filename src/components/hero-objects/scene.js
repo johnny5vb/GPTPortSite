@@ -527,7 +527,7 @@ const bodies = [];
 // canvas is normally cut to the frame's shape, so it fills it exactly).
 const view = { hw: 1, hh: 1, camZ: CAM_Z, cw: 1, ch: 1 };
 const CARD_ROT = -CARD.rot * Math.PI / 180;
-let card = null, cardSize = 1;
+let card = null, cardSize = 1, cardMin = Infinity;
 const tags = [];
 const _v = new V3(), _q = new THREE.Quaternion(), _qz = new THREE.Quaternion(), _e = new THREE.Euler(), Z_AXIS = new V3(0, 0, 1);
 
@@ -685,7 +685,11 @@ function sync(t, dt) {
     tg.g.position.set(tg.home.x + b.p.x - b.home.x, tg.home.y + b.p.y - b.home.y, tg.home.z + b.p.z - b.home.z);
     tg.g.scale.setScalar(tg.size);
   }
-  if (card) card.scale.setScalar(cardSize * (still ? 1 : 0.94 + 0.06 * easeOut(Math.min(1, clock / 0.4))));
+  if (card) {
+    const f = still ? 1 : 0.94 + 0.06 * easeOut(Math.min(1, clock / 0.4));
+    card.scale.setScalar(cardSize * f);
+    if (forChecks && f < cardMin) { cardMin = f; host.dataset.cardMin = f.toFixed(3); }
+  }
 }
 
 /* ---------- interaction ---------- */
@@ -863,7 +867,9 @@ function shade(g) {
   let acc = 0, prev = performance.now(), drawn = false;
   const frame = now => {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    // never backwards: a frame stamped before the scene finished building
+    // (slow phones) would otherwise start the clock negative
+    const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000)); prev = now;
     if (!visible || document.hidden) return;
     // the entrance clock only runs while the hero is on screen
     clock += dt;
