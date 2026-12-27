@@ -24,9 +24,9 @@ export type HeroItem = {
  * First paint shows the portrait card alone (public/hero/poster-card-v1.webp,
  * made by scripts/hero-poster.cjs), so the pieces can arrive around it: the
  * live scene (scene.js, loaded after first paint) fades in over the card and
- * flies them in. When the scene can't run (no WebGL, Save-Data, a lost GL
- * context) or hasn't arrived after 4 s, a still of the whole pile
- * (poster-v2.webp) closes in on the card instead; a scene that arrives after
+ * drops them in from above. When the scene can't run (no WebGL, Save-Data, a
+ * lost GL context) or hasn't arrived after 4 s, a still of the whole pile
+ * (poster-v2.webp) is revealed top down instead; a scene that arrives after
  * that takes over already settled. Reduced motion turns both into fades.
  */
 export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
@@ -108,7 +108,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
     "focus:left-3 focus:top-3 focus:z-20 focus:m-0 focus:h-auto focus:w-auto focus:overflow-visible focus:[clip:auto] focus:whitespace-nowrap focus:rounded-lg focus:border focus:border-line focus:bg-carbon/95 focus:px-3.5 focus:py-2.5 focus:font-display focus:text-lg focus:text-chalk";
 
   const btn =
-    "inline-block whitespace-nowrap rounded-full px-[22px] py-[15px] font-ui text-[15.5px] font-medium leading-none tracking-[0.005em] max-[420px]:px-[18px] min-[960px]:max-[1180px]:px-4 min-[960px]:max-[1180px]:py-[13px] min-[960px]:max-[1180px]:text-[14.5px]";
+    "inline-block whitespace-nowrap rounded-full px-[22px] py-[15px] font-sans text-[16.5px] font-medium leading-none max-[420px]:px-[18px] min-[960px]:max-[1180px]:px-4 min-[960px]:max-[1180px]:py-[13px] min-[960px]:max-[1180px]:text-[15.5px]";
 
   return (
     <section id="top" className="section-dark relative overflow-hidden bg-carbon">

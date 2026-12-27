@@ -74,7 +74,7 @@ claims. The flagship leadership case studies are scaffolded this way.
 | Language | TypeScript |
 | Styling | Tailwind v4 (CSS-first, `@theme` block in `globals.css` — there is no `tailwind.config.js`) |
 | Motion | framer-motion |
-| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44; Instrument Sans came back only for the two home hero buttons (`font-ui`). |
+| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44; Instrument Sans briefly came back for the two home hero buttons and is retired again: the hero is Newsreader throughout. |
 | Hosting | Netlify (`@netlify/plugin-nextjs`) |
 | Registrar / DNS | WordPress.com (domain `carmancreative.com`) |
 
@@ -173,9 +173,9 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
   (See the work / Download résumé) beside a stage where his portrait card
   (`card.js`) sits in a pile of 3D client pieces in fixed slots
   (`stage.mjs`), some tucked behind the card. First paint is the card
-  alone (`/hero/poster-card-v1.webp`); the scene fades in over it and flies
-  the pieces in from beyond the edges. A still of the whole pile
-  (`/hero/poster-v2.webp`) stands in, closing in on the card, without WebGL,
+  alone (`/hero/poster-card-v1.webp`); the scene fades in over it and the
+  pieces drop in from above the stage, bounce and settle. A still of the
+  whole pile (`/hero/poster-v2.webp`) stands in, revealed top down, without WebGL,
   with Save-Data on, if WebGL is lost, or if the scene isn't ready in 4 s.
   Reduced motion: the pieces fade in, no movement. Both stills come from
   `scripts/hero-poster.cjs`; regenerate them after visual changes and bump
@@ -2620,3 +2620,15 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     phone the entrance clock could start negative and flash the card huge
     and upside down; and the canvas now draws at a 3x phone's full density
     (1.5x on 1x screens) so the live card's lettering matches the still.
+43. **The hero pieces drop in from the top again, and the buttons match.**
+    At the owner's request the entrance is a drop, as on the earlier chain
+    hero: each piece falls from above the stage straight onto its slot,
+    lands with a bounce and a knock askew, and settles (about 2 s in all, on
+    phones and desktops alike). The earlier hero's loose spring isn't reused:
+    it overshot by about half the fall, which on this layout would sink the
+    lower pieces out of the stage; these bounce up off their slot instead.
+    While pieces fall, the canvas's top band fades to clear so they slide
+    out from under the nav rather than appearing sliced at its edge. The
+    still pile's fallback reveal now runs top down to match. The two hero
+    buttons are Newsreader like the rest of the hero; Instrument Sans is
+    retired again and no longer loaded.

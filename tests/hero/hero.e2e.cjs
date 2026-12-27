@@ -340,25 +340,46 @@ async function main() {
     assert(/poster-card/.test(decodeURIComponent(src)), `first paint poster is ${src}`);
   });
 
-  // Each piece waits out of sight, then flies in from well away from its slot
-  // (about 120px on screen, whatever the stage's size), measured at the moment
-  // it starts moving: a resize or layout pass must not put it back early.
-  const enters = async (page, least) => {
+  // Each piece waits out of sight, then drops in from above the stage's top
+  // edge, straight down onto its slot, bounces and settles. Measured at the
+  // moment it starts falling: a resize or layout pass must not put it back.
+  const drops = async (page) => {
     await page.waitForSelector('#top [data-ready="1"]', { state: 'attached', timeout: 30000 });
     const r = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
     assert(r.pieces > 0 && r.hidden === r.pieces, `${r.hidden} of ${r.pieces} pieces hidden before entering`);
     await settle(page);
     const e = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
     assert(e.entered === e.pieces, `${e.entered} of ${e.pieces} pieces entered`);
-    assert(e.minOffset >= least, `nearest piece started ${e.minOffset} stage units from its slot`);
+    assert(e.aboveTop === e.pieces, `${e.aboveTop} of ${e.pieces} pieces started above the stage`);
+    assert(e.maxSide <= 1, `a piece started ${e.maxSide} stage units to the side of its slot`);
+    assert(e.bounced === e.pieces, `${e.bounced} of ${e.pieces} pieces bounced`);
   };
-  await check('pieces enter from out of place @390x844', async () => {
+  await check('pieces drop in from the top and bounce @390x844', async () => {
     const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
-    await enters(page, 200);
+    await drops(page);
   });
-  await check('pieces enter from out of place @1440x900', async () => {
+  await check('pieces drop in from the top and bounce @1440x900', async () => {
     const { page } = await open(1440, 900);
-    await enters(page, 100);
+    await drops(page);
+  });
+  // The canvas starts just under the top of the window, above the nav's lower
+  // edge: while pieces fall, its top band fades to clear, so nothing appears
+  // sliced off at the edge or lands on the nav. The fade lifts afterwards.
+  const softEdge = async (page) => {
+    await page.waitForSelector('#top [data-ready="1"]', { state: 'attached', timeout: 30000 });
+    const during = await page.evaluate(() => getComputedStyle(document.querySelector('#top [data-live-layer] canvas')).maskImage);
+    assert(/linear-gradient/.test(during) && /64px/.test(during), `canvas mask while pieces fall: ${during}`);
+    await settle(page);
+    const after = await page.evaluate(() => getComputedStyle(document.querySelector('#top [data-live-layer] canvas')).maskImage);
+    assert(after === 'none', `canvas mask after settling: ${after}`);
+  };
+  await check('falling pieces fade in under the nav, not sliced at the canvas edge @1440x900', async () => {
+    const { page } = await open(1440, 900);
+    await softEdge(page);
+  });
+  await check('falling pieces fade in under the nav @390x844', async () => {
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await softEdge(page);
   });
 
   // The live pile fades in over the card poster rather than cutting in.
@@ -396,14 +417,14 @@ async function main() {
       return /webgl/.test(type) ? null : get.call(this, type, ...a);
     };
   };
-  await check('without WebGL the pile picture gathers in', async () => {
+  await check('without WebGL the pile picture drops in', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     contexts.push(ctx);
     await ctx.addInitScript(noWebGL);
     const page = await ctx.newPage();
     await page.goto(BASE + '/');
     const a = await pileAnim(page);
-    assert(a.name === 'hero-gather' && parseFloat(a.dur) >= 0.5, `pile picture animation ${a.name} ${a.dur}`);
+    assert(a.name === 'hero-drop' && parseFloat(a.dur) >= 0.5, `pile picture animation ${a.name} ${a.dur}`);
   });
   await check('reduced motion without WebGL: the pile picture fades in', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -417,14 +438,14 @@ async function main() {
 
   // A scene that takes too long: the picture gathers in first, and when the
   // live pile arrives it takes over settled, with no second entrance.
-  await check('slow scene: the picture gathers in, then the live pile takes over', async () => {
+  await check('slow scene: the picture drops in, then the live pile takes over', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     contexts.push(ctx);
     await ctx.route('**/hero/logos-v1.json', async (r) => { await new Promise((res) => setTimeout(res, 5500)); await r.continue(); });
     const page = await ctx.newPage();
     await page.goto(BASE + '/');
     const a = await pileAnim(page);
-    assert(a.name === 'hero-gather', `pile picture animation ${a.name}`);
+    assert(a.name === 'hero-drop', `pile picture animation ${a.name}`);
     await settle(page);
     const lag = await page.$eval(HOST, (el) => Number(el.dataset.settledAt) - Number(el.dataset.readyAt));
     assert(lag <= 100, `live pile replayed its entrance (${lag} ms to settle)`);
@@ -496,7 +517,7 @@ async function main() {
 
   // Owner: the headline and the line under it are Newsreader; the two buttons
   // are set in a sans (Instrument Sans, picked from three).
-  await check('hero headline and line serif, buttons sans', async () => {
+  await check('hero headline, line and buttons all Newsreader', async () => {
     const { page } = await open(1440, 900);
     await page.waitForLoadState('load');
     const f = await page.evaluate(() => {
@@ -506,7 +527,9 @@ async function main() {
     });
     assert(/Newsreader/i.test(f.h1), `headline is ${f.h1}`);
     assert(/Newsreader/i.test(f.p.split(',')[0]), `line is ${f.p}`);
-    assert(f.btns.length === 2 && f.btns.every((b) => /Instrument Sans/i.test(b.split(',')[0])), `buttons are ${f.btns.join(' | ')}`);
+    assert(f.btns.length === 2 && f.btns.every((b) => /Newsreader/i.test(b.split(',')[0])), `buttons are ${f.btns.join(' | ')}`);
+    const extra = await page.evaluate(() => [...document.fonts].map((x) => x.family).filter((x) => /Instrument/i.test(x)));
+    assert(extra.length === 0, `still loading ${extra.join(', ')}`);
   });
 
   await check('buttons on first screen @390x844', async () => {

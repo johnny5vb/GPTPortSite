@@ -80,9 +80,6 @@
   --font-display: var(--font-newsreader);
   --font-sans: var(--font-newsreader);
   --font-mono: var(--font-jetbrains);
-  /* `font-ui`: Instrument Sans, for interface copy beside display type (the home hero's
-     buttons). `font-sans` stays Newsreader: it is the body face. */
-  --font-ui: var(--font-instrument);
 }
 
 @layer base {
@@ -382,12 +379,25 @@
   }
 
   /* Home hero: the still of the whole pile, when it stands in for the live
-     scene, closes in on the portrait card from the outside. The card under it
-     is the same picture, so only the pieces appear to arrive. */
+     scene, is revealed from the top down, as the live pieces drop in. The card
+     under it is the same picture, so only the pieces appear to arrive. */
   .hero-pile {
-    -webkit-mask-image: radial-gradient(circle farthest-corner at 50.5% 43.7%, transparent var(--hero-gather), #000 calc(var(--hero-gather) + 22%));
-    mask-image: radial-gradient(circle farthest-corner at 50.5% 43.7%, transparent var(--hero-gather), #000 calc(var(--hero-gather) + 22%));
-    animation: hero-gather 1.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+    -webkit-mask-image: linear-gradient(to bottom, #000 var(--hero-drop), transparent calc(var(--hero-drop) + 22%));
+    mask-image: linear-gradient(to bottom, #000 var(--hero-drop), transparent calc(var(--hero-drop) + 22%));
+    animation: hero-drop 1.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+  /* While the live pieces drop in, the canvas's top 64px fades to clear: the
+     canvas starts just under the top of the window, above the nav's lower
+     edge, so pieces slide out from under the nav rather than appearing sliced
+     at the canvas edge. The fade lifts once the last piece is below it. */
+  [data-drop] > canvas {
+    --drop-edge: 64px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--drop-edge));
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--drop-edge));
+    transition: --drop-edge 0.4s ease-out;
+  }
+  [data-drop="out"] > canvas {
+    --drop-edge: 0px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -413,23 +423,28 @@
   }
 }
 
-/* The hero pile's arrivals (see .hero-pile). --hero-gather is how far in from
-   the corners the still pile is still hidden; at rest, nothing is. */
-@property --hero-gather {
+/* The hero pile's arrivals (see .hero-pile). --hero-drop is how far down the
+   still pile is shown so far; at rest, all of it is. */
+@property --drop-edge {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hero-drop {
   syntax: "<percentage>";
   inherits: false;
-  initial-value: -22%;
+  initial-value: 100%;
 }
-@keyframes hero-gather {
+@keyframes hero-drop {
   from {
-    --hero-gather: 100%;
+    --hero-drop: -22%;
     opacity: 0;
   }
-  30% {
+  20% {
     opacity: 1;
   }
   to {
-    --hero-gather: -22%;
+    --hero-drop: 100%;
     opacity: 1;
   }
 }
