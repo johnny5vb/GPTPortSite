@@ -102,7 +102,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
               The idea, the design and the system behind it
             </motion.span>
           </h1>
-          <p className="mb-[1.6em] max-w-[27em] text-pretty font-ui text-[clamp(16px,1.25vw,18px)] leading-[1.55] text-bone/80">
+          <p className="mb-[1.5em] max-w-[24em] text-pretty font-display text-[clamp(17px,1.45vw,21px)] leading-[1.5] text-bone/80">
             Work that holds up, from logo to launch. I&rsquo;m John Carman, a
             creative director and designer in Virginia Beach making brand
             identities, campaigns, websites and the systems behind them.

@@ -19,7 +19,7 @@ const newsreader = Newsreader({
 });
 
 // A sans for interface copy that sits beside display type: the home hero's
-// supporting line and buttons. Body text stays in Newsreader.
+// buttons. Body text, including the hero's line, stays in Newsreader.
 const instrument = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-instrument",

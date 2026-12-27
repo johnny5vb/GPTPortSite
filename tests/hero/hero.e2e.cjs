@@ -266,9 +266,9 @@ async function main() {
     assert(t === HEADLINE, `h1 reads "${t}"`);
   });
 
-  // Owner: the line under the headline and its buttons are set in a sans
-  // serif (Instrument Sans, picked from three); the headline stays in Newsreader.
-  await check('hero line and buttons are sans, headline serif', async () => {
+  // Owner: the headline and the line under it are Newsreader; the two buttons
+  // are set in a sans (Instrument Sans, picked from three).
+  await check('hero headline and line serif, buttons sans', async () => {
     const { page } = await open(1440, 900);
     await page.waitForLoadState('load');
     const f = await page.evaluate(() => {
@@ -277,7 +277,7 @@ async function main() {
       return { h1: ff(copy.querySelector('h1')), p: ff(copy.querySelector('p')), btns: [...copy.querySelectorAll('a')].map(ff) };
     });
     assert(/Newsreader/i.test(f.h1), `headline is ${f.h1}`);
-    assert(/Instrument Sans/i.test(f.p.split(',')[0]), `line is ${f.p}`);
+    assert(/Newsreader/i.test(f.p.split(',')[0]), `line is ${f.p}`);
     assert(f.btns.length === 2 && f.btns.every((b) => /Instrument Sans/i.test(b.split(',')[0])), `buttons are ${f.btns.join(' | ')}`);
   });
 

@@ -74,7 +74,7 @@ claims. The flagship leadership case studies are scaffolded this way.
 | Language | TypeScript |
 | Styling | Tailwind v4 (CSS-first, `@theme` block in `globals.css` — there is no `tailwind.config.js`) |
 | Motion | framer-motion |
-| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44. |
+| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44; Instrument Sans came back only for the two home hero buttons (`font-ui`). |
 | Hosting | Netlify (`@netlify/plugin-nextjs`) |
 | Registrar / DNS | WordPress.com (domain `carmancreative.com`) |
 
@@ -2588,8 +2588,9 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     A poster image covers no WebGL and Save-Data. Home title is now "John
     Carman / Creative Director / Carman Creative", and the home, share-card
     and Person descriptions all read the same new line (`src/lib/seo.ts`).
-    The line under the headline and the two buttons are set in Instrument
-    Sans (`font-ui`), which the owner picked from three tuned options; everything else keeps Newsreader
+    The two hero buttons are set in Instrument Sans (`font-ui`), which the
+    owner picked from three tuned options; the line under the headline stays
+    Newsreader; everything else keeps Newsreader
     and JetBrains Mono, and the nav is unchanged from the live site.
     `HeroWordmark.tsx` was deleted. Design doc and plan:
     `docs/superpowers/specs/2026-12-27-hero-portrait-design.md`,
