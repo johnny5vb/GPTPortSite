@@ -172,10 +172,14 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
   the design and the system behind it", one line about John, and two buttons
   (See the work / Download résumé) beside a stage where his portrait card
   (`card.js`) sits in a pile of 3D client pieces in fixed slots
-  (`stage.mjs`), some tucked behind the card. A still of the pile
-  (`/hero/poster-v2.webp`, from `scripts/hero-poster.cjs`; regenerate it
-  after visual changes and bump the version) shows first, stays without
-  WebGL or with Save-Data on, and returns if WebGL is lost. The pieces'
+  (`stage.mjs`), some tucked behind the card. First paint is the card
+  alone (`/hero/poster-card-v1.webp`); the scene fades in over it and flies
+  the pieces in from beyond the edges. A still of the whole pile
+  (`/hero/poster-v2.webp`) stands in, closing in on the card, without WebGL,
+  with Save-Data on, if WebGL is lost, or if the scene isn't ready in 4 s.
+  Reduced motion: the pieces fade in, no movement. Both stills come from
+  `scripts/hero-poster.cjs`; regenerate them after visual changes and bump
+  the version. The pieces'
   outlines (`data-rects`) are written only under automation, for the
   checks. Checks: `npm run test:hero`
   (stage math) and `node tests/hero/hero.e2e.cjs` (browser, against
@@ -2598,3 +2602,21 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     `HeroWordmark.tsx` was deleted. Design doc and plan:
     `docs/superpowers/specs/2026-12-27-hero-portrait-design.md`,
     `docs/superpowers/plans/2026-12-27-hero-portrait.md`.
+41. Code-review fixes to the hero: a finger's tap may wobble up to 12px and
+    still open a case study; keyboard focus keeps the pile in view and shows
+    a chip when the still poster is up; the label hides when its piece
+    leaves the screen; the Carelon tag has Carbon lettering (AA); a lost
+    WebGL context brings the still back; piece outlines are measured only
+    for the checks.
+42. **The hero's entrance plays on every device.** It never had: a layout
+    pass that runs as soon as the scene starts put every waiting piece back
+    in its slot, so the pieces started where they end, and the still of the
+    finished pile hid the switch (the owner noticed it on a phone). Now
+    first paint is the card alone, the scene fades in over it and the
+    pieces fly in from beyond the edges (about 120px on screen, so a phone
+    sees it as clearly as a desktop). The still of the whole pile closes in
+    on the card when the scene can't run or is slow (over 4 s), and reduced
+    motion fades the pieces in without moving them. Also fixed: on a slow
+    phone the entrance clock could start negative and flash the card huge
+    and upside down; and the canvas now draws at a 3x phone's full density
+    (1.5x on 1x screens) so the live card's lettering matches the still.

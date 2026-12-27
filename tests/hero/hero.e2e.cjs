@@ -269,15 +269,15 @@ async function main() {
     await settle(page);
     await page.waitForTimeout(800);
     const before = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img.parentElement).opacity);
-    assert(before === '0', `poster not hidden while live (${before})`);
+    assert(before === '0', `card poster not hidden while live (${before})`);
     await page.evaluate(() => {
       const cv = document.querySelector('#top canvas');
       const gl = cv.getContext('webgl2') || cv.getContext('webgl');
       gl.getExtension('WEBGL_lose_context').loseContext();
     });
-    await page.waitForTimeout(1000);
-    const after = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img.parentElement).opacity);
-    assert(after === '1', `poster opacity ${after} after context loss`);
+    await page.waitForTimeout(4000);
+    const after = await page.$eval('[data-poster-pile]', (img) => getComputedStyle(img).opacity + '/' + getComputedStyle(img.parentElement).opacity).catch(() => 'missing');
+    assert(after === '1/1', `pile poster ${after} after context loss`);
   });
 
   // The pieces' outlines (data-rects) are for these checks only: measuring
@@ -297,7 +297,7 @@ async function main() {
   // On a slow phone the first frame's timestamp can predate the moment the
   // scene finished building. The clock must not run backwards: the card
   // once drew huge and upside down, then shrank to a dot, then grew back.
-  await check('card never flips when the first frame is stamped early', async () => {
+  await check('entrance clock never runs backwards when the first frame is stamped early', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     contexts.push(ctx);
     await ctx.addInitScript(() => {
@@ -307,8 +307,127 @@ async function main() {
     const page = await ctx.newPage();
     await page.goto(BASE + '/');
     await settle(page);
-    const min = Number(await page.getAttribute(HOST, 'data-card-min'));
-    assert(min >= 0.9, `card scale factor fell to ${min.toFixed(2)}`);
+    const raw = await page.getAttribute(HOST, 'data-clock-min');
+    assert(raw !== null, 'no clock reading');
+    assert(Number(raw) >= 0, `entrance clock fell to ${raw} s`);
+  });
+
+  /* ---------- an entrance on every device ---------- */
+  // The live card replaces the still card, so it must be as sharp: a phone's
+  // small canvas renders at the screen's full density (a 2x desktop's larger
+  // one stays at 2x, within the same pixel budget).
+  const density = async (w, h, dpr) => {
+    const { page } = await open(w, h, { deviceScaleFactor: dpr });
+    await settle(page);
+    return page.$eval('#top [data-live-layer] canvas', (c) => c.width / c.clientWidth);
+  };
+  await check('phone canvas renders at full density @390x844 3x', async () => {
+    const d = await density(390, 844, 3);
+    assert(Math.abs(d - 3) < 0.02, `canvas at ${d.toFixed(2)}x on a 3x screen`);
+  });
+  await check('1x screens draw at 1.5x for a sharp card @1440x900 1x', async () => {
+    const d = await density(1440, 900, 1);
+    assert(Math.abs(d - 1.5) < 0.02, `canvas at ${d.toFixed(2)}x on a 1x screen`);
+  });
+  await check('desktop canvas stays within budget @1440x900 2x', async () => {
+    const d = await density(1440, 900, 2);
+    assert(Math.abs(d - 2) < 0.02, `canvas at ${d.toFixed(2)}x on a 2x screen`);
+  });
+  // First paint is the portrait card alone, so the pieces can arrive.
+  await check('first paint shows the portrait card alone', async () => {
+    const { page } = await open(390, 844, { javaScriptEnabled: false });
+    const src = await page.$eval('[data-poster-img]', (img) => img.currentSrc || img.src);
+    assert(/poster-card/.test(decodeURIComponent(src)), `first paint poster is ${src}`);
+  });
+
+  // Each piece waits out of sight, then flies in from well away from its slot
+  // (about 120px on screen, whatever the stage's size), measured at the moment
+  // it starts moving: a resize or layout pass must not put it back early.
+  const enters = async (page, least) => {
+    await page.waitForSelector('#top [data-ready="1"]', { state: 'attached', timeout: 30000 });
+    const r = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
+    assert(r.pieces > 0 && r.hidden === r.pieces, `${r.hidden} of ${r.pieces} pieces hidden before entering`);
+    await settle(page);
+    const e = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
+    assert(e.entered === e.pieces, `${e.entered} of ${e.pieces} pieces entered`);
+    assert(e.minOffset >= least, `nearest piece started ${e.minOffset} stage units from its slot`);
+  };
+  await check('pieces enter from out of place @390x844', async () => {
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await enters(page, 200);
+  });
+  await check('pieces enter from out of place @1440x900', async () => {
+    const { page } = await open(1440, 900);
+    await enters(page, 100);
+  });
+
+  // The live pile fades in over the card poster rather than cutting in.
+  const LAYER = '#top [data-live-layer]';
+  const hostFades = async (opts) => {
+    const { page: still } = await open(1440, 900, { ...opts, javaScriptEnabled: false });
+    const t = await still.$eval(LAYER, (el) => ({ op: getComputedStyle(el).opacity, dur: getComputedStyle(el).transitionDuration, prop: getComputedStyle(el).transitionProperty }));
+    assert(t.op === '0', `live layer visible before it is ready (opacity ${t.op})`);
+    assert(/opacity|all/.test(t.prop) && parseFloat(t.dur) >= 0.3, `live layer transition ${t.prop} ${t.dur}`);
+    const { page } = await open(1440, 900, opts);
+    await settle(page);
+    await page.waitForTimeout(1000);
+    const op = await page.$eval(LAYER, (el) => getComputedStyle(el).opacity);
+    assert(op === '1', `live layer opacity ${op} once ready`);
+  };
+  await check('the live pile fades in over the card', () => hostFades({}));
+  await check('reduced motion: the pile still fades in', () => hostFades({ reducedMotion: 'reduce' }));
+
+  await check('without JavaScript the whole pile shows', async () => {
+    const { page } = await open(390, 844, { javaScriptEnabled: false });
+    const srcs = await page.$$eval('#top [data-stage] img', (imgs) => imgs.map((i) => decodeURIComponent(i.currentSrc || i.src)));
+    assert(srcs.some((s) => /poster-v2/.test(s)), `stage images: ${srcs.join(', ')}`);
+  });
+
+  // Without the live scene, the picture of the pile gathers onto the card.
+  const pileAnim = async (page) => {
+    await page.waitForSelector('[data-poster-pile]', { state: 'attached', timeout: 8000 });
+    // it animates once the picture has loaded
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-poster-pile]')).animationName !== 'none', null, { timeout: 8000 });
+    return page.$eval('[data-poster-pile]', (img) => ({ name: getComputedStyle(img).animationName, dur: getComputedStyle(img).animationDuration }));
+  };
+  const noWebGL = () => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+      return /webgl/.test(type) ? null : get.call(this, type, ...a);
+    };
+  };
+  await check('without WebGL the pile picture gathers in', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(noWebGL);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    const a = await pileAnim(page);
+    assert(a.name === 'hero-gather' && parseFloat(a.dur) >= 0.5, `pile picture animation ${a.name} ${a.dur}`);
+  });
+  await check('reduced motion without WebGL: the pile picture fades in', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    contexts.push(ctx);
+    await ctx.addInitScript(noWebGL);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    const a = await pileAnim(page);
+    assert(a.name === 'hero-fade' && parseFloat(a.dur) >= 0.3, `pile picture animation ${a.name} ${a.dur}`);
+  });
+
+  // A scene that takes too long: the picture gathers in first, and when the
+  // live pile arrives it takes over settled, with no second entrance.
+  await check('slow scene: the picture gathers in, then the live pile takes over', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.route('**/hero/logos-v1.json', async (r) => { await new Promise((res) => setTimeout(res, 5500)); await r.continue(); });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    const a = await pileAnim(page);
+    assert(a.name === 'hero-gather', `pile picture animation ${a.name}`);
+    await settle(page);
+    const lag = await page.$eval(HOST, (el) => Number(el.dataset.settledAt) - Number(el.dataset.readyAt));
+    assert(lag <= 100, `live pile replayed its entrance (${lag} ms to settle)`);
   });
 
   await check('reduced motion is settled at once', async () => {
@@ -403,13 +522,13 @@ async function main() {
 
   const posterShows = async (page) => {
     await page.waitForTimeout(3000);
-    const p = await page.$eval('[data-poster-img]', (img) => ({
+    const p = await page.$eval('[data-poster-pile]', (img) => ({
       op: getComputedStyle(img).opacity,
       wrapOp: getComputedStyle(img.parentElement).opacity,
       nw: img.naturalWidth,
     }));
-    assert(p.op === '1' && p.wrapOp === '1', `poster opacity ${p.op}/${p.wrapOp}`);
-    assert(p.nw > 0, 'poster did not load');
+    assert(p.op === '1' && p.wrapOp === '1', `pile poster opacity ${p.op}/${p.wrapOp}`);
+    assert(p.nw > 0, 'pile poster did not load');
     assert((await page.$('#top canvas')) === null, 'a canvas was mounted');
   };
 

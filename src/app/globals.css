@@ -381,6 +381,15 @@
     color: var(--color-bone);
   }
 
+  /* Home hero: the still of the whole pile, when it stands in for the live
+     scene, closes in on the portrait card from the outside. The card under it
+     is the same picture, so only the pieces appear to arrive. */
+  .hero-pile {
+    -webkit-mask-image: radial-gradient(circle farthest-corner at 50.5% 43.7%, transparent var(--hero-gather), #000 calc(var(--hero-gather) + 22%));
+    mask-image: radial-gradient(circle farthest-corner at 50.5% 43.7%, transparent var(--hero-gather), #000 calc(var(--hero-gather) + 22%));
+    animation: hero-gather 1.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -390,6 +399,46 @@
       transition-duration: 0.001ms !important;
       scroll-behavior: auto !important;
     }
+    /* The hero's pile still arrives for reduced motion, as a plain fade: the
+       live layer fades in over the card, and the still pile fades rather than
+       closing in. (Same layer and more specific, so these win.) */
+    [data-live-layer] {
+      transition-duration: 600ms !important;
+    }
+    .hero-pile {
+      -webkit-mask-image: none;
+      mask-image: none;
+      animation: hero-fade 600ms ease-out both !important;
+    }
+  }
+}
+
+/* The hero pile's arrivals (see .hero-pile). --hero-gather is how far in from
+   the corners the still pile is still hidden; at rest, nothing is. */
+@property --hero-gather {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -22%;
+}
+@keyframes hero-gather {
+  from {
+    --hero-gather: 100%;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    --hero-gather: -22%;
+    opacity: 1;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

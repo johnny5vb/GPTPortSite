@@ -21,15 +21,27 @@ export type HeroItem = {
  * piece (stage.mjs); the canvas bleeds 8% past it on every side so pieces can
  * hang over its edge, and the section clips that bleed.
  *
- * A still of the pile (public/hero/poster-v2.webp, made by
- * scripts/hero-poster.cjs) shows from first paint and stays when there is no
- * WebGL or the visitor has Save-Data on; the live scene (scene.js, loaded
- * after first paint) replaces it once it reports ready.
+ * First paint shows the portrait card alone (public/hero/poster-card-v1.webp,
+ * made by scripts/hero-poster.cjs), so the pieces can arrive around it: the
+ * live scene (scene.js, loaded after first paint) fades in over the card and
+ * flies them in. When the scene can't run (no WebGL, Save-Data, a lost GL
+ * context) or hasn't arrived after 4 s, a still of the whole pile
+ * (poster-v2.webp) closes in on the card instead; a scene that arrives after
+ * that takes over already settled. Reduced motion turns both into fades.
  */
 export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
   const host = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
-  const [live, setLive] = useState(false);
+  // wait: card alone, scene loading. live: the scene, entrance and all.
+  // still: the still pile stands in. late: the scene took over from the still.
+  const [mode, setMode] = useState<"wait" | "live" | "still" | "late">("wait");
+  const [pileOn, setPileOn] = useState(false);
+  const [pileDone, setPileDone] = useState(false);
+  // the same as pileOn, read by the scene when it is ready: once the still
+  // pile has started closing in, the scene skips its entrance
+  const pileStarted = useRef(false);
+  const live = mode === "live" || mode === "late";
+  const layerIn = mode === "live" || (mode === "late" && pileDone);
   const router = useTransitionRouter();
   const routerRef = useRef(router);
   const itemsRef = useRef(items);
@@ -37,9 +49,15 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (conn?.saveData) return;
+    // the still pile: at once with Save-Data, or if the scene isn't ready in 4 s
+    const slow = setTimeout(
+      () => setMode((m) => (m === "wait" ? "still" : m)),
+      conn?.saveData ? 0 : 4000,
+    );
+    if (conn?.saveData) return () => clearTimeout(slow);
     let destroy: (() => void) | undefined;
     let cancelled = false;
+    const toStill = () => !cancelled && setMode("still");
     (async () => {
       const [{ mountHeroScene }, logos] = await Promise.all([
         import("./scene"),
@@ -63,17 +81,20 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
           mark: "/brand/logo-mark.svg",
         },
         fontDisplay,
-        poster: new URLSearchParams(location.search).has("poster"),
+        poster: new URLSearchParams(location.search).get("poster"),
+        entrance: () => !pileStarted.current,
         onOpen: (i: number) => {
           const href = list[i]?.href;
           if (href) routerRef.current.push(href);
         },
-        onReady: () => !cancelled && setLive(true),
-        onLost: () => !cancelled && setLive(false),
+        onReady: () => !cancelled && setMode(pileStarted.current ? "late" : "live"),
+        onLost: toStill,
+        onFail: toStill,
       });
-    })().catch(() => {});
+    })().catch(toStill);
     return () => {
       cancelled = true;
+      clearTimeout(slow);
       destroy?.();
     };
   }, []);
@@ -130,24 +151,48 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
           data-stage
           className="relative order-first aspect-[800/740] w-[min(100vw,640px,calc((100svh_-_330px)*800/740))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,820px,calc((100svh_-_130px)*800/740))]"
         >
+          {/* The stills, under the live layer; hidden once it has faded in. */}
           <div
             aria-hidden
-            className={`pointer-events-none absolute inset-[-8cqw] transition-opacity duration-500 ${
-              live ? "opacity-0" : "opacity-100"
+            className={`pointer-events-none absolute inset-[-8cqw] transition-opacity duration-0 ${
+              layerIn ? "opacity-0 delay-700" : "opacity-100"
             }`}
           >
             <Image
               data-poster-img
-              src="/hero/poster-v2.webp"
+              src="/hero/poster-card-v1.webp"
               alt=""
               fill
               priority
               sizes="(min-width: 960px) 65vw, 116vw"
             />
+            {(mode === "still" || mode === "late") && (
+              <Image
+                data-poster-pile
+                src="/hero/poster-v2.webp"
+                alt=""
+                fill
+                sizes="(min-width: 960px) 65vw, 116vw"
+                className={pileOn ? "hero-pile" : "opacity-0"}
+                onLoad={() => {
+                  pileStarted.current = true;
+                  setPileOn(true);
+                }}
+                onAnimationEnd={() => setPileDone(true)}
+                onError={() => setPileDone(true)}
+              />
+            )}
+            <noscript>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/hero/poster-v2.webp" alt="" className="absolute inset-0 h-full w-full" />
+            </noscript>
           </div>
           <div
             ref={host}
-            className="absolute inset-[-8cqw] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:touch-pan-y"
+            data-live-layer
+            className={`absolute inset-[-8cqw] transition-opacity duration-[600ms] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:touch-pan-y ${
+              layerIn ? "opacity-100" : "opacity-0"
+            }`}
           />
 
           {/* A hidden link per piece. They sit at the stage's top-left so that

@@ -14,7 +14,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import { STAGE, FRAME, CARD, SLOTS, FRONT_ORDER, TAGS, Z, zFor, unitsPerStage, stageToWorld } from './stage.mjs';
 import { portraitCard, markSticker, tagObject } from './card.js';
 
-export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, onLost, poster = false }) {
+export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, onLost, onFail, entrance = () => true, poster = /** @type {string | null} */ (null) }) {
 const ac = new AbortController(), signal = ac.signal;
 let raf = 0, alive = true, visible = true, lost = false;
 // The pieces' outlines (data-rects) feed the browser checks only; measuring
@@ -43,8 +43,7 @@ const CAM_Z = 6.5;
 /* ---------- renderer ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-catch { return () => {}; }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+catch { onFail?.(); return () => {}; }
 // If the browser drops the GL context (phones do this to background tabs),
 // stop and hand back to the still poster rather than leave an empty or dim stage.
 renderer.domElement.addEventListener('webglcontextlost', () => {
@@ -527,7 +526,7 @@ const bodies = [];
 // canvas is normally cut to the frame's shape, so it fills it exactly).
 const view = { hw: 1, hh: 1, camZ: CAM_Z, cw: 1, ch: 1 };
 const CARD_ROT = -CARD.rot * Math.PI / 180;
-let card = null, cardSize = 1, cardMin = Infinity;
+let card = null, cardSize = 1;
 const tags = [];
 const _v = new V3(), _q = new THREE.Quaternion(), _qz = new THREE.Quaternion(), _e = new THREE.Euler(), Z_AXIS = new V3(0, 0, 1);
 
@@ -571,7 +570,7 @@ function measure(b) {
   b.box = { w: e.w, h: e.h, cx: e.x + e.w / 2, cy: e.y + e.h / 2 };
 }
 
-function homes() {
+function homes(w) {
   for (const b of bodies) {
     const s = SLOTS[b.key], z = zFor(b.key), k = unitsPerStage(z, view);
     b.size = s.w * k / b.box.w;
@@ -581,7 +580,10 @@ function homes() {
     _v.set(b.box.cx, b.box.cy, 0).multiplyScalar(b.size).applyAxisAngle(Z_AXIS, -s.rot * Math.PI / 180);
     b.home.set(c.x - _v.x, c.y - _v.y, z);
     b.k = k;
-    if (!b.live) { b.p.copy(b.home); b.r.copy(b.r0); }
+    // a piece still waiting to enter stays at its start, out from its slot by
+    // about 120px on screen whatever the stage's size (90 stage units at least)
+    b.out = b.dir ? Math.max(90, 120 * FRAME.w / w) : 0;
+    if (!b.live) { b.p.copy(b.home); if (b.dir) b.p.addScaledVector(b.dir, b.out * k); b.r.copy(b.r0); b.r.z += b.spin || 0; }
   }
   if (card) {
     cardSize = CARD.w * unitsPerStage(Z.card, view);
@@ -603,6 +605,10 @@ function layout() {
   if (!w || !h) return;
   camera.aspect = w / h;
   camera.position.z = CAM_Z;
+  // The screen's density, within a budget of about what a 2x desktop draws
+  // (3.4M pixels): a phone's small canvas gets its full 3x, so the card's
+  // lettering is as sharp as the still card it replaces.
+  renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.5), Math.max(2, Math.sqrt(3.4e6 / (w * h)))));
   renderer.setSize(w, h, false);
   camera.updateProjectionMatrix();
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -611,7 +617,7 @@ function layout() {
   const fa = FRAME.w / FRAME.h;
   if (camera.aspect > fa) { view.hh = view.ch; view.hw = view.hh * fa; }
   else { view.hw = view.cw; view.hh = view.hw / fa; }
-  homes();
+  homes(w);
   writeRects();
   host.dataset.view = `${w}x${h}`;
 }
@@ -637,7 +643,7 @@ function writeRects() {
 const ptr = { x: 0, y: 0, on: false };
 let drag = null, hover = -1, clock = 0, settled = false;
 const DT = 1 / 120;
-const still = reduce || poster;
+const still = reduce || !!poster;
 function setHover(i) {
   hover = i;
   host.dataset.hover = i >= 0 ? bodies[i].key : '';
@@ -672,7 +678,9 @@ function sync(t, dt) {
     b.g.position.copy(b.p);
     b.g.rotation.set(b.r.x, b.r.y, b.r.z);
     b.s += ((i === hover ? 1.06 : 1) - b.s) * 0.16;
-    b.g.scale.setScalar(b.size * b.s);
+    // a piece grows from half size over its first 0.3 s in
+    b.grow = still ? 1 : 0.5 + 0.5 * easeOut(Math.min(1, (clock - b.liveAt) / 0.3));
+    b.g.scale.setScalar(b.size * b.s * b.grow);
     // per-piece hover animation (jaw, keys, mug); held still for reduced motion
     if (b.g.userData.anim && !still) {
       b.hv += ((i === hover && !drag ? 1 : 0) - b.hv) * Math.min(1, dt * 7);
@@ -681,15 +689,13 @@ function sync(t, dt) {
   });
   // a tag rides along with the piece it hangs from
   for (const tg of tags) {
-    const b = tg.on;
-    tg.g.position.set(tg.home.x + b.p.x - b.home.x, tg.home.y + b.p.y - b.home.y, tg.home.z + b.p.z - b.home.z);
-    tg.g.scale.setScalar(tg.size);
+    const b = tg.on, g = b.grow ?? 1;
+    tg.g.visible = b.g.visible;
+    tg.g.position.set(b.p.x + (tg.home.x - b.home.x) * g, b.p.y + (tg.home.y - b.home.y) * g, tg.home.z + b.p.z - b.home.z);
+    tg.g.scale.setScalar(tg.size * g);
   }
-  if (card) {
-    const f = still ? 1 : 0.94 + 0.06 * easeOut(Math.min(1, clock / 0.4));
-    card.scale.setScalar(cardSize * f);
-    if (forChecks && f < cardMin) { cardMin = f; host.dataset.cardMin = f.toFixed(3); }
-  }
+  // the card holds still (it matches the still shown before the scene)
+  if (card) card.scale.setScalar(cardSize);
 }
 
 /* ---------- interaction ---------- */
@@ -704,7 +710,7 @@ function toWorld(e, z = 0) {
 // The nearest thing under the pointer: a piece (or the tag hanging from it)
 // gives its index; the card and the sticker cover what is behind them.
 function pick() {
-  const targets = [...bodies.map(b => b.g), ...tags.map(t => t.g)];
+  const targets = [...bodies.filter(b => b.live).map(b => b.g), ...tags.filter(t => t.on.live).map(t => t.g)];
   if (card) targets.push(card);
   const hits = ray.intersectObjects(targets, true);
   if (!hits.length) return -1;
@@ -745,7 +751,8 @@ canvas.addEventListener('pointermove', e => {
 }, { signal });
 host.addEventListener('hero:focus', e => {
   // detail is the item index, or -1 when focus leaves the links
-  const i = e.detail < 0 ? -1 : bodies.findIndex(b => !b.deco && b.item === e.detail);
+  let i = e.detail < 0 ? -1 : bodies.findIndex(b => !b.deco && b.item === e.detail);
+  if (i >= 0 && !bodies[i].live) i = -1;
   setHover(i);
   kbd = i;
   if (i >= 0) { if (!still) bodies[i].w.y += 3; followKeyboard(); }
@@ -836,17 +843,20 @@ function shade(g) {
   order.forEach((b, n) => { b.delay = 0.15 + n * 0.055; });
   const lastLive = Math.max(...bodies.map(b => b.delay));
   layout();
+  // Entrance: each piece waits out of sight, out from the stage center and
+  // turned a little (homes() keeps it there through any resize), then flies
+  // to its slot. The still poster (?poster=card) shows the card alone.
   bodies.forEach((b, i) => {
-    b.p.copy(b.home); b.r.copy(b.r0);
-    if (!still) {
-      // start scattered: pushed 90 stage units out from the stage center, turned a little
-      const c = stageToWorld(STAGE.w / 2, STAGE.h / 2, b.home.z, view);
-      _v.set(b.home.x - c.x, b.home.y - c.y, 0);
-      const len = _v.length() || 1;
-      b.p.addScaledVector(_v, 90 * b.k / len);
-      b.r.z += i % 2 ? 0.4 : -0.4;
-    }
+    if (poster === 'card') b.g.visible = false;
+    if (still) return;
+    const c = stageToWorld(STAGE.w / 2, STAGE.h / 2, b.home.z, view);
+    b.dir = new V3(b.home.x - c.x, b.home.y - c.y, 0);
+    if (b.dir.lengthSq() < 1e-6) b.dir.set(0, 1, 0);
+    b.dir.normalize();
+    b.spin = i % 2 ? 0.4 : -0.4;
+    b.g.visible = false;
   });
+  layout();
   const ro = new ResizeObserver(() => layout());
   ro.observe(host); signal.addEventListener('abort', () => ro.disconnect());
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) label.classList.remove('on'); }, { rootMargin: '120px' });
@@ -858,13 +868,23 @@ function shade(g) {
     host.dataset.settled = '1';
     writeRects();
   };
+  // The entrance plays unless motion is reduced, this is the poster, or the
+  // page already showed the still pile (then the scene takes over settled).
+  const plays = !still && entrance();
+  if (!plays) {
+    bodies.forEach(b => { b.live = true; b.dir = null; b.g.visible = poster !== 'card'; b.p.copy(b.home); b.r.copy(b.r0); });
+  }
+  // for the checks: how many pieces wait unseen, and how far each starts out
+  const seen = { pieces: bodies.length, hidden: bodies.filter(b => !b.g.visible).length, entered: 0, minOffset: null };
+  const note = () => { if (forChecks) host.dataset.entrance = JSON.stringify(seen); };
+  note();
   host.dataset.readyAt = String(Math.round(performance.now()));
   host.dataset.ready = '1';
   host.dataset.settled = '0';
-  if (still) { bodies.forEach(b => { b.live = true; }); markSettled(); }
+  if (!plays) markSettled();
   onReady?.();
 
-  let acc = 0, prev = performance.now(), drawn = false;
+  let acc = 0, prev = performance.now(), drawn = false, clockMin = Infinity;
   const frame = now => {
     raf = requestAnimationFrame(frame);
     // never backwards: a frame stamped before the scene finished building
@@ -873,9 +893,15 @@ function shade(g) {
     if (!visible || document.hidden) return;
     // the entrance clock only runs while the hero is on screen
     clock += dt;
-    if (!still) {
-      bodies.forEach(b => { if (!b.live && clock >= b.delay) { b.live = true; b.liveAt = clock; } });
-      if (!settled && clock >= lastLive + 0.55) markSettled();
+    if (forChecks && !(clock >= clockMin)) { clockMin = clock; host.dataset.clockMin = clock.toFixed(3); }
+    if (!settled) {
+      bodies.forEach(b => {
+        if (b.live || clock < b.delay) return;
+        b.live = true; b.liveAt = clock; b.g.visible = true;
+        const off = Math.round(Math.hypot(b.p.x - b.home.x, b.p.y - b.home.y) / b.k);
+        seen.entered++; seen.minOffset = Math.min(seen.minOffset ?? off, off); note();
+      });
+      if (clock >= lastLive + 1.0) markSettled();
     }
     acc += dt; while (acc >= DT) { step(now / 1000); acc -= DT; }
     sync(now / 1000, dt); renderer.render(scene, camera);
@@ -883,7 +909,7 @@ function shade(g) {
     if (poster && !drawn) { drawn = true; requestAnimationFrame(() => { host.dataset.poster = 'ready'; }); }
   };
   raf = requestAnimationFrame(frame);
-})().catch(() => {});
+})().catch(() => onFail?.());
 
 return () => {
   alive = false; ac.abort(); cancelAnimationFrame(raf);
