@@ -2588,8 +2588,8 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     A poster image covers no WebGL and Save-Data. Home title is now "John
     Carman / Creative Director / Carman Creative", and the home, share-card
     and Person descriptions all read the same new line (`src/lib/seo.ts`).
-    The line under the headline and the two buttons are set in Geist
-    (`font-ui`), at the owner's request; everything else keeps Newsreader
+    The line under the headline and the two buttons are set in Instrument
+    Sans (`font-ui`), which the owner picked from three tuned options; everything else keeps Newsreader
     and JetBrains Mono, and the nav is unchanged from the live site.
     `HeroWordmark.tsx` was deleted. Design doc and plan:
     `docs/superpowers/specs/2026-12-27-hero-portrait-design.md`,

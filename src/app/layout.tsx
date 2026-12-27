@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, JetBrains_Mono, Geist } from "next/font/google";
+import { Newsreader, JetBrains_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import CustomCursor from "@/components/CustomCursor";
 import RouteChrome from "@/components/RouteChrome";
@@ -20,9 +20,9 @@ const newsreader = Newsreader({
 
 // A sans for interface copy that sits beside display type: the home hero's
 // supporting line and buttons. Body text stays in Newsreader.
-const geist = Geist({
+const instrument = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-geist",
+  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -107,7 +107,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${geist.variable} ${jetbrains.variable}`}
+      className={`${newsreader.variable} ${instrument.variable} ${jetbrains.variable}`}
     >
       <body className="noise-fixed antialiased">
         <ViewTransitions>
