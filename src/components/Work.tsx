@@ -412,7 +412,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
         <motion.div
           animate={{ x: hover ? 0 : -8, opacity: hover ? 1 : 0.4 }}
           transition={{ duration: 0.4 }}
-          className="absolute right-0 top-1/2 -translate-y-1/2 hidden md:flex items-center text-accent"
+          className="absolute right-0 top-1/2 -translate-y-1/2 hidden md:flex items-center text-green"
         >
           <ArrowUpRight className="h-5 w-5" />
         </motion.div>

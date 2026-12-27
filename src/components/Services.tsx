@@ -121,7 +121,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
         <motion.span
           animate={{ rotate: hover ? 45 : 0 }}
           transition={{ duration: 0.4 }}
-          className="text-bone/40 group-hover:text-accent text-2xl leading-none"
+          className="text-bone/40 group-hover:text-green text-2xl leading-none"
         >
           +
         </motion.span>

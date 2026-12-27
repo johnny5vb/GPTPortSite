@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, JetBrains_Mono } from "next/font/google";
+import { Newsreader, JetBrains_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import CustomCursor from "@/components/CustomCursor";
 import RouteChrome from "@/components/RouteChrome";
 import SmoothScroll from "@/components/SmoothScroll";
 import { ViewTransitions } from "next-view-transitions";
+import { HOME_DESCRIPTION } from "@/lib/seo";
 
 // One serif family for display *and* body. Its optical-size axis does the
 // work Fraunces' SOFT/WONK axes used to — tight and dramatic at 60pt, open
@@ -14,6 +15,14 @@ const newsreader = Newsreader({
   variable: "--font-newsreader",
   axes: ["opsz"],
   style: ["normal", "italic"],
+  display: "swap",
+});
+
+// A sans for interface copy that sits beside display type: the home hero's
+// buttons. Body text, including the hero's line, stays in Newsreader.
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -29,7 +38,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Creative direction, brand systems, and creative operations. Twenty years across enterprise brand, campaigns, and design systems, most of it inside large healthcare organizations.",
+    HOME_DESCRIPTION,
   metadataBase: new URL("https://www.carmancreative.com"),
   applicationName: "Carman Creative",
   authors: [{ name: "John Carman", url: "https://www.carmancreative.com" }],
@@ -39,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Carman Creative",
     description:
-      "Creative direction, brand systems, and creative operations. Twenty years across enterprise brand, campaigns, and design systems, most of it inside large healthcare organizations.",
+      HOME_DESCRIPTION,
     url: "https://www.carmancreative.com",
     siteName: "Carman Creative",
     type: "website",
@@ -49,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Carman Creative",
     description:
-      "Creative direction, brand systems, and creative operations. Twenty years across enterprise brand, campaigns, and design systems, most of it inside large healthcare organizations.",
+      HOME_DESCRIPTION,
   },
 };
 
@@ -67,7 +76,7 @@ const personLd = {
   // Elevance separately, so this does not contradict the record.
   jobTitle: "Creative leadership & systems",
   description:
-    "Creative leadership and systems across brand and creative operations. Twenty years across brand, creative direction, creative operations, and design systems, most of it inside large healthcare organizations.",
+    HOME_DESCRIPTION,
   knowsAbout: [
     "Creative direction",
     "Brand strategy and identity systems",
@@ -98,7 +107,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${jetbrains.variable}`}
+      className={`${newsreader.variable} ${instrument.variable} ${jetbrains.variable}`}
     >
       <body className="noise-fixed antialiased">
         <ViewTransitions>

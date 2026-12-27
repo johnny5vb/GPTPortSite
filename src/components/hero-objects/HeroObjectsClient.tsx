@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link, useTransitionRouter } from "next-view-transitions";
-import HeroWordmark from "./HeroWordmark";
+import { PROFILE } from "@/lib/profile";
 
 export type HeroItem = {
-  /** Which 3D piece to build (see PIECES in scene.js). */
+  /** Which 3D piece to build (see PIECES in scene.js and SLOTS in stage.mjs). */
   key: string;
   name: string;
   meta: string;
@@ -14,26 +15,29 @@ export type HeroItem = {
 };
 
 /**
- * The home hero: a chain of 3D client pieces on a Chalk ground, the stacked
- * wordmark behind them and the headline at bottom left. The three.js scene is
- * loaded after first paint (scene.js plus a traced-marks JSON), so the
- * headline and wordmark render on the server and never wait on WebGL. Without
- * WebGL the scene mounts nothing and the section still reads.
+ * The home hero on Carbon: the headline, a line about John and two buttons,
+ * beside (or, below 960px, under) a stage where his portrait card sits in a
+ * pile of 3D client pieces. The stage is an 800 by 740 drawing scaled as one
+ * piece (stage.mjs); the canvas bleeds 8% past it on every side so pieces can
+ * hang over its edge, and the section clips that bleed.
  *
- * The wordmark is tonal (Chalk shade), an embossed watermark that lets the
- * chain and headline lead; the full-color mark lives in the nav. The headline's
- * second line is Seafoam: display size, so #3b9a7e clears 3:1 on Chalk.
+ * A still of the pile (public/hero/poster-v1.webp, made by
+ * scripts/hero-poster.cjs) shows from first paint and stays when there is no
+ * WebGL or the visitor has Save-Data on; the live scene (scene.js, loaded
+ * after first paint) replaces it once it reports ready.
  */
 export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
   const host = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
-  const wordmark = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const [live, setLive] = useState(false);
   const router = useTransitionRouter();
   const routerRef = useRef(router);
   const itemsRef = useRef(items);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
     let destroy: (() => void) | undefined;
     let cancelled = false;
     (async () => {
@@ -50,23 +54,23 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
       destroy = mountHeroScene({
         host: host.current,
         label: label.current,
-        wordmark: wordmark.current,
         items: list,
         logos,
         assets: {
           frpLogo: "/hero/frp-logo-v1.jpg",
           colonyLogo: "/hero/colony-logo-v1.jpg",
+          portrait: "/brand/portrait-hero-v3.jpg",
+          mark: "/brand/logo-mark.svg",
         },
         fontDisplay,
+        poster: new URLSearchParams(location.search).has("poster"),
         onOpen: (i: number) => {
           const href = list[i]?.href;
           if (href) routerRef.current.push(href);
         },
-        onReady: () => setReady(true),
+        onReady: () => !cancelled && setLive(true),
       });
-    })()
-      .catch(() => {})
-      .finally(() => !cancelled && setReady(true));
+    })().catch(() => {});
     return () => {
       cancelled = true;
       destroy?.();
@@ -76,43 +80,82 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
   const focusPiece = (i: number) =>
     host.current?.dispatchEvent(new CustomEvent("hero:focus", { detail: i }));
 
+  const btn =
+    "inline-block whitespace-nowrap rounded-full px-[22px] py-[15px] font-ui text-[15.5px] font-medium leading-none tracking-[0.005em] max-[420px]:px-[18px] min-[960px]:max-[1180px]:px-4 min-[960px]:max-[1180px]:py-[13px] min-[960px]:max-[1180px]:text-[14.5px]";
+
   return (
-    <section
-      id="top"
-      className="relative h-[min(100svh,max(31rem,118vw))] md:h-[min(100svh,max(40rem,92vw))] overflow-hidden bg-chalk"
-    >
-      <div
-        ref={wordmark}
-        aria-hidden
-        className={`pointer-events-none absolute left-1/2 top-[47%] z-0 w-[52vw] -translate-x-1/2 -translate-y-1/2 transition-[opacity,transform] duration-[1400ms,600ms] ease-[cubic-bezier(0.16,1,0.3,1)] md:top-[43%] md:w-[min(60vw,104vh)] ${
-          ready ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <HeroWordmark className="block h-auto w-full" />
+    <section id="top" className="section-dark relative overflow-hidden bg-carbon">
+      {/* From 960px: the copy lines up with the nav logo, and past 1440px the
+          two columns hold a centered 1440px measure (the mockup's padding). */}
+      <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[2vw] min-[960px]:pb-10 min-[960px]:pl-[max(clamp(1.25rem,4vw,4rem),calc((100vw_-_1440px)/2_+_24px))] min-[960px]:pr-[max(4vw,calc((100vw_-_1440px)/2))] min-[960px]:pt-24">
+        <div
+          data-copy
+          className="relative z-10 w-full max-w-[640px] justify-self-center px-6 min-[600px]:px-10 min-[960px]:max-w-none min-[960px]:justify-self-stretch min-[960px]:px-0"
+        >
+          <h1 className="mb-[0.4em] max-w-[9.5em] text-balance font-display text-[clamp(38px,4.6vw,76px)] font-medium leading-[1.04] tracking-[-0.01em] text-bone">
+            <motion.span
+              className="block"
+              initial={reduce ? false : { y: 24 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+            >
+              The idea, the design and the system behind it
+            </motion.span>
+          </h1>
+          <p className="mb-[1.5em] max-w-[24em] text-pretty font-display text-[clamp(17px,1.45vw,21px)] leading-[1.5] text-bone/80">
+            Work that holds up, from logo to launch. I&rsquo;m John Carman, a
+            creative director and designer in Virginia Beach making brand
+            identities, campaigns, websites and the systems behind them.
+          </p>
+          <div className="flex flex-wrap gap-3 min-[960px]:max-[1180px]:gap-2">
+            <a href="#work" className={`btn-brand ${btn}`}>
+              See the work
+            </a>
+            <a
+              href={PROFILE.resumePdf ?? "/resume"}
+              className={`${btn} border border-bone/35 text-bone transition-colors duration-300 hover:border-bone`}
+            >
+              Download résumé
+            </a>
+          </div>
+        </div>
+
+        <div
+          data-stage
+          className="relative order-first aspect-[800/740] w-[min(100vw,640px,calc((100svh_-_330px)*800/740))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,820px,calc((100svh_-_130px)*800/740))]"
+        >
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-[-8cqw] transition-opacity duration-500 ${
+              live ? "opacity-0" : "opacity-100"
+            }`}
+          >
+            <Image
+              data-poster-img
+              src="/hero/poster-v1.webp"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 960px) 65vw, 116vw"
+            />
+          </div>
+          <div
+            ref={host}
+            className="absolute inset-[-8cqw] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:touch-pan-y"
+          />
+        </div>
       </div>
 
-      <div
-        ref={host}
-        className="absolute inset-0 z-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:touch-pan-y"
-      />
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 container-x pb-8 md:pb-12">
-        <h1 className="font-display text-[clamp(1.5rem,7.2vw,2.75rem)] md:text-[clamp(2.4rem,5.6vw,5rem)] leading-[1.04] tracking-[-0.04em] text-bone [font-variation-settings:'opsz'_60]">
-          <Line delay={0.5}>Brands built to last.</Line>
-          <Line delay={0.6}>
-            <span className="text-seafoam">Creative built to deliver.</span>
-          </Line>
-        </h1>
-      </div>
-
-      {/* Follows the cursor over a piece; scene.js fills both lines. */}
+      {/* Names the piece under the cursor or with keyboard focus; scene.js
+          fills both lines and places it. A Carbon plate, so it reads over the
+          Chalk card as well as the dark ground. */}
       <div
         ref={label}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-30 opacity-0 transition-opacity duration-200 [text-shadow:0_0_10px_rgba(245,244,239,0.95),0_0_2px_rgba(245,244,239,0.9)] [&.on]:opacity-100"
+        className="pointer-events-none fixed left-0 top-0 z-30 rounded-lg border border-line bg-carbon/95 px-3.5 py-2.5 opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-opacity duration-200 [&.on]:opacity-100"
       >
-        <span className="block font-display text-xl leading-tight tracking-[-0.02em] text-bone [font-variation-settings:'opsz'_60]" />
-        <span className="t-label-sm mt-1 block text-bone/70" />
+        <span className="block font-display text-xl leading-tight tracking-[-0.02em] text-chalk [font-variation-settings:'opsz'_60]" />
+        <span className="t-label-sm mt-1 block text-chalk/75" />
       </div>
 
       <nav aria-label="Pieces in the hero" className="sr-only">
@@ -131,27 +174,5 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
         </ul>
       </nav>
     </section>
-  );
-}
-
-function Line({
-  children,
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-}) {
-  const reduce = useReducedMotion();
-  return (
-    <span className="block overflow-hidden pb-[0.06em]">
-      <motion.span
-        initial={reduce ? false : { y: "110%" }}
-        animate={{ y: "0%" }}
-        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay }}
-        className="inline-block"
-      >
-        {children}
-      </motion.span>
-    </span>
   );
 }

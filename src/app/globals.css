@@ -74,12 +74,15 @@
   --color-inverse-fg: var(--color-chalk);
   --color-border: var(--color-line);
   --color-border-strong: var(--color-line-2);
-  --color-hover: var(--color-vermilion);
+  --color-hover: var(--color-carbon);
   --color-focus: var(--color-carbon);
 
   --font-display: var(--font-newsreader);
   --font-sans: var(--font-newsreader);
   --font-mono: var(--font-jetbrains);
+  /* `font-ui`: Instrument Sans, for interface copy beside display type (the home hero's
+     buttons). `font-sans` stays Newsreader: it is the body face. */
+  --font-ui: var(--font-instrument);
 }
 
 @layer base {
@@ -350,25 +353,32 @@
     color: var(--color-chalk);
   }
   .section-brand .btn-brand:hover {
-    background: var(--color-vermilion);
+    background: var(--color-chalk);
     color: var(--color-carbon);
   }
 
   /* Primary call to action: the signature Seafoam fill with Carbon type
-     (4.5:1), turning Vermilion on hover (5.2:1). Inverts on a Seafoam panel. */
+     (4.5:1), deepening to Carbon with Chalk type on hover. Inverts on a
+     Seafoam panel. (No Vermilion here: next to Seafoam it read as holiday.) */
   .btn-brand {
     background: var(--color-seafoam);
     color: var(--color-carbon);
     transition: background-color 0.3s ease, color 0.3s ease;
   }
   .btn-brand:hover {
-    background: var(--color-vermilion);
+    background: var(--color-carbon);
+    color: var(--color-chalk);
+  }
+  /* On a Carbon section a Carbon hover would vanish: it turns Chalk instead. */
+  .section-dark .btn-brand:hover {
+    background: var(--color-chalk);
     color: var(--color-carbon);
   }
 
-  /* Section number in an eyebrow: Vermilion, AA ink on light grounds. */
+  /* Section numbers (eyebrows, nav, rail) are ink, so the green eyebrow word
+     carries the color on its own. Vermilion is kept for one rare moment. */
   .sec-num {
-    color: var(--color-accent);
+    color: var(--color-bone);
   }
 
   @media (prefers-reduced-motion: reduce) {

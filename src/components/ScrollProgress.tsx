@@ -18,7 +18,7 @@ export default function ScrollProgress() {
     <motion.div
       aria-hidden
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 z-[60] h-px origin-left bg-vermilion pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-[60] h-px origin-left bg-seafoam pointer-events-none"
     >
       <span className="absolute inset-y-0 right-0 w-12 bg-gradient-to-r from-transparent to-green-bright/80" />
     </motion.div>

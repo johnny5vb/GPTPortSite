@@ -74,7 +74,7 @@ claims. The flagship leadership case studies are scaffolded this way.
 | Language | TypeScript |
 | Styling | Tailwind v4 (CSS-first, `@theme` block in `globals.css` — there is no `tailwind.config.js`) |
 | Motion | framer-motion |
-| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44. |
+| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44; Instrument Sans came back only for the two home hero buttons (`font-ui`). |
 | Hosting | Netlify (`@netlify/plugin-nextjs`) |
 | Registrar / DNS | WordPress.com (domain `carmancreative.com`) |
 
@@ -167,7 +167,17 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
 
 ## Major components
 
-- **`Hero.tsx`** — Section 00. Two-column portrait hero: headline
+- **`hero-objects/`** — Section 00, the live home hero (`HeroObjects` →
+  `HeroObjectsClient.tsx` → `scene.js`). On Carbon: the headline "The idea,
+  the design and the system behind it", one line about John, and two buttons
+  (See the work / Download résumé) beside a stage where his portrait card
+  (`card.js`) sits in a pile of 3D client pieces in fixed slots
+  (`stage.mjs`), some tucked behind the card. A still of the pile
+  (`/hero/poster-v1.webp`, from `scripts/hero-poster.cjs`) shows first and
+  stays without WebGL or with Save-Data on. Checks: `npm run test:hero`
+  (stage math) and `node tests/hero/hero.e2e.cjs` (browser, against
+  `next start -p 3100`).
+- **`Hero.tsx`** — On disk, unused since the 3D hero (#35). Two-column portrait hero: headline
   ("Creative direction, and the systems that *make it repeatable.*"), a
   proof row (20+ / 15+ / 5), work-first CTAs, and the engraved portrait
   (`/brand/portrait-hero-v3.jpg` — versioned, see #50) framed as a print, stretched to meet the
@@ -2543,3 +2553,45 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       independents (Friends Rehab, Colony, Special Forces Trust); two
       testimonials are verified, not four; and `PROFILE.resumePdf` is a real
       file (`/john-carman-resume.pdf`), not `null`.
+
+### Later session — mug and phone hero polish
+
+37. Colony mug hover rebuilt: dark coffee with a crema ring that reflects little
+    of the room (it no longer washes out to white), a damped slosh that lags
+    behind the mug as it rocks, and one teardrop splash from the open side of
+    the rim at the top of a swing.
+38. Phones get a composed cluster instead of the drifting chain: three tight,
+    overlapping rows fitted between the nav and the headline, tonal wordmark
+    behind, gentle float only. Phone hero height is now min(100svh, 92vw + 10rem).
+39. Red and green no longer pair up in the chrome (it read as holiday). Section
+    and nav numbers are ink; the active-nav underline, section-rail dot, scroll
+    progress, Work arrow and footer slash are Seafoam; the primary button
+    deepens to Carbon on hover. Vermilion survives only as the contact
+    headline's full stop.
+
+### Later session — portrait hero
+
+40. **The hero is John's portrait card with the work piled around it.** The
+    tonal wordmark, the drifting chain and the phone cluster are gone. On
+    Carbon, a Chalk card with the engraved portrait (grayscale, no sepia, at
+    the owner's request) and his name sits at the center; the 3D client
+    pieces sit in fixed slots around and over it (`stage.mjs`), with Special
+    Forces Trust, CQAP and Stamp Out Stigma tucked behind and shaded darker.
+    A Seafoam CC sticker and two paper tags (Carelon, Marketing Bench) ride
+    on top; the Marketing Bench laptop was made smaller than first drawn, at
+    the owner's request. Pieces fly in once and then float; hover or keyboard
+    focus lifts a piece (one from behind comes in front), tap or click opens
+    the case study, drag does not. New headline "The idea, the design and
+    the system behind it", a line about John, and two buttons (See the work,
+    Download résumé). The layout is copy left, stage right from 960px, and
+    stage over copy below that, with the buttons on a phone's first screen.
+    A poster image covers no WebGL and Save-Data. Home title is now "John
+    Carman / Creative Director / Carman Creative", and the home, share-card
+    and Person descriptions all read the same new line (`src/lib/seo.ts`).
+    The two hero buttons are set in Instrument Sans (`font-ui`), which the
+    owner picked from three tuned options; the line under the headline stays
+    Newsreader; everything else keeps Newsreader
+    and JetBrains Mono, and the nav is unchanged from the live site.
+    `HeroWordmark.tsx` was deleted. Design doc and plan:
+    `docs/superpowers/specs/2026-12-27-hero-portrait-design.md`,
+    `docs/superpowers/plans/2026-12-27-hero-portrait.md`.
