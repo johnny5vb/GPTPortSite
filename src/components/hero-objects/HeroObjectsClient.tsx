@@ -146,11 +146,13 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
         </div>
       </div>
 
-      {/* Follows the cursor over a piece; scene.js fills both lines. */}
+      {/* Names the piece under the cursor or with keyboard focus; scene.js
+          fills both lines and places it. A Carbon plate, so it reads over the
+          Chalk card as well as the dark ground. */}
       <div
         ref={label}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-30 opacity-0 transition-opacity duration-200 [text-shadow:0_0_10px_rgba(32,37,36,0.95),0_0_2px_rgba(32,37,36,0.9)] [&.on]:opacity-100"
+        className="pointer-events-none fixed left-0 top-0 z-30 rounded-lg border border-line bg-carbon/95 px-3.5 py-2.5 opacity-0 shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-opacity duration-200 [&.on]:opacity-100"
       >
         <span className="block font-display text-xl leading-tight tracking-[-0.02em] text-chalk [font-variation-settings:'opsz'_60]" />
         <span className="t-label-sm mt-1 block text-chalk/75" />

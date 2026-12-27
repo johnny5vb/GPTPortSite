@@ -163,6 +163,45 @@ async function main() {
     assert(h === '', `still highlighting "${h}"`);
   });
 
+  // The label that names a piece: shown beside a piece whose hidden link has
+  // keyboard focus, and set on a dark plate so it reads over the Chalk card.
+  const LABEL = '#top .fixed[aria-hidden]';
+  await check('keyboard focus shows the piece name beside it', async () => {
+    const { page } = await open(1440, 900);
+    await settle(page);
+    await page.$$eval('#top nav[aria-label] a', (as) => as.find((a) => a.textContent.startsWith('Special Forces Trust')).focus());
+    await page.waitForTimeout(500);
+    const l = await page.$eval(LABEL, (el) => {
+      const r = el.getBoundingClientRect();
+      return { on: el.classList.contains('on'), op: getComputedStyle(el).opacity, text: el.textContent, x: r.x, y: r.y, w: r.width };
+    });
+    assert(l.on && l.op === '1', `label hidden (on=${l.on}, opacity ${l.op})`);
+    assert(l.text.includes('Special Forces Trust'), `label reads "${l.text}"`);
+    const r = (await rects(page)).sft;
+    const c = await page.$eval(HOST, (el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width }; });
+    const k = c.w / FRAME.w;
+    const px = { x: c.x + (r.x - FRAME.x0) * k, y: c.y + (r.y - FRAME.y0) * k, w: r.w * k, h: r.h * k };
+    const near = l.x < px.x + px.w + 40 && l.x + l.w > px.x - 40 && l.y > px.y - 40 && l.y < px.y + px.h + 40;
+    assert(near, `label at ${Math.round(l.x)},${Math.round(l.y)} is not by the piece (${Math.round(px.x)},${Math.round(px.y)} ${Math.round(px.w)}x${Math.round(px.h)})`);
+    assert(l.x + l.w <= 1440, 'label runs off the right edge');
+  });
+
+  await check('piece label sits on a dark plate', async () => {
+    const { page } = await open(1440, 900);
+    await page.waitForLoadState('load');
+    // resolve whatever color syntax the browser reports (rgb, oklab) to rgba
+    const [r, g, b, a] = await page.$eval(LABEL, (el) => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 1;
+      const x = cv.getContext('2d');
+      x.fillStyle = getComputedStyle(el).backgroundColor;
+      x.fillRect(0, 0, 1, 1);
+      const d = x.getImageData(0, 0, 1, 1).data;
+      return [d[0], d[1], d[2], d[3] / 255];
+    });
+    assert(a >= 0.85 && 0.299 * r + 0.587 * g + 0.114 * b < 60, `label background is rgba(${r},${g},${b},${a.toFixed(2)})`);
+  });
+
   await check('reduced motion is settled at once', async () => {
     const { ctx, page } = await open(1440, 900, { reducedMotion: 'reduce' });
     // Settled in the same moment the scene is ready: no entrance to wait out.

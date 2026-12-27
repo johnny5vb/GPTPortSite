@@ -697,6 +697,22 @@ function pick() {
   return o && !o.userData.block ? o.userData.i : -1;
 }
 const itemOf = i => PROJ[bodies[i].item];
+// The label beside the cursor (or the keyboard-focused piece), kept on screen.
+function showLabel(i, x, y) {
+  label.firstChild.textContent = itemOf(i).name; label.lastChild.textContent = itemOf(i).meta;
+  const w = label.offsetWidth, h = label.offsetHeight;
+  const lx = Math.min(x + 18, innerWidth - w - 8), ly = Math.min(y + 14, innerHeight - h - 8);
+  label.style.transform = `translate(${Math.max(8, lx)}px,${Math.max(8, ly)}px)`; label.classList.add('on');
+}
+// A piece whose hidden link has keyboard focus; the label follows it each frame.
+let kbd = -1;
+const _lp = new V3();
+function followKeyboard() {
+  if (kbd < 0 || (ptr.on && hover >= 0 && hover !== kbd)) return;
+  const r = canvas.getBoundingClientRect();
+  bodies[kbd].g.getWorldPosition(_lp).project(camera);
+  showLabel(kbd, r.left + (_lp.x + 1) / 2 * r.width, r.top + (1 - _lp.y) / 2 * r.height);
+}
 canvas.addEventListener('pointermove', e => {
   const w = toWorld(e); if (!w) return;
   ptr.x = w.x; ptr.y = w.y; ptr.on = true;
@@ -706,14 +722,16 @@ canvas.addEventListener('pointermove', e => {
   }
   setHover(pick());
   canvas.style.cursor = hover >= 0 && itemOf(hover).href ? 'pointer' : 'default';
-  if (hover >= 0) { label.firstChild.textContent = itemOf(hover).name; label.lastChild.textContent = itemOf(hover).meta; label.style.transform = `translate(${e.clientX + 18}px,${e.clientY + 14}px)`; label.classList.add('on'); }
-  else label.classList.remove('on');
+  if (hover >= 0) showLabel(hover, e.clientX, e.clientY);
+  else if (kbd < 0) label.classList.remove('on');
 }, { signal });
 host.addEventListener('hero:focus', e => {
   // detail is the item index, or -1 when focus leaves the links
   const i = e.detail < 0 ? -1 : bodies.findIndex(b => !b.deco && b.item === e.detail);
   setHover(i);
-  if (i >= 0 && !still) bodies[i].w.y += 3;
+  kbd = i;
+  if (i >= 0) { if (!still) bodies[i].w.y += 3; followKeyboard(); }
+  else label.classList.remove('on');
 }, { signal });
 canvas.addEventListener('pointerleave', () => { ptr.on = false; setHover(-1); label.classList.remove('on'); }, { signal });
 canvas.addEventListener('pointerdown', e => {
@@ -836,6 +854,7 @@ function shade(g) {
     }
     acc += dt; while (acc >= DT) { step(now / 1000); acc -= DT; }
     sync(now / 1000, dt); renderer.render(scene, camera);
+    followKeyboard();
     if (poster && !drawn) { drawn = true; requestAnimationFrame(() => { host.dataset.poster = 'ready'; }); }
   };
   raf = requestAnimationFrame(frame);
