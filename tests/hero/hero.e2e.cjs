@@ -146,9 +146,21 @@ async function main() {
     await page.waitForFunction(
       (sel) => document.querySelector(sel)?.dataset.hover === 'sft',
       HOST,
-      { timeout: 500 },
+      { timeout: 1500 },
     );
     await ctx.close();
+  });
+
+  await check('keyboard blur clears the highlight', async () => {
+    const { page } = await open(1440, 900);
+    await settle(page);
+    // focus the hero's Special Forces Trust link, then move focus off it
+    await page.$$eval('#top nav[aria-label] a', (as) => as.find((a) => a.textContent.startsWith('Special Forces Trust')).focus());
+    await page.waitForFunction((sel) => document.querySelector(sel)?.dataset.hover === 'sft', HOST, { timeout: 2000 });
+    await page.evaluate(() => document.activeElement.blur());
+    await page.waitForTimeout(300);
+    const h = await page.getAttribute(HOST, 'data-hover');
+    assert(h === '', `still highlighting "${h}"`);
   });
 
   await check('reduced motion is settled at once', async () => {

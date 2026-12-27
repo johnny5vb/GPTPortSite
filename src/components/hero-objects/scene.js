@@ -710,7 +710,8 @@ canvas.addEventListener('pointermove', e => {
   else label.classList.remove('on');
 }, { signal });
 host.addEventListener('hero:focus', e => {
-  const i = bodies.findIndex(b => b.item === e.detail);
+  // detail is the item index, or -1 when focus leaves the links
+  const i = e.detail < 0 ? -1 : bodies.findIndex(b => !b.deco && b.item === e.detail);
   setHover(i);
   if (i >= 0 && !still) bodies[i].w.y += 3;
 }, { signal });
@@ -771,7 +772,7 @@ function shade(g) {
     bodies.push({ key: p.key, item, g });
   });
   markG.userData.block = true;
-  bodies.push({ key: 'mark', item: -1, g: markG, deco: true });
+  bodies.push({ key: 'mark', item: null, g: markG, deco: true });
   bodies.forEach((b, i) => {
     Object.assign(b, { home: new V3(), p: new V3(), v: new V3(), r: new THREE.Euler(), r0: new THREE.Euler(), w: new V3(), s: 1, hv: 0, live: false, liveAt: -9, size: 1, k: 1 });
     if (!b.deco) b.g.userData.i = i;
