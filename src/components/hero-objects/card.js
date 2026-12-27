@@ -76,7 +76,7 @@ const fontsReady = (family, weights) =>
  * size in stage units; the caption is drawn only once Newsreader has loaded.
  */
 export async function portraitCard({ url, fontDisplay, name, role, w, h }) {
-  const [img] = await Promise.all([loadImage(url), fontsReady(fontDisplay, [500, 400])]);
+  const [img] = await Promise.all([loadImage(url), fontsReady(fontDisplay, [600, 500])]);
   const TW = 800, TH = Math.round((TW * h) / w), px = TW / w; // canvas px per stage unit
   const c = document.createElement('canvas');
   c.width = TW; c.height = TH;
@@ -95,8 +95,10 @@ export async function portraitCard({ url, fontDisplay, name, role, w, h }) {
   const d = data.data;
   for (let i = 0; i < d.length; i += 4) {
     const luma = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    const v = Math.min(255, (luma * 255) / 236); // paper (~246) to white
-    d[i] = d[i + 1] = d[i + 2] = v;
+    const v = Math.min(1, luma / 236); // paper (~246) to white
+    // deepen the mid-tones: the texture is shrunk 2-4x on screen, which
+    // averages fine engraved lines toward gray; this keeps their weight
+    d[i] = d[i + 1] = d[i + 2] = 255 * v ** 1.6;
   }
   ic.putImageData(data, 0, 0);
   ctx.globalCompositeOperation = 'multiply';
@@ -104,15 +106,18 @@ export async function portraitCard({ url, fontDisplay, name, role, w, h }) {
   ctx.globalCompositeOperation = 'source-over';
 
   // Caption, as in the mockup: 22.4 units from the left, 19.2 from the bottom.
+  // One weight heavier than the mockup's 500/400: the browser set it at about
+  // 11px, where Newsreader's small optical size is sturdier; here it is drawn
+  // large on the texture (the display cut) and then shrunk.
   const nameSize = 23.2 * px, roleSize = 16 * px;
   const roleMid = TH - 19.2 * px - (roleSize * 1.15) / 2;
   const nameMid = roleMid - (roleSize * 1.15) / 2 - (nameSize * 1.15) / 2;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = CARBON;
-  ctx.font = `500 ${nameSize}px ${fontDisplay}`;
+  ctx.font = `600 ${nameSize}px ${fontDisplay}`;
   ctx.fillText(name, 22.4 * px, nameMid);
-  ctx.globalAlpha = 0.78; // a touch above the mockup's 0.7: the card is lit and filtered
-  ctx.font = `400 ${roleSize}px ${fontDisplay}`;
+  ctx.globalAlpha = 0.8;
+  ctx.font = `500 ${roleSize}px ${fontDisplay}`;
   ctx.fillText(role, 22.4 * px, roleMid);
   ctx.globalAlpha = 1;
 
@@ -144,7 +149,7 @@ export async function markSticker({ url }) {
 
 /**
  * An acrylic tag with a punched hole at the left, sized like the mockup's
- * label: 14.4-unit Newsreader 500 type, 8.8 units of padding top and bottom,
+ * label: 14.4-unit Newsreader type (600; see below), 8.8 units of padding top and bottom,
  * 26.4 at the left (room for the hole) and 12 at the right. Call it only after
  * Newsreader has loaded (scene.js waits for it at boot). userData.stageW is the
  * tag's width in stage units.
@@ -152,8 +157,11 @@ export async function markSticker({ url }) {
 export function tagObject({ text, tone, fontDisplay }) {
   const size = 14.4, H = 32, pad = { l: 26.4, r: 12 };
   const px = 8;
+  // 600, not the mockup's 500: drawn this large it is Newsreader's display
+  // cut, which thins out when the texture is shrunk (see the card caption)
+  const font = `600 ${size * px}px ${fontDisplay}`;
   const probe = document.createElement('canvas').getContext('2d');
-  probe.font = `500 ${size * px}px ${fontDisplay}`;
+  probe.font = font;
   const W = pad.l + probe.measureText(text).width / px + pad.r;
 
   const c = document.createElement('canvas');
@@ -161,8 +169,8 @@ export function tagObject({ text, tone, fontDisplay }) {
   const ctx = c.getContext('2d');
   ctx.fillStyle = tone === 'seafoam' ? SEAFOAM : CHALK;
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = CARBON;
-  ctx.font = `500 ${size * px}px ${fontDisplay}`;
+  ctx.fillStyle = tone === 'seafoam' ? CHALK : CARBON; // spec: Seafoam with Chalk text
+  ctx.font = font;
   ctx.textBaseline = 'middle';
   ctx.fillText(text, pad.l * px, (H / 2) * px + size * px * 0.06);
 

@@ -85,7 +85,9 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   return (
     <section id="top" className="section-dark relative overflow-hidden bg-carbon">
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[2vw] min-[960px]:pb-10 min-[960px]:pl-[clamp(1.25rem,4vw,4rem)] min-[960px]:pr-[4vw] min-[960px]:pt-24">
+      {/* From 960px: the copy lines up with the nav logo, and past 1440px the
+          two columns hold a centered 1440px measure (the mockup's padding). */}
+      <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[2vw] min-[960px]:pb-10 min-[960px]:pl-[max(clamp(1.25rem,4vw,4rem),calc((100vw_-_1440px)/2_+_24px))] min-[960px]:pr-[max(4vw,calc((100vw_-_1440px)/2))] min-[960px]:pt-24">
         <div
           data-copy
           className="relative z-10 w-full max-w-[640px] justify-self-center px-6 min-[600px]:px-10 min-[960px]:max-w-none min-[960px]:justify-self-stretch min-[960px]:px-0"

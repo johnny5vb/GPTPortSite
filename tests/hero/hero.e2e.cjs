@@ -208,6 +208,19 @@ async function main() {
     });
   }
 
+  for (const [w, h] of SIZES.filter(([w]) => w >= 960)) {
+    await check(`headline in three lines @${w}x${h}`, async () => {
+      const { page } = await open(w, h);
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
+      const { lines } = await page.$eval('#top h1', (el) => {
+        const cs = getComputedStyle(el);
+        return { lines: Math.round(el.getBoundingClientRect().height / (parseFloat(cs.fontSize) * parseFloat(cs.lineHeight) / parseFloat(cs.fontSize))) };
+      });
+      assert(lines <= 3, `headline runs to ${lines} lines`);
+    });
+  }
+
   await check('headline text', async () => {
     const { page } = await open(1440, 900);
     const t = (await page.textContent('#top h1')).replace(/\s+/g, ' ').trim();
@@ -303,6 +316,42 @@ async function main() {
     await page.mouse.up();
     await page.waitForTimeout(1500);
     assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
+  });
+
+  // The spec: "Carelon" is Seafoam with Chalk text. Counts Chalk-bright
+  // pixels inside the tag; Carbon lettering leaves almost none.
+  await check('carelon tag has chalk lettering', async () => {
+    const { page } = await open(1440, 900, { reducedMotion: 'reduce' });
+    await settle(page);
+    await page.waitForTimeout(400);
+    const r = (await rects(page))['tag-carelon'];
+    const c = await page.$eval(HOST, (el) => {
+      const b = el.getBoundingClientRect();
+      return { x: b.x, y: b.y, w: b.width, h: b.height };
+    });
+    const k = c.w / FRAME.w;
+    // the middle of the tag, clear of its rotated corners and its hole
+    const clip = {
+      x: c.x + (r.x - FRAME.x0 + r.w * 0.35) * k,
+      y: c.y + (r.y - FRAME.y0 + r.h * 0.3) * k,
+      width: r.w * 0.55 * k,
+      height: r.h * 0.4 * k,
+    };
+    const png = (await page.screenshot({ clip })).toString('base64');
+    const bright = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = 'data:image/png;base64,' + src;
+      await img.decode();
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const x = cv.getContext('2d');
+      x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, cv.width, cv.height).data;
+      let n = 0, all = 0;
+      for (let i = 0; i < d.length; i += 4, all++) if (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] > 185) n++;
+      return n / all;
+    }, png);
+    assert(bright > 0.04, `only ${(bright * 100).toFixed(1)}% of the tag is Chalk-bright`);
   });
 
   /* ---------- home title and descriptions (Task 4) ---------- */

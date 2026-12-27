@@ -749,7 +749,7 @@ function shade(g) {
 /* ---------- boot ---------- */
 (async () => {
   const [, cardG, markG] = await Promise.all([
-    document.fonts.load(`500 40px ${fontDisplay}`).catch(() => {}),
+    document.fonts.load(`600 40px ${fontDisplay}`).catch(() => {}), // the tags are drawn at 600
     portraitCard({ url: assets.portrait, fontDisplay, name: 'John Carman', role: 'Creative director, Virginia Beach', w: CARD.w, h: CARD.h }),
     markSticker({ url: assets.mark }),
   ]);
