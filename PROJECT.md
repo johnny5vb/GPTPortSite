@@ -2632,3 +2632,13 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     still pile's fallback reveal now runs top down to match. The two hero
     buttons are Newsreader like the rest of the hero; Instrument Sans is
     retired again and no longer loaded.
+44. **Sharp leadership covers.** The home leadership cards told the browser
+    their covers were 360px wide (`sizes="360px"`), but with four case
+    studies they run two across and draw 513 to 816px wide on desktops (over
+    2,200 device pixels on a 2560 2x screen), so a 384 or 750px file was
+    stretched and looked pixelated. The hint now follows the grid's own rule
+    (two or three across), and the independent rows' thumbnails ask for a
+    quarter of the screen from 768px up. `node tests/home/covers.e2e.cjs`
+    checks that every visible Work image loads at least as many pixels as it
+    draws, from a 390 3x phone to a 2560 2x screen. Elsewhere (Leadership
+    page, case studies) images already loaded at full size.
