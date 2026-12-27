@@ -30,10 +30,10 @@ colors:
 typography:
   hero:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(2.4rem, 5.6vw, 5rem)"
+    fontSize: "clamp(38px, 4.6vw, 76px)"
     fontWeight: 500
     lineHeight: 1.04
-    letterSpacing: "-0.04em"
+    letterSpacing: "-0.01em"
     fontVariation: "'opsz' 60"
   display-xl:
     fontFamily: "Newsreader, Georgia, serif"
@@ -133,13 +133,13 @@ components:
 
 The site reads like a designer's printed monograph. Type is a classical serif, set large and quiet. The work is presented as plates on neutral grounds with a plain caption beneath each one. Sections are numbered, and small mono labels annotate the margins the way a catalog does. Nothing on the page is there to sell. The work carries the argument, and the design's job is to frame it and then step back.
 
-The ground is warm Chalk, a tactile editorial paper rather than stark white. Carbon carries the structure: type, the featured leadership band, the contact close and the footer. Oat warms the supporting bands. The original Carman Seafoam is the signature, and Vermilion is a small expressive accent for numbers, punctuation and interaction. Alternating Chalk, Carbon and Oat bands give the long scroll its rhythm. Motion is present but restrained: headings rise once as they arrive, the hero's chain of 3D pieces steps slowly across the page, and pages crossfade into each other.
+The ground is warm Chalk, a tactile editorial paper rather than stark white. Carbon carries the structure: type, the featured leadership band, the contact close and the footer. Oat warms the supporting bands. The original Carman Seafoam is the signature, and Vermilion is a small expressive accent for numbers, punctuation and interaction. Alternating Chalk, Carbon and Oat bands give the long scroll its rhythm. Motion is present but restrained: headings rise once as they arrive, the hero's pile of 3D pieces lands once around the portrait card and then floats in place, and pages crossfade into each other.
 
 The voice is quiet authority: confident, senior, direct. Rejected looks, all confirmed by the owner, include drifting or busy hero motion, color washes behind the work, composites made of mixed screenshots, before-and-after staged with boxed cards, drop shadows and arrows, and generated imagery standing in for a real event.
 
 **Key Characteristics:**
 - One serif family (Newsreader) for display and text, told apart by its optical-size axis, plus JetBrains Mono for labels.
-- Headlines carry emphasis by tone, not hue: a dimmed setup clause before a full-strength payoff. The one exception is the home hero, whose second line is set whole in Seafoam.
+- Headlines carry emphasis by tone, not hue: a dimmed setup clause before a full-strength payoff. The home hero is one line of thought set whole in Chalk on Carbon.
 - Chalk ground, Carbon structure, Seafoam signature, Vermilion as a single rare accent.
 - The work shown on neutral plates, never on a color wash.
 - Flat surfaces separated by tone and hairline borders, not shadows.
@@ -150,7 +150,7 @@ The voice is quiet authority: confident, senior, direct. Rejected looks, all con
 Six brand colors, applied roughly 50% Chalk and warm neutrals, 30% Carbon, 15% Seafoam and a trace of Vermilion, with Oat and White in support. These are guidelines, not quotas. Frontmatter keys match the CSS tokens in `src/app/globals.css`, so `colors.chalk` is `--color-chalk` and the Tailwind class `bg-chalk`.
 
 ### Brand
-- **Carman Seafoam** (#3b9a7e, `seafoam`): the brand green, a slightly deeper take on the CC mark artwork's #1cb791, chosen by the owner because the artwork value reads too bright on screen. The signature: logo and marks, the primary button, the hero wordmark, the résumé feature panel, small graphic details. Never tint, lighten, resaturate or approximate it.
+- **Carman Seafoam** (#3b9a7e, `seafoam`): the brand green, a slightly deeper take on the CC mark artwork's #1cb791, chosen by the owner because the artwork value reads too bright on screen. The signature: logo and marks, the primary button, the hero's CC sticker and Carelon tag, the résumé feature panel, small graphic details. Never tint, lighten, resaturate or approximate it.
 - **Vermilion** (#f46b43, `vermilion`): the rare accent. Next to Seafoam in small repeated markers it read as red-and-green holiday, so it no longer appears in the interface chrome. It is kept for one deliberate moment, the contact headline's full stop, and for illustration and content. Never repeat it as a marker and never fill a large area with it.
 - **Chalk** (#f5f4ef, `chalk`): the page ground.
 - **Carbon** (#202524, `carbon`): primary text and the dark structural bands. Use it where you would reach for black.
@@ -182,7 +182,7 @@ Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`,
 **Label Font:** JetBrains Mono (fallback ui-monospace), uppercase and tracked, for labels, dates, stats, chips and button text. This is settled house style, not a template habit.
 
 ### Hierarchy
-- **Hero** (500, clamp 2.4 to 5rem, 1.04, -0.04em): the home page headline only.
+- **Hero** (500, clamp 38px to 76px at 4.6vw, 1.04, -0.01em, at most 9.5em wide): the home page headline only.
 - **Display XL** (`t-display-xl`): the page title, one per page.
 - **Display LG** (`t-display-lg`): section headings.
 - **Display MD** (`t-display-md`): band and sub-section headings.
@@ -192,17 +192,17 @@ Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`,
 - **Body, mute** (`t-body-mute`): secondary text and captions.
 - **Label** (`t-label`, 11px, 0.22em) and **Label, small** (`t-label-sm`, 10px, 0.18em): all mono annotation.
 
-**The Tone, Not Hue Rule.** Never set a headline word in italic and recolor it, and never underline-swipe it. That treatment was removed site-wide because it reads as an AI-generated site. Emphasis inside a headline comes from `.hl-lead` dimming the setup clause. The single exception is the home hero: a whole upright second line in Seafoam ("Creative built to deliver."), a brand statement rather than a recolored word.
+**The Tone, Not Hue Rule.** Never set a headline word in italic and recolor it, and never underline-swipe it. That treatment was removed site-wide because it reads as an AI-generated site. Emphasis inside a headline comes from `.hl-lead` dimming the setup clause. The home hero has no exception: its headline ("The idea, the design and the system behind it") is set whole in Chalk.
 
 **The Ladder Rule.** Pick from these rungs. Don't write a new heading clamp, a new body opacity or a third label size; the site once had nine heading sizes on one page and read as a new hierarchy in every band. Deliberate one-off display moments are accents, not new rungs.
 
 ## Layout
 
-Content runs full width inside a fluid gutter (`container-x`, clamp 1.25rem to 4rem). Sections stack vertically with generous rhythm (64px, 96px from `sm`, 160px from `md`) and a hairline rule at the top of each (`rule-top`). Headings are left-anchored, never split into a narrow label column beside a wide content column. The home hero is a Chalk band, full height on desktop and capped by width on phones (`min(100svh, 92vw + 10rem)`) and tablets (`min(100svh, max(40rem, 92vw))`) so the wordmark doesn't float in empty space: the chain of 3D pieces runs across it on a diagonal, the stacked wordmark sits behind as a tonal watermark, and the headline is anchored bottom left. Below it, Carbon, Chalk and Oat bands alternate. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280). A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception.
+Content runs full width inside a fluid gutter (`container-x`, clamp 1.25rem to 4rem). Sections stack vertically with generous rhythm (64px, 96px from `sm`, 160px from `md`) and a hairline rule at the top of each (`rule-top`). Headings are left-anchored, never split into a narrow label column beside a wide content column. The home hero is a Carbon band in a grid capped at 1440px. From 960px wide the copy (headline, one line about John, two buttons) sits on the left and the stage on the right; below 960px the stage comes first, centered, with the copy under it. The stage is an 800 by 740 drawing scaled as one piece, sized to the screen so the buttons stay on the first screen of a phone, and its canvas bleeds 8% past it on every side so pieces can hang over its edge. Below it, Carbon, Chalk and Oat bands alternate. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280). A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception.
 
 ## Elevation & Depth
 
-Flat, with tonal layering. Depth comes from flat color blocks (Chalk, Oat, Carbon, White cards) and 1px hairlines, never from stacked shadows. The hero's 3D pieces cast one soft physical shadow onto the Chalk; nothing else does. A 4% fractal-noise overlay gives the whole page a faint print grain.
+Flat, with tonal layering. Depth comes from flat color blocks (Chalk, Oat, Carbon, White cards) and 1px hairlines, never from stacked shadows. The hero's 3D pieces cast one soft physical shadow onto an unseen wall just behind them, which darkens the Carbon a little; nothing else does. A 4% fractal-noise overlay gives the whole page a faint print grain.
 
 **Shadow Vocabulary:** one shadow only, `0 30px 80px -40px rgba(0,0,0,0.9)`, under the browser-chrome frames that hold website screenshots in case studies.
 
@@ -210,7 +210,7 @@ Flat, with tonal layering. Depth comes from flat color blocks (Chalk, Oat, Carbo
 
 ## Shapes
 
-Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, frames and rows 8px (`rounded-lg`), thumbnails inside rows 6px (`rounded-md`). Every button, chip and pill is fully rounded (`rounded-full`). Borders are 1px hairlines; a dashed `line-2` border marks a placeholder that is waiting for a real asset. The hero portrait sits in a 12px frame with a 3px Seafoam rule along its bottom edge, like a print on a mat.
+Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, frames and rows 8px (`rounded-lg`), thumbnails inside rows 6px (`rounded-md`). Every button, chip and pill is fully rounded (`rounded-full`). Borders are 1px hairlines; a dashed `line-2` border marks a placeholder that is waiting for a real asset. The hero portrait is a Chalk card with rounded corners in the 3D pile, its caption printed along the bottom like a print.
 
 ## Components
 
@@ -232,7 +232,7 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 
 **Custom cursor.** On fine pointers, a Carbon ring and dot (each with a faint Chalk halo, so they read on Carbon too) replace the system cursor; the ring turns Seafoam over anything clickable. It never fills solid, and only a short allow-list of `data-cursor` values shows a word beside it.
 
-**Hero chain.** The home hero (`src/components/hero-objects/`) is a three.js scene: one 3D piece per published case study, built procedurally or extruded from a traced mark, hung on springs along a diagonal from top left to bottom right, on Chalk, in front of the stacked wordmark set tonal in Chalk shade (#e3ded2), like an embossed watermark, so the chain and headline lead (the full-color mark stays in the nav). The chain steps up and to the left in a slow move, then hold (1.8s, then 2.6s), and wraps back in off screen, so no piece is ever on screen twice. On phones it becomes a compact, gently tilted band centered between the nav and the headline. Hover lifts a piece and shows its title (Display SM) and category (Label, small) from `projects.ts`; a click opens the case study; drag and scroll nudge it. Three pieces also act on hover: the Pathway dentures chatter on a hinge, the Friends Rehab keys jangle on their ring, and the Colony mug rocks while its coffee (dark, with a crema ring) lags and sloshes, throwing a teardrop splash from the open side of the rim at the top of a swing. Light is a warm sky and ground wash, one high, nearly frontal key and a quiet fill; the page plane sits close behind the chain, so each piece casts a short, soft, warm shadow just below itself. Drafts never appear. The drift pauses while a piece is hovered or held, the scene stops rendering off screen and in hidden tabs, and reduced motion holds the chain still. The canvas sits at `z-0`, the headline at `z-10`. The earlier contour-field hero (`Hero.tsx`, `HeroIsolines.tsx`) is retired but kept in the repo. On phones (under 820px) the drifting chain becomes a composed cluster: three tight, overlapping rows (4 / 3 / 4) with the biggest marks in the middle, sized to fill the band between the nav and the headline, the tonal wordmark centered right behind it, and each piece only floating gently in place.
+**Hero pile.** The home hero (`src/components/hero-objects/`) is a three.js scene of John's portrait card with the work piled around and over it. The card is Chalk with the engraved portrait in grayscale (no sepia) and his name and "Creative director, Virginia Beach" printed under it, tilted 4 degrees. Each published case study is a 3D piece, built procedurally or extruded from a traced mark, set in a fixed slot (`stage.mjs`): Special Forces Trust, the CQAP check and Stamp Out Stigma tuck behind the card and are shaded a little darker; the rest sit in front, overlapping its edges but never covering the face. A Seafoam CC sticker sits at the top right of the card, and two paper tags, Carelon and Marketing Bench, hang on their pieces. On load the pieces fly in from the center once and settle with a little spring, behind pieces first; after that each floats gently in place. The entrance only runs while the hero is on screen, so a page opened already scrolled down still finds it settled. Hover (or keyboard focus on the hidden list of piece links) lifts a piece toward the viewer, brings a piece from behind the card to the front, and shows its title (Display SM) and category (Label, small) in Chalk with a soft Carbon glow; a click or tap opens the case study and a drag does not. Three pieces also act on hover: the Pathway dentures chatter on a hinge, the Friends Rehab keys jangle on their ring, and the Colony mug rocks while its coffee (dark, with a crema ring) lags and sloshes, throwing a teardrop splash from the open side of the rim at the top of a swing. Light is a warm sky and ground wash, one high, nearly frontal key and a quiet fill. A still of the settled pile (`public/hero/poster-v1.webp`, made by `scripts/hero-poster.cjs`) shows from first paint and stays when WebGL is missing or Save-Data is on. The scene stops rendering off screen and in hidden tabs, and reduced motion shows the pile settled and still. The tonal wordmark, the drifting chain and the phone cluster are retired.
 
 ## Do's and Don'ts
 
@@ -240,8 +240,8 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 - **Do** reveal section headings and key blocks once as they enter view (rise 24px and fade, 0.9s, ease `[0.16, 1, 0.3, 1]`, `once: true`). This is settled house motion, not something to trim.
 - **Do** keep the motion quiet: one entrance per element, nothing that loops in the reader's eye line except the contour field.
 - **Do** give every motion a reduced-motion end state: Lenis smooth scroll switches off, transitions collapse, the contour field draws one still frame.
-- **Do** start motion on text from a position, not from `opacity: 0`, where a contrast scanner needs to read it (the hero kicker slides in from `x: -16`).
-- **Do** measure contrast on the composited page wherever text sits over the canvas; axe can't see it. The hero headline is Carbon on Chalk, with its second line in Seafoam (3.1:1, which passes only because it is display size; never use that line's treatment below 24px).
+- **Do** start motion on text from a position, not from `opacity: 0`, where a contrast scanner needs to read it (the hero headline rises from `y: 24`).
+- **Do** measure contrast on the composited page wherever text sits over the canvas; axe can't see it. The hero copy is Chalk on Carbon (the line at 80%); the hover label carries a Carbon glow so it holds wherever it lands over a piece.
 - **Do** separate items with `/`, write date ranges with an en dash and single spaces (`2023 – Present`), and use US spelling in visible copy.
 - **Do** bump an image's filename (`-v2`, `-v3`) whenever its pixels change; optimized images are cached for a year.
 

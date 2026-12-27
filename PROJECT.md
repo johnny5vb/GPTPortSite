@@ -167,7 +167,17 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
 
 ## Major components
 
-- **`Hero.tsx`** — Section 00. Two-column portrait hero: headline
+- **`hero-objects/`** — Section 00, the live home hero (`HeroObjects` →
+  `HeroObjectsClient.tsx` → `scene.js`). On Carbon: the headline "The idea,
+  the design and the system behind it", one line about John, and two buttons
+  (See the work / Download résumé) beside a stage where his portrait card
+  (`card.js`) sits in a pile of 3D client pieces in fixed slots
+  (`stage.mjs`), some tucked behind the card. A still of the pile
+  (`/hero/poster-v1.webp`, from `scripts/hero-poster.cjs`) shows first and
+  stays without WebGL or with Save-Data on. Checks: `npm run test:hero`
+  (stage math) and `node tests/hero/hero.e2e.cjs` (browser, against
+  `next start -p 3100`).
+- **`Hero.tsx`** — On disk, unused since the 3D hero (#35). Two-column portrait hero: headline
   ("Creative direction, and the systems that *make it repeatable.*"), a
   proof row (20+ / 15+ / 5), work-first CTAs, and the engraved portrait
   (`/brand/portrait-hero-v3.jpg` — versioned, see #50) framed as a print, stretched to meet the
@@ -2558,3 +2568,26 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     progress, Work arrow and footer slash are Seafoam; the primary button
     deepens to Carbon on hover. Vermilion survives only as the contact
     headline's full stop.
+
+### Later session — portrait hero
+
+40. **The hero is John's portrait card with the work piled around it.** The
+    tonal wordmark, the drifting chain and the phone cluster are gone. On
+    Carbon, a Chalk card with the engraved portrait (grayscale, no sepia, at
+    the owner's request) and his name sits at the center; the 3D client
+    pieces sit in fixed slots around and over it (`stage.mjs`), with Special
+    Forces Trust, CQAP and Stamp Out Stigma tucked behind and shaded darker.
+    A Seafoam CC sticker and two paper tags (Carelon, Marketing Bench) ride
+    on top; the Marketing Bench laptop was made smaller than first drawn, at
+    the owner's request. Pieces fly in once and then float; hover or keyboard
+    focus lifts a piece (one from behind comes in front), tap or click opens
+    the case study, drag does not. New headline "The idea, the design and
+    the system behind it", a line about John, and two buttons (See the work,
+    Download résumé). The layout is copy left, stage right from 960px, and
+    stage over copy below that, with the buttons on a phone's first screen.
+    A poster image covers no WebGL and Save-Data. Home title is now "John
+    Carman / Creative Director / Carman Creative", and the home, share-card
+    and Person descriptions all read the same new line (`src/lib/seo.ts`).
+    `HeroWordmark.tsx` was deleted. Design doc and plan:
+    `docs/superpowers/specs/2026-12-27-hero-portrait-design.md`,
+    `docs/superpowers/plans/2026-12-27-hero-portrait.md`.

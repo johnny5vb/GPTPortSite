@@ -11,7 +11,7 @@ wordmark) reads as a logo wall: no person, no hierarchy, and a generic
 headline. The owner wants something that catches attention and represents him
 as a hands-on creative, not only a manager of teams.
 
-The new hero puts his engraved portrait at the center, printed on an Oat card,
+The new hero puts his engraved portrait at the center, printed on a Chalk card,
 with the real 3D project pieces piled on and around it: some in front of the
 card, some tucked behind. The overlapping is the point. The owner explicitly
 likes how the pieces sit on top of the portrait and does not want it cleaned
@@ -124,7 +124,7 @@ degrees):
 | CC sticker | 520 | 56 | 104 | 12 | front |
 | keys | 280 | 12 | 100 | -8 | front |
 | carelon | 10 | 210 | 240 | -10 | front |
-| laptop | 460 | 430 | 300 | 6 | front |
+| laptop | 500 | 460 | 240 | 6 | front |
 | teeth | 550 | 260 | 150 | 16 | front |
 | pfc | 170 | 545 | 140 | -12 | front |
 | colony | 360 | 560 | 118 | 4 | front |
@@ -139,11 +139,19 @@ Within the front layer, stacking follows the mockup: fd and teeth lowest,
 then carelon, keys, laptop and pfc, with colony and the CC sticker on top.
 Spike's K9 Fund stays excluded while its project is a draft.
 
+### Owner changes during the build
+
+Two changes the owner asked for after seeing the first build, now part of
+this design: the portrait is grayscale on a Chalk card instead of sepia on
+Oat, and the Marketing Bench laptop is smaller (slot 500, 460, 240 wide
+instead of 460, 430, 300), so it is no bigger than the Carelon mark.
+
 ### The portrait card
 
-A thin Oat card in the scene, with slightly rounded corners and a soft
-shadow on the wall behind. Its face carries `portrait-hero-v3.jpg` blended
-onto Oat (the engraving's cream ground disappears into the card) across the
+A thin Chalk card in the scene, with slightly rounded corners and a soft
+shadow on the wall behind. Its face carries `portrait-hero-v3.jpg` turned
+grayscale and blended onto Chalk (the engraving's cream ground disappears
+into the card) across the
 top 84%, and a caption at the bottom: "John Carman" and, smaller, "Creative
 director, Virginia Beach", set in Newsreader. The card does not move or
 react to hover.
