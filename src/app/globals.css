@@ -80,9 +80,6 @@
   --font-display: var(--font-newsreader);
   --font-sans: var(--font-newsreader);
   --font-mono: var(--font-jetbrains);
-  /* `font-ui`: Instrument Sans, for interface copy beside display type (the home hero's
-     buttons). `font-sans` stays Newsreader: it is the body face. */
-  --font-ui: var(--font-instrument);
 }
 
 @layer base {
@@ -381,6 +378,28 @@
     color: var(--color-bone);
   }
 
+  /* Home hero: the still of the whole pile, when it stands in for the live
+     scene, is revealed from the top down, as the live pieces drop in. The card
+     under it is the same picture, so only the pieces appear to arrive. */
+  .hero-pile {
+    -webkit-mask-image: linear-gradient(to bottom, #000 var(--hero-drop), transparent calc(var(--hero-drop) + 22%));
+    mask-image: linear-gradient(to bottom, #000 var(--hero-drop), transparent calc(var(--hero-drop) + 22%));
+    animation: hero-drop 1.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+  /* While the live pieces drop in, the canvas's top 64px fades to clear: the
+     canvas starts just under the top of the window, above the nav's lower
+     edge, so pieces slide out from under the nav rather than appearing sliced
+     at the canvas edge. The fade lifts once the last piece is below it. */
+  [data-drop] > canvas {
+    --drop-edge: 64px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--drop-edge));
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--drop-edge));
+    transition: --drop-edge 0.4s ease-out;
+  }
+  [data-drop="out"] > canvas {
+    --drop-edge: 0px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -390,6 +409,51 @@
       transition-duration: 0.001ms !important;
       scroll-behavior: auto !important;
     }
+    /* The hero's pile still arrives for reduced motion, as a plain fade: the
+       live layer fades in over the card, and the still pile fades rather than
+       closing in. (Same layer and more specific, so these win.) */
+    [data-live-layer] {
+      transition-duration: 600ms !important;
+    }
+    .hero-pile {
+      -webkit-mask-image: none;
+      mask-image: none;
+      animation: hero-fade 600ms ease-out both !important;
+    }
+  }
+}
+
+/* The hero pile's arrivals (see .hero-pile). --hero-drop is how far down the
+   still pile is shown so far; at rest, all of it is. */
+@property --drop-edge {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hero-drop {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@keyframes hero-drop {
+  from {
+    --hero-drop: -22%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    --hero-drop: 100%;
+    opacity: 1;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

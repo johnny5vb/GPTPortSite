@@ -11,12 +11,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { STAGE, FRAME, CARD, SLOTS, FRONT_ORDER, TAGS, Z, zFor, unitsPerStage, stageToWorld } from './stage.mjs';
+import { FRAME, CARD, SLOTS, FRONT_ORDER, TAGS, Z, zFor, unitsPerStage, stageToWorld } from './stage.mjs';
 import { portraitCard, markSticker, tagObject } from './card.js';
 
-export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, poster = false }) {
+export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, onLost, onFail, entrance = () => true, poster = /** @type {string | null} */ (null) }) {
 const ac = new AbortController(), signal = ac.signal;
-let raf = 0, alive = true, visible = true;
+let raf = 0, alive = true, visible = true, lost = false;
+// The pieces' outlines (data-rects) feed the browser checks only; measuring
+// every vertex is too costly to run for visitors.
+const forChecks = navigator.webdriver === true || new URLSearchParams(location.search).has('rects');
 const V3 = THREE.Vector3;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -40,8 +43,15 @@ const CAM_Z = 6.5;
 /* ---------- renderer ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-catch { return () => {}; }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+catch { onFail?.(); return () => {}; }
+// If the browser drops the GL context (phones do this to background tabs),
+// stop and hand back to the still poster rather than leave an empty or dim stage.
+renderer.domElement.addEventListener('webglcontextlost', () => {
+  lost = true; cancelAnimationFrame(raf);
+  renderer.domElement.style.visibility = 'hidden';
+  label.classList.remove('on');
+  onLost?.();
+}, { signal });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -570,7 +580,15 @@ function homes() {
     _v.set(b.box.cx, b.box.cy, 0).multiplyScalar(b.size).applyAxisAngle(Z_AXIS, -s.rot * Math.PI / 180);
     b.home.set(c.x - _v.x, c.y - _v.y, z);
     b.k = k;
-    if (!b.live) { b.p.copy(b.home); b.r.copy(b.r0); }
+    // A piece still waiting to drop stays above the stage's top edge, straight
+    // over its slot and turned a little, through any resize. hs is its height
+    // and fall how far its center drops, both in stage units.
+    b.hs = s.w * b.box.h / b.box.w;
+    b.fall = b.drops ? s.y + b.hs / 2 - (FRAME.y0 - b.hs * 0.75) : 0;
+    if (!b.live) {
+      b.p.copy(b.home); b.p.y += b.fall * k; b.r.copy(b.r0);
+      if (b.drops) { b.r.x += 0.6; b.r.y -= 0.9; b.r.z += b.tip; }
+    }
   }
   if (card) {
     cardSize = CARD.w * unitsPerStage(Z.card, view);
@@ -592,6 +610,10 @@ function layout() {
   if (!w || !h) return;
   camera.aspect = w / h;
   camera.position.z = CAM_Z;
+  // The screen's density, within a budget of about what a 2x desktop draws
+  // (3.4M pixels): a phone's small canvas gets its full 3x, so the card's
+  // lettering is as sharp as the still card it replaces.
+  renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.5), Math.max(2, Math.sqrt(3.4e6 / (w * h)))));
   renderer.setSize(w, h, false);
   camera.updateProjectionMatrix();
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -609,7 +631,7 @@ function layout() {
 // the hero's browser checks. Measured at the home pose so the float and any
 // spring motion in flight don't change it.
 function writeRects() {
-  if (!bodies.length || !card) return;
+  if (!forChecks || !bodies.length || !card) return;
   const out = [];
   const at = (g, p, r, s, key) => {
     const keep = [g.position.clone(), g.rotation.clone(), g.scale.clone()];
@@ -626,7 +648,13 @@ function writeRects() {
 const ptr = { x: 0, y: 0, on: false };
 let drag = null, hover = -1, clock = 0, settled = false;
 const DT = 1 / 120;
-const still = reduce || poster;
+// The drop: gravity in stage units per second squared (the laptop, which falls
+// farthest, lands in about 0.6 s) and how much speed a bounce keeps.
+const GRAVITY = 4700, BOUNCE = 0.38;
+// for the checks: how many pieces wait unseen, and how each one enters
+const seen = { pieces: 0, hidden: 0, entered: 0, aboveTop: 0, maxSide: 0, bounced: 0 };
+const note = () => { if (forChecks) host.dataset.entrance = JSON.stringify(seen); };
+const still = reduce || !!poster;
 function setHover(i) {
   hover = i;
   host.dataset.hover = i >= 0 ? bodies[i].key : '';
@@ -639,23 +667,40 @@ function step(time) {
     const fx = still ? 0 : 2 * k * Math.sin(time * 0.45 + i * 2.3);
     const fy = still ? 0 : 4 * k * Math.sin(time * 0.7 + i * 1.7);
     const hz = i === hover ? (behind ? Z.hoverBehind : b.home.z + Z.hoverLift) : b.home.z;
-    const landing = clock - b.liveAt < 0.9;
-    const stiff = landing ? 40 : 16;
-    const f = new V3((b.home.x + fx - b.p.x) * stiff, (b.home.y + fy - b.p.y) * stiff, (hz - b.p.z) * stiff);
-    if (drag && drag.i === i) f.set((drag.tx - b.p.x) * 140, (drag.ty - b.p.y) * 140, (drag.tz + 0.3 - b.p.z) * 60);
-    const damp = drag && drag.i === i ? 12 : landing ? 9 : 4.2;
-    b.v.addScaledVector(f, DT).multiplyScalar(1 - damp * DT);
-    b.p.addScaledVector(b.v, DT);
+    const held = drag && drag.i === i;
+    if (b.falling && !held) {
+      // falling straight down onto its slot; each bounce keeps BOUNCE of the
+      // speed and knocks it a little askew, until a bounce would be tiny
+      const g = GRAVITY * k;
+      b.v.set(0, b.v.y - g * DT, 0);
+      b.p.set(b.home.x, b.p.y + b.v.y * DT, b.home.z);
+      if (b.p.y <= b.home.y && b.v.y < 0) {
+        b.p.y = b.home.y;
+        const up = -b.v.y * BOUNCE;
+        if (up * up / (2 * g) < 2 * k) { b.falling = false; b.v.set(0, 0, 0); b.landedAt = clock; }
+        else {
+          b.v.y = up;
+          const knock = Math.min(1, up / (900 * k));
+          b.w.x -= 0.8 * knock; b.w.z += (i % 2 ? 0.6 : -0.6) * knock;
+          if (!b.bounces++) { seen.bounced++; note(); }
+        }
+      }
+    } else {
+      if (b.falling) { b.falling = false; b.landedAt = clock; } // caught mid-fall
+      const f = new V3((b.home.x + fx - b.p.x) * 16, (b.home.y + fy - b.p.y) * 16, (hz - b.p.z) * 16);
+      if (held) f.set((drag.tx - b.p.x) * 140, (drag.ty - b.p.y) * 140, (drag.tz + 0.3 - b.p.z) * 60);
+      b.v.addScaledVector(f, DT).multiplyScalar(1 - (held ? 12 : 4.2) * DT);
+      b.p.addScaledVector(b.v, DT);
+    }
     // rotation springs back to its resting pose, with a hover tilt toward the cursor
     const tilt = i === hover && ptr.on ? new V3(-(ptr.y - b.p.y) * 0.5, (ptr.x - b.p.x) * 0.5, 0) : new V3();
     for (const ax of ['x', 'y', 'z']) {
       const target = b.r0[ax] + tilt[ax] + (ax === 'z' && !still ? 0.03 * Math.sin(time * 0.5 + i * 1.3) : 0);
-      b.w[ax] += ((target - b.r[ax]) * (landing ? 30 : 11) - b.w[ax] * (landing ? 9 : 2.6)) * DT;
+      b.w[ax] += ((target - b.r[ax]) * 11 - b.w[ax] * 2.6) * DT;
       b.r[ax] += b.w[ax] * DT;
     }
   }
 }
-const easeOut = t => 1 - Math.pow(1 - t, 3);
 function sync(t, dt) {
   bodies.forEach((b, i) => {
     b.g.position.copy(b.p);
@@ -671,10 +716,12 @@ function sync(t, dt) {
   // a tag rides along with the piece it hangs from
   for (const tg of tags) {
     const b = tg.on;
+    tg.g.visible = b.g.visible;
     tg.g.position.set(tg.home.x + b.p.x - b.home.x, tg.home.y + b.p.y - b.home.y, tg.home.z + b.p.z - b.home.z);
     tg.g.scale.setScalar(tg.size);
   }
-  if (card) card.scale.setScalar(cardSize * (still ? 1 : 0.94 + 0.06 * easeOut(Math.min(1, clock / 0.4))));
+  // the card holds still (it matches the still shown before the scene)
+  if (card) card.scale.setScalar(cardSize);
 }
 
 /* ---------- interaction ---------- */
@@ -689,7 +736,7 @@ function toWorld(e, z = 0) {
 // The nearest thing under the pointer: a piece (or the tag hanging from it)
 // gives its index; the card and the sticker cover what is behind them.
 function pick() {
-  const targets = [...bodies.map(b => b.g), ...tags.map(t => t.g)];
+  const targets = [...bodies.filter(b => b.live).map(b => b.g), ...tags.filter(t => t.on.live).map(t => t.g)];
   if (card) targets.push(card);
   const hits = ray.intersectObjects(targets, true);
   if (!hits.length) return -1;
@@ -708,17 +755,20 @@ function showLabel(i, x, y) {
 let kbd = -1;
 const _lp = new V3();
 function followKeyboard() {
-  if (kbd < 0 || (ptr.on && hover >= 0 && hover !== kbd)) return;
+  if (lost || kbd < 0 || (ptr.on && hover >= 0 && hover !== kbd)) return;
   const r = canvas.getBoundingClientRect();
   bodies[kbd].g.getWorldPosition(_lp).project(camera);
-  showLabel(kbd, r.left + (_lp.x + 1) / 2 * r.width, r.top + (1 - _lp.y) / 2 * r.height);
+  const x = r.left + (_lp.x + 1) / 2 * r.width, y = r.top + (1 - _lp.y) / 2 * r.height;
+  // the piece has left the screen: don't leave its label floating over the page
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) { label.classList.remove('on'); return; }
+  showLabel(kbd, x, y);
 }
 canvas.addEventListener('pointermove', e => {
   const w = toWorld(e); if (!w) return;
   ptr.x = w.x; ptr.y = w.y; ptr.on = true;
   if (drag) {
     const wz = toWorld(e, drag.tz); if (wz) { drag.tx = wz.x; drag.ty = wz.y; }
-    drag.moved += Math.hypot(e.movementX || 0, e.movementY || 0); label.classList.remove('on'); return;
+    drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); label.classList.remove('on'); return;
   }
   setHover(pick());
   canvas.style.cursor = hover >= 0 && itemOf(hover).href ? 'pointer' : 'default';
@@ -727,7 +777,8 @@ canvas.addEventListener('pointermove', e => {
 }, { signal });
 host.addEventListener('hero:focus', e => {
   // detail is the item index, or -1 when focus leaves the links
-  const i = e.detail < 0 ? -1 : bodies.findIndex(b => !b.deco && b.item === e.detail);
+  let i = e.detail < 0 ? -1 : bodies.findIndex(b => !b.deco && b.item === e.detail);
+  if (i >= 0 && !bodies[i].live) i = -1;
   setHover(i);
   kbd = i;
   if (i >= 0) { if (!still) bodies[i].w.y += 3; followKeyboard(); }
@@ -737,15 +788,20 @@ canvas.addEventListener('pointerleave', () => { ptr.on = false; setHover(-1); la
 canvas.addEventListener('pointerdown', e => {
   toWorld(e); const i = pick(); if (i < 0) return;
   const b = bodies[i], w = toWorld(e, b.home.z); if (!w) return;
-  drag = { i, tx: w.x, ty: w.y, tz: b.home.z, moved: 0, t: performance.now() };
+  // a tap may wobble a little (more for a finger); farther than that is a drag
+  drag = { i, tx: w.x, ty: w.y, tz: b.home.z, x0: e.clientX, y0: e.clientY, far: 0, slop: e.pointerType === 'touch' ? 12 : 6, t: e.timeStamp };
   canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
 }, { signal });
 const release = open => {
   if (!drag) return;
   const d = drag; drag = null; canvas.style.cursor = 'default';
-  if (open && d.moved < 6 && performance.now() - d.t < 600) onOpen(bodies[d.i].item);
+  // timed by the events' own stamps, so a busy main thread can't stretch a tap
+  if (open && d.far < d.slop && (d.up ?? d.t) - d.t < 600) onOpen(bodies[d.i].item);
 };
-canvas.addEventListener('pointerup', () => release(true), { signal });
+canvas.addEventListener('pointerup', e => {
+  if (drag) { drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0)); drag.up = e.timeStamp; }
+  release(true);
+}, { signal });
 canvas.addEventListener('pointercancel', () => release(false), { signal });
 
 // Pieces tucked behind the card sit in its shade: a little dimmer and less
@@ -810,47 +866,73 @@ function shade(g) {
   }
   // entrance order: the pieces behind the card first, then the front from the bottom up
   const order = [...bodies].sort((a, b) => (SLOTS[a.key].layer === 'behind' ? -1 : FRONT_ORDER.indexOf(a.key)) - (SLOTS[b.key].layer === 'behind' ? -1 : FRONT_ORDER.indexOf(b.key)));
-  order.forEach((b, n) => { b.delay = 0.15 + n * 0.055; });
+  order.forEach((b, n) => { b.delay = 0.15 + n * 0.09; });
   const lastLive = Math.max(...bodies.map(b => b.delay));
   layout();
+  // Entrance: each piece waits out of sight above the stage's top edge, then
+  // drops onto its slot, bounces and settles: behind pieces first, then the
+  // front from the bottom up. The still poster (?poster=card) is the card alone.
   bodies.forEach((b, i) => {
-    b.p.copy(b.home); b.r.copy(b.r0);
-    if (!still) {
-      // start scattered: pushed 90 stage units out from the stage center, turned a little
-      const c = stageToWorld(STAGE.w / 2, STAGE.h / 2, b.home.z, view);
-      _v.set(b.home.x - c.x, b.home.y - c.y, 0);
-      const len = _v.length() || 1;
-      b.p.addScaledVector(_v, 90 * b.k / len);
-      b.r.z += i % 2 ? 0.4 : -0.4;
-    }
+    if (poster === 'card') b.g.visible = false;
+    if (still) return;
+    b.drops = true; b.tip = i % 2 ? 0.5 : -0.5;
+    b.g.visible = false;
   });
+  layout();
   const ro = new ResizeObserver(() => layout());
   ro.observe(host); signal.addEventListener('abort', () => ro.disconnect());
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '120px' });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) label.classList.remove('on'); }, { rootMargin: '120px' });
   io.observe(host); signal.addEventListener('abort', () => io.disconnect());
 
   const markSettled = () => {
     settled = true;
+    delete host.dataset.drop;
     host.dataset.settledAt = String(Math.round(performance.now()));
     host.dataset.settled = '1';
     writeRects();
   };
+  // The entrance plays unless motion is reduced, this is the poster, or the
+  // page already showed the still pile (then the scene takes over settled).
+  const plays = !still && entrance();
+  if (!plays) {
+    bodies.forEach(b => { b.live = true; b.drops = false; b.g.visible = poster !== 'card'; b.p.copy(b.home); b.r.copy(b.r0); });
+  }
+  seen.pieces = bodies.length; seen.hidden = bodies.filter(b => !b.g.visible).length;
+  note();
+  // while pieces fall, the canvas's top band fades to clear (globals.css), so
+  // they slide out from under the nav instead of appearing sliced at its edge
+  if (plays) host.dataset.drop = '1';
   host.dataset.readyAt = String(Math.round(performance.now()));
   host.dataset.ready = '1';
   host.dataset.settled = '0';
-  if (still) { bodies.forEach(b => { b.live = true; }); markSettled(); }
+  if (!plays) markSettled();
   onReady?.();
 
-  let acc = 0, prev = performance.now(), drawn = false;
+  let acc = 0, prev = performance.now(), drawn = false, clockMin = Infinity;
   const frame = now => {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    // never backwards: a frame stamped before the scene finished building
+    // (slow phones) would otherwise start the clock negative
+    const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000)); prev = now;
     if (!visible || document.hidden) return;
     // the entrance clock only runs while the hero is on screen
     clock += dt;
-    if (!still) {
-      bodies.forEach(b => { if (!b.live && clock >= b.delay) { b.live = true; b.liveAt = clock; } });
-      if (!settled && clock >= lastLive + 0.55) markSettled();
+    if (forChecks && !(clock >= clockMin)) { clockMin = clock; host.dataset.clockMin = clock.toFixed(3); }
+    if (!settled) {
+      bodies.forEach(b => {
+        if (b.live || clock < b.delay) return;
+        b.live = true; b.liveAt = clock; b.g.visible = true;
+        b.falling = !!b.drops; b.bounces = 0; b.v.set(0, 0, 0);
+        // where it starts, measured now: its center (stage units) and any sideways offset
+        const top = SLOTS[b.key].y + b.hs / 2 - (b.p.y - b.home.y) / b.k;
+        seen.entered++; if (top < FRAME.y0) seen.aboveTop++;
+        seen.maxSide = Math.max(seen.maxSide, Math.round(Math.abs(b.p.x - b.home.x) / b.k)); note();
+      });
+      // the last piece is below the faded band: lift the fade
+      if (host.dataset.drop === '1' && clock >= lastLive + 0.3) host.dataset.drop = 'out';
+      // settled once every piece has landed and its wobble has had half a second
+      const landed = bodies.every(b => b.live && !b.falling);
+      if ((landed && clock >= Math.max(...bodies.map(b => b.landedAt ?? 0)) + 0.5) || clock >= lastLive + 4) markSettled();
     }
     acc += dt; while (acc >= DT) { step(now / 1000); acc -= DT; }
     sync(now / 1000, dt); renderer.render(scene, camera);
@@ -858,7 +940,7 @@ function shade(g) {
     if (poster && !drawn) { drawn = true; requestAnimationFrame(() => { host.dataset.poster = 'ready'; }); }
   };
   raf = requestAnimationFrame(frame);
-})().catch(() => {});
+})().catch(() => onFail?.());
 
 return () => {
   alive = false; ac.abort(); cancelAnimationFrame(raf);

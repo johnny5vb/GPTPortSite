@@ -74,7 +74,7 @@ claims. The flagship leadership case studies are scaffolded this way.
 | Language | TypeScript |
 | Styling | Tailwind v4 (CSS-first, `@theme` block in `globals.css` — there is no `tailwind.config.js`) |
 | Motion | framer-motion |
-| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44; Instrument Sans came back only for the two home hero buttons (`font-ui`). |
+| Fonts | **Newsreader** for display *and* body (one family; its `opsz` axis does the work — 60 for display rungs, 14 for text), JetBrains Mono for labels — via `next/font/google`. Fraunces + Instrument Sans were retired in change #44; Instrument Sans briefly came back for the two home hero buttons and is retired again: the hero is Newsreader throughout. |
 | Hosting | Netlify (`@netlify/plugin-nextjs`) |
 | Registrar / DNS | WordPress.com (domain `carmancreative.com`) |
 
@@ -172,9 +172,16 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
   the design and the system behind it", one line about John, and two buttons
   (See the work / Download résumé) beside a stage where his portrait card
   (`card.js`) sits in a pile of 3D client pieces in fixed slots
-  (`stage.mjs`), some tucked behind the card. A still of the pile
-  (`/hero/poster-v1.webp`, from `scripts/hero-poster.cjs`) shows first and
-  stays without WebGL or with Save-Data on. Checks: `npm run test:hero`
+  (`stage.mjs`), some tucked behind the card. First paint is the card
+  alone (`/hero/poster-card-v1.webp`); the scene fades in over it and the
+  pieces drop in from above the stage, bounce and settle. A still of the
+  whole pile (`/hero/poster-v2.webp`) stands in, revealed top down, without WebGL,
+  with Save-Data on, if WebGL is lost, or if the scene isn't ready in 4 s.
+  Reduced motion: the pieces fade in, no movement. Both stills come from
+  `scripts/hero-poster.cjs`; regenerate them after visual changes and bump
+  the version. The pieces'
+  outlines (`data-rects`) are written only under automation, for the
+  checks. Checks: `npm run test:hero`
   (stage math) and `node tests/hero/hero.e2e.cjs` (browser, against
   `next start -p 3100`).
 - **`Hero.tsx`** — On disk, unused since the 3D hero (#35). Two-column portrait hero: headline
@@ -2595,3 +2602,65 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     `HeroWordmark.tsx` was deleted. Design doc and plan:
     `docs/superpowers/specs/2026-12-27-hero-portrait-design.md`,
     `docs/superpowers/plans/2026-12-27-hero-portrait.md`.
+41. Code-review fixes to the hero: a finger's tap may wobble up to 12px and
+    still open a case study; keyboard focus keeps the pile in view and shows
+    a chip when the still poster is up; the label hides when its piece
+    leaves the screen; the Carelon tag has Carbon lettering (AA); a lost
+    WebGL context brings the still back; piece outlines are measured only
+    for the checks.
+42. **The hero's entrance plays on every device.** It never had: a layout
+    pass that runs as soon as the scene starts put every waiting piece back
+    in its slot, so the pieces started where they end, and the still of the
+    finished pile hid the switch (the owner noticed it on a phone). Now
+    first paint is the card alone, the scene fades in over it and the
+    pieces fly in from beyond the edges (about 120px on screen, so a phone
+    sees it as clearly as a desktop). The still of the whole pile closes in
+    on the card when the scene can't run or is slow (over 4 s), and reduced
+    motion fades the pieces in without moving them. Also fixed: on a slow
+    phone the entrance clock could start negative and flash the card huge
+    and upside down; and the canvas now draws at a 3x phone's full density
+    (1.5x on 1x screens) so the live card's lettering matches the still.
+43. **The hero pieces drop in from the top again, and the buttons match.**
+    At the owner's request the entrance is a drop, as on the earlier chain
+    hero: each piece falls from above the stage straight onto its slot,
+    lands with a bounce and a knock askew, and settles (about 2 s in all, on
+    phones and desktops alike). The earlier hero's loose spring isn't reused:
+    it overshot by about half the fall, which on this layout would sink the
+    lower pieces out of the stage; these bounce up off their slot instead.
+    While pieces fall, the canvas's top band fades to clear so they slide
+    out from under the nav rather than appearing sliced at its edge. The
+    still pile's fallback reveal now runs top down to match. The two hero
+    buttons are Newsreader like the rest of the hero; Instrument Sans is
+    retired again and no longer loaded.
+44. **Sharp leadership covers.** The home leadership cards told the browser
+    their covers were 360px wide (`sizes="360px"`), but with four case
+    studies they run two across and draw 513 to 816px wide on desktops (over
+    2,200 device pixels on a 2560 2x screen), so a 384 or 750px file was
+    stretched and looked pixelated. The hint now follows the grid's own rule
+    (two or three across), and the independent rows' thumbnails ask for a
+    quarter of the screen from 768px up. `node tests/home/covers.e2e.cjs`
+    checks that every visible Work image loads at least as many pixels as it
+    draws, from a 390 3x phone to a 2560 2x screen. Elsewhere (Leadership
+    page, case studies) images already loaded at full size.
+45. **Special Forces Trust recaptured.** The old cover was a 2.3:1 strip of
+    the home hero, whose background is a YouTube video, so a still showed
+    a flat dark band with a title. The new cover is the SFT Programs page
+    (1440x1080 at 2x, 4:3, so the home row and the case study show the
+    whole frame), and the case study's work is four browser-framed
+    captures at 2x: the home page's mission section, How we help, Ways to
+    give, and the events band. Frames are cropped at a section's top edge
+    or keep the site's own fixed header; nothing is retouched. Captures
+    were taken with cookies declined, after a slow scroll so lazy images
+    and fade-ins had loaded, one page load at a time because Squarespace
+    answers bursts with 429. The replaced `v4-cover.png`, `v2-help.png`
+    and `v2-give.png` are removed; the older unused captures are left.
+46. **"See the work" fits on the first screen of a phone.** The phone pile
+    was sized to leave 330px for the copy, but the copy under it runs
+    335px plus 76px under the nav, so the button sat about 80px below the
+    first screen on iPhone 12 to 16 and Galaxy-sized phones (the old check
+    measured 390x844, a screen size, not the 664px Safari shows). The pile
+    now takes 100svh less 427px, with a 200px floor: on an iPhone 14 it is
+    256px wide instead of 361px, and the button ends 16px above the
+    toolbar. Tall phones (Pixel 7) keep the full-width pile; the iPhone SE
+    keeps a 200px pile and still needs a 48px scroll. The browser check now
+    uses six real visible-area sizes, 360x650 to 430x746.

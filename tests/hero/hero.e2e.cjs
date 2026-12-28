@@ -202,6 +202,255 @@ async function main() {
     assert(a >= 0.85 && 0.299 * r + 0.587 * g + 0.114 * b < 60, `label background is rgba(${r},${g},${b},${a.toFixed(2)})`);
   });
 
+  // Tabbing to a piece's hidden link on a phone (short screen, as in Safari
+  // with its bars) keeps that piece on screen.
+  await check('keyboard focus keeps the piece on screen @390x664', async () => {
+    const { page } = await open(390, 664);
+    await settle(page);
+    let found = false;
+    for (let i = 0; i < 80 && !found; i++) {
+      await page.keyboard.press('Tab');
+      found = await page.evaluate(() => (document.activeElement?.textContent || '').startsWith('Creative Operations & Marketing Bench'));
+    }
+    assert(found, 'never reached the Marketing Bench link (Creative Operations & Marketing Bench)');
+    await page.waitForTimeout(600);
+    const key = await page.getAttribute(HOST, 'data-hover');
+    assert(key, 'no piece highlighted');
+    const r = (await rects(page))[key];
+    const c = await page.$eval(HOST, (el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width }; });
+    const k = c.w / FRAME.w;
+    const cy = c.y + (r.y + r.h / 2 - FRAME.y0) * k;
+    assert(cy > 0 && cy < 664, `${key} centre at ${Math.round(cy)}px, off a 664px screen`);
+  });
+
+  // With the still poster in place of the live pile, a focused piece link
+  // must be visible (WCAG 2.4.7), not a clipped 1px tab stop.
+  await check('poster mode shows a focused piece link', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+        return /webgl/.test(type) ? null : get.call(this, type, ...a);
+      };
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await page.waitForTimeout(1500);
+    let found = false;
+    for (let i = 0; i < 80 && !found; i++) {
+      await page.keyboard.press('Tab');
+      found = await page.evaluate(() => (document.activeElement?.textContent || '').startsWith('Special Forces Trust'));
+    }
+    assert(found, 'never reached the Special Forces Trust link');
+    const b = await page.evaluate(() => {
+      const el = document.activeElement, r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height, x: r.x, y: r.y, clip: getComputedStyle(el).clipPath + ' ' + getComputedStyle(el).clip };
+    });
+    assert(b.w > 40 && b.h > 16, `focused link is ${Math.round(b.w)}x${Math.round(b.h)} (${b.clip})`);
+    assert(b.x >= 0 && b.y >= 0 && b.x + b.w <= 1440 && b.y + b.h <= 900, `focused link off screen at ${Math.round(b.x)},${Math.round(b.y)}`);
+  });
+
+  await check('label hides when its piece scrolls away', async () => {
+    const { page } = await open(1440, 900);
+    await settle(page);
+    await page.$$eval('#top nav[aria-label] a', (as) => as.find((a) => a.textContent.startsWith('Special Forces Trust')).focus());
+    await page.waitForFunction((sel) => document.querySelector(sel)?.classList.contains('on'), LABEL, { timeout: 2000 });
+    await page.evaluate(() => window.scrollTo(0, 1600));
+    await page.waitForTimeout(800);
+    const l = await page.$eval(LABEL, (el) => ({ on: el.classList.contains('on'), op: getComputedStyle(el).opacity }));
+    assert(!l.on && l.op === '0', `label still showing after scrolling away (on=${l.on}, opacity ${l.op})`);
+  });
+
+  // If the browser drops the WebGL context (phones do this to background
+  // tabs), the still poster comes back instead of an empty stage.
+  await check('poster returns when WebGL is lost', async () => {
+    const { page } = await open(1440, 900);
+    await settle(page);
+    await page.waitForTimeout(800);
+    const before = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img.parentElement).opacity);
+    assert(before === '0', `card poster not hidden while live (${before})`);
+    await page.evaluate(() => {
+      const cv = document.querySelector('#top canvas');
+      const gl = cv.getContext('webgl2') || cv.getContext('webgl');
+      gl.getExtension('WEBGL_lose_context').loseContext();
+    });
+    await page.waitForTimeout(4000);
+    const after = await page.$eval('[data-poster-pile]', (img) => getComputedStyle(img).opacity + '/' + getComputedStyle(img.parentElement).opacity).catch(() => 'missing');
+    assert(after === '1/1', `pile poster ${after} after context loss`);
+  });
+
+  // The pieces' outlines (data-rects) are for these checks only: measuring
+  // every vertex is too costly to run for visitors.
+  await check('piece outlines are measured only under automation', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await settle(page);
+    assert((await page.getAttribute(HOST, 'data-rects')) === null, 'data-rects written for a visitor');
+  });
+
+  // On a slow phone the first frame's timestamp can predate the moment the
+  // scene finished building. The clock must not run backwards: the card
+  // once drew huge and upside down, then shrank to a dot, then grew back.
+  await check('entrance clock never runs backwards when the first frame is stamped early', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => raf((ts) => cb(ts - 1500));
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    await settle(page);
+    const raw = await page.getAttribute(HOST, 'data-clock-min');
+    assert(raw !== null, 'no clock reading');
+    assert(Number(raw) >= 0, `entrance clock fell to ${raw} s`);
+  });
+
+  /* ---------- an entrance on every device ---------- */
+  // The live card replaces the still card, so it must be as sharp: a phone's
+  // small canvas renders at the screen's full density (a 2x desktop's larger
+  // one stays at 2x, within the same pixel budget).
+  const density = async (w, h, dpr) => {
+    const { page } = await open(w, h, { deviceScaleFactor: dpr });
+    await settle(page);
+    return page.$eval('#top [data-live-layer] canvas', (c) => c.width / c.clientWidth);
+  };
+  await check('phone canvas renders at full density @390x844 3x', async () => {
+    const d = await density(390, 844, 3);
+    assert(Math.abs(d - 3) < 0.02, `canvas at ${d.toFixed(2)}x on a 3x screen`);
+  });
+  await check('1x screens draw at 1.5x for a sharp card @1440x900 1x', async () => {
+    const d = await density(1440, 900, 1);
+    assert(Math.abs(d - 1.5) < 0.02, `canvas at ${d.toFixed(2)}x on a 1x screen`);
+  });
+  await check('desktop canvas stays within budget @1440x900 2x', async () => {
+    const d = await density(1440, 900, 2);
+    assert(Math.abs(d - 2) < 0.02, `canvas at ${d.toFixed(2)}x on a 2x screen`);
+  });
+  // First paint is the portrait card alone, so the pieces can arrive.
+  await check('first paint shows the portrait card alone', async () => {
+    const { page } = await open(390, 844, { javaScriptEnabled: false });
+    const src = await page.$eval('[data-poster-img]', (img) => img.currentSrc || img.src);
+    assert(/poster-card/.test(decodeURIComponent(src)), `first paint poster is ${src}`);
+  });
+
+  // Each piece waits out of sight, then drops in from above the stage's top
+  // edge, straight down onto its slot, bounces and settles. Measured at the
+  // moment it starts falling: a resize or layout pass must not put it back.
+  const drops = async (page) => {
+    await page.waitForSelector('#top [data-ready="1"]', { state: 'attached', timeout: 30000 });
+    const r = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
+    assert(r.pieces > 0 && r.hidden === r.pieces, `${r.hidden} of ${r.pieces} pieces hidden before entering`);
+    await settle(page);
+    const e = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
+    assert(e.entered === e.pieces, `${e.entered} of ${e.pieces} pieces entered`);
+    assert(e.aboveTop === e.pieces, `${e.aboveTop} of ${e.pieces} pieces started above the stage`);
+    assert(e.maxSide <= 1, `a piece started ${e.maxSide} stage units to the side of its slot`);
+    assert(e.bounced === e.pieces, `${e.bounced} of ${e.pieces} pieces bounced`);
+  };
+  await check('pieces drop in from the top and bounce @390x844', async () => {
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await drops(page);
+  });
+  await check('pieces drop in from the top and bounce @1440x900', async () => {
+    const { page } = await open(1440, 900);
+    await drops(page);
+  });
+  // The canvas starts just under the top of the window, above the nav's lower
+  // edge: while pieces fall, its top band fades to clear, so nothing appears
+  // sliced off at the edge or lands on the nav. The fade lifts afterwards.
+  const softEdge = async (page) => {
+    await page.waitForSelector('#top [data-ready="1"]', { state: 'attached', timeout: 30000 });
+    const during = await page.evaluate(() => getComputedStyle(document.querySelector('#top [data-live-layer] canvas')).maskImage);
+    assert(/linear-gradient/.test(during) && /64px/.test(during), `canvas mask while pieces fall: ${during}`);
+    await settle(page);
+    const after = await page.evaluate(() => getComputedStyle(document.querySelector('#top [data-live-layer] canvas')).maskImage);
+    assert(after === 'none', `canvas mask after settling: ${after}`);
+  };
+  await check('falling pieces fade in under the nav, not sliced at the canvas edge @1440x900', async () => {
+    const { page } = await open(1440, 900);
+    await softEdge(page);
+  });
+  await check('falling pieces fade in under the nav @390x844', async () => {
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await softEdge(page);
+  });
+
+  // The live pile fades in over the card poster rather than cutting in.
+  const LAYER = '#top [data-live-layer]';
+  const hostFades = async (opts) => {
+    const { page: still } = await open(1440, 900, { ...opts, javaScriptEnabled: false });
+    const t = await still.$eval(LAYER, (el) => ({ op: getComputedStyle(el).opacity, dur: getComputedStyle(el).transitionDuration, prop: getComputedStyle(el).transitionProperty }));
+    assert(t.op === '0', `live layer visible before it is ready (opacity ${t.op})`);
+    assert(/opacity|all/.test(t.prop) && parseFloat(t.dur) >= 0.3, `live layer transition ${t.prop} ${t.dur}`);
+    const { page } = await open(1440, 900, opts);
+    await settle(page);
+    await page.waitForTimeout(1000);
+    const op = await page.$eval(LAYER, (el) => getComputedStyle(el).opacity);
+    assert(op === '1', `live layer opacity ${op} once ready`);
+  };
+  await check('the live pile fades in over the card', () => hostFades({}));
+  await check('reduced motion: the pile still fades in', () => hostFades({ reducedMotion: 'reduce' }));
+
+  await check('without JavaScript the whole pile shows', async () => {
+    const { page } = await open(390, 844, { javaScriptEnabled: false });
+    const srcs = await page.$$eval('#top [data-stage] img', (imgs) => imgs.map((i) => decodeURIComponent(i.currentSrc || i.src)));
+    assert(srcs.some((s) => /poster-v2/.test(s)), `stage images: ${srcs.join(', ')}`);
+  });
+
+  // Without the live scene, the picture of the pile gathers onto the card.
+  const pileAnim = async (page) => {
+    await page.waitForSelector('[data-poster-pile]', { state: 'attached', timeout: 8000 });
+    // it animates once the picture has loaded
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-poster-pile]')).animationName !== 'none', null, { timeout: 8000 });
+    return page.$eval('[data-poster-pile]', (img) => ({ name: getComputedStyle(img).animationName, dur: getComputedStyle(img).animationDuration }));
+  };
+  const noWebGL = () => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+      return /webgl/.test(type) ? null : get.call(this, type, ...a);
+    };
+  };
+  await check('without WebGL the pile picture drops in', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    contexts.push(ctx);
+    await ctx.addInitScript(noWebGL);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    const a = await pileAnim(page);
+    assert(a.name === 'hero-drop' && parseFloat(a.dur) >= 0.5, `pile picture animation ${a.name} ${a.dur}`);
+  });
+  await check('reduced motion without WebGL: the pile picture fades in', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    contexts.push(ctx);
+    await ctx.addInitScript(noWebGL);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    const a = await pileAnim(page);
+    assert(a.name === 'hero-fade' && parseFloat(a.dur) >= 0.3, `pile picture animation ${a.name} ${a.dur}`);
+  });
+
+  // A scene that takes too long: the picture gathers in first, and when the
+  // live pile arrives it takes over settled, with no second entrance.
+  await check('slow scene: the picture drops in, then the live pile takes over', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.route('**/hero/logos-v1.json', async (r) => { await new Promise((res) => setTimeout(res, 5500)); await r.continue(); });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/');
+    const a = await pileAnim(page);
+    assert(a.name === 'hero-drop', `pile picture animation ${a.name}`);
+    await settle(page);
+    const lag = await page.$eval(HOST, (el) => Number(el.dataset.settledAt) - Number(el.dataset.readyAt));
+    assert(lag <= 100, `live pile replayed its entrance (${lag} ms to settle)`);
+  });
+
   await check('reduced motion is settled at once', async () => {
     const { ctx, page } = await open(1440, 900, { reducedMotion: 'reduce' });
     // Settled in the same moment the scene is ready: no entrance to wait out.
@@ -268,7 +517,7 @@ async function main() {
 
   // Owner: the headline and the line under it are Newsreader; the two buttons
   // are set in a sans (Instrument Sans, picked from three).
-  await check('hero headline and line serif, buttons sans', async () => {
+  await check('hero headline, line and buttons all Newsreader', async () => {
     const { page } = await open(1440, 900);
     await page.waitForLoadState('load');
     const f = await page.evaluate(() => {
@@ -278,29 +527,55 @@ async function main() {
     });
     assert(/Newsreader/i.test(f.h1), `headline is ${f.h1}`);
     assert(/Newsreader/i.test(f.p.split(',')[0]), `line is ${f.p}`);
-    assert(f.btns.length === 2 && f.btns.every((b) => /Instrument Sans/i.test(b.split(',')[0])), `buttons are ${f.btns.join(' | ')}`);
+    assert(f.btns.length === 2 && f.btns.every((b) => /Newsreader/i.test(b.split(',')[0])), `buttons are ${f.btns.join(' | ')}`);
+    const extra = await page.evaluate(() => [...document.fonts].map((x) => x.family).filter((x) => /Instrument/i.test(x)));
+    assert(extra.length === 0, `still loading ${extra.join(', ')}`);
   });
 
-  await check('buttons on first screen @390x844', async () => {
-    const { page } = await open(390, 844);
+  // Phones by the area the browser shows with its toolbars up (what svh
+  // resolves to), not the screen size: an iPhone 14's 844px screen leaves
+  // 664px under Safari's bars. "See the work" must end 12px short of that.
+  const PHONES = [[360, 650], [375, 629], [390, 664], [393, 659], [412, 832], [430, 746]];
+  for (const [w, h] of PHONES) {
+    await check(`See the work on the first screen @${w}x${h}`, async () => {
+      const { page } = await open(w, h, { isMobile: true, hasTouch: true });
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
+      for (const name of ['See the work', 'Download résumé']) {
+        const b = await page.getByRole('link', { name, exact: true }).first().boundingBox();
+        assert(b, `${name} missing`);
+        assert(b.height >= 44, `${name} is ${b.height}px tall (touch target 44)`);
+        if (name === 'See the work') {
+          const end = Math.round(b.y + b.height);
+          assert(end <= h - 12, `${name} ends at ${end}px on a ${h}px screen`);
+        }
+      }
+    });
+  }
+
+  await check('on the shortest phones the pile keeps 200px @375x548', async () => {
+    const { page } = await open(375, 548, { isMobile: true, hasTouch: true });
     await page.waitForLoadState('load');
-    for (const name of ['See the work', 'Download résumé']) {
-      const b = await page.getByRole('link', { name, exact: true }).first().boundingBox();
-      assert(b, `${name} missing`);
-      assert(b.y + b.height <= 844, `${name} ends at ${Math.round(b.y + b.height)}px`);
-      assert(b.height >= 44, `${name} is ${b.height}px tall (touch target 44)`);
-    }
+    const w = await page.$eval('[data-stage]', (el) => el.getBoundingClientRect().width);
+    assert(w >= 199.5, `stage is ${w.toFixed(1)}px wide`);
+  });
+
+  await check('a tall phone keeps the full-width pile @412x915', async () => {
+    const { page } = await open(412, 915, { isMobile: true, hasTouch: true });
+    await page.waitForLoadState('load');
+    const w = await page.$eval('[data-stage]', (el) => el.getBoundingClientRect().width);
+    assert(Math.abs(w - 412) < 1, `stage is ${w.toFixed(1)}px wide`);
   });
 
   const posterShows = async (page) => {
     await page.waitForTimeout(3000);
-    const p = await page.$eval('[data-poster-img]', (img) => ({
+    const p = await page.$eval('[data-poster-pile]', (img) => ({
       op: getComputedStyle(img).opacity,
       wrapOp: getComputedStyle(img.parentElement).opacity,
       nw: img.naturalWidth,
     }));
-    assert(p.op === '1' && p.wrapOp === '1', `poster opacity ${p.op}/${p.wrapOp}`);
-    assert(p.nw > 0, 'poster did not load');
+    assert(p.op === '1' && p.wrapOp === '1', `pile poster opacity ${p.op}/${p.wrapOp}`);
+    assert(p.nw > 0, 'pile poster did not load');
     assert((await page.$('#top canvas')) === null, 'a canvas was mounted');
   };
 
@@ -373,9 +648,54 @@ async function main() {
     assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
   });
 
-  // The spec: "Carelon" is Seafoam with Chalk text. Counts Chalk-bright
-  // pixels inside the tag; Carbon lettering leaves almost none.
-  await check('carelon tag has chalk lettering', async () => {
+  // Real fingers wobble a few pixels during a tap; that is still a tap. A
+  // touch that travels is a drag and must not open anything.
+  // Each event carries a timestamp 16 ms after the last, as a real finger's
+  // would; the headless renderer is too slow to deliver them in real time.
+  const touchPath = async (ctx, page, pt, path) => {
+    const cdp = await ctx.newCDPSession(page);
+    const tp = (x, y) => [{ x: Math.round(x), y: Math.round(y), id: 1 }];
+    let ts = Date.now() / 1000;
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp: (ts += 0.016) });
+    await send('touchStart', tp(pt.x, pt.y));
+    for (const [dx, dy] of path) await send('touchMove', tp(pt.x + dx, pt.y + dy));
+    await send('touchEnd', []);
+  };
+  for (const path of [[[2, 1], [4, 1], [2, 2], [3, 0]], [[3, 2], [5, 3]]]) {
+    await check(`touch tap with finger jitter opens case study ${JSON.stringify(path)}`, async () => {
+      const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      await settle(page);
+      const pt = await pointOn(page, 'carelon');
+      await page.mouse.move(5, 5);
+      await touchPath(ctx, page, pt, path);
+      await page.waitForURL(/\/work\/beacon-carelon-transformation$/, { timeout: 3000 });
+    });
+  }
+
+  await check('touch held 800 ms does not open', async () => {
+    const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await settle(page);
+    const pt = await pointOn(page, 'carelon');
+    await page.mouse.move(5, 5);
+    await touchPath(ctx, page, pt, Array.from({ length: 50 }, () => [0, 0]));
+    await page.waitForTimeout(1500);
+    assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
+  });
+
+  await check('touch drag does not open', async () => {
+    const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await settle(page);
+    const pt = await pointOn(page, 'carelon');
+    await page.mouse.move(5, 5);
+    await touchPath(ctx, page, pt, Array.from({ length: 10 }, (_, i) => [(i + 1) * 5, i % 2]));
+    await page.waitForTimeout(1500);
+    assert(new URL(page.url()).pathname === '/', `navigated to ${page.url()}`);
+  });
+
+  // The spec's call after review: the Carelon tag is Seafoam with Carbon
+  // lettering (AA). Counts dark pixels inside the tag; Chalk lettering leaves
+  // almost none.
+  await check('carelon tag has carbon lettering', async () => {
     const { page } = await open(1440, 900, { reducedMotion: 'reduce' });
     await settle(page);
     await page.waitForTimeout(400);
@@ -402,11 +722,16 @@ async function main() {
       const x = cv.getContext('2d');
       x.drawImage(img, 0, 0);
       const d = x.getImageData(0, 0, cv.width, cv.height).data;
-      let n = 0, all = 0;
-      for (let i = 0; i < d.length; i += 4, all++) if (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] > 185) n++;
-      return n / all;
+      let dark = 0, bright = 0, all = 0;
+      for (let i = 0; i < d.length; i += 4, all++) {
+        const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (l < 75) dark++;
+        if (l > 185) bright++;
+      }
+      return { dark: dark / all, bright: bright / all };
     }, png);
-    assert(bright > 0.04, `only ${(bright * 100).toFixed(1)}% of the tag is Chalk-bright`);
+    assert(bright.dark > 0.04, `only ${(bright.dark * 100).toFixed(1)}% of the tag is Carbon-dark`);
+    assert(bright.bright < 0.01, `${(bright.bright * 100).toFixed(1)}% of the tag is Chalk-bright`);
   });
 
   /* ---------- home title and descriptions (Task 4) ---------- */

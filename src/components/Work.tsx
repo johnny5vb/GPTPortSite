@@ -66,9 +66,7 @@ export default function Work() {
 
       <div
         className={`grid grid-cols-1 gap-4 md:gap-6 ${
-          LEADERSHIP_PROJECTS.length % 3 === 0 || LEADERSHIP_PROJECTS.length >= 5
-            ? "sm:grid-cols-2 lg:grid-cols-3"
-            : "sm:grid-cols-2"
+          LEADERSHIP_THREE_UP ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2"
         }`}
       >
         {LEADERSHIP_PROJECTS.map((p, i) => (
@@ -139,6 +137,15 @@ export default function Work() {
 /* ── Leadership card — a neutral plate that morphs into the case-study hero
       via a shared view-transition name. Every published flagship renders one,
       all carrying the same weight. ── */
+// Leadership cards run three across only when they fill whole rows; otherwise
+// two. The covers' `sizes` hint follows the same rule: next/image picks the
+// file from it, so a hint narrower than the real card stretches a small file.
+const LEADERSHIP_THREE_UP =
+  LEADERSHIP_PROJECTS.length % 3 === 0 || LEADERSHIP_PROJECTS.length >= 5;
+const LEADERSHIP_COVER_SIZES = LEADERSHIP_THREE_UP
+  ? "(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw"
+  : "(min-width: 640px) 50vw, 100vw";
+
 function LeadershipCard({
   project,
   index,
@@ -169,7 +176,7 @@ function LeadershipCard({
               alt={`${project.title} preview`}
               fill
               quality={90}
-              sizes="360px"
+              sizes={LEADERSHIP_COVER_SIZES}
               className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             />
           )}
@@ -356,7 +363,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
                 alt={`${project.title} preview`}
                 fill
                 quality={90}
-                sizes="320px"
+                sizes="(min-width: 768px) 25vw, 320px"
                 className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
               />
             </motion.div>
