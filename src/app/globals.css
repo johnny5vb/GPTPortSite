@@ -739,70 +739,71 @@ html.lenis body {
   }
 }
 
-/* ── Dealt-card section transitions (DealtCard.tsx, DESIGN.md Motion) ──────
+/* ── Curved-edge section transitions (CurveRise.tsx, DESIGN.md) ──────────
    At the three chapter breaks where the ground changes (About, Practice,
-   Contact) the outgoing section holds still and the next one slides over it
-   as a card. Everything here is screen-only and sits behind
+   Contact) the outgoing section holds still and the next one rises over it
+   with its top edge pulled up in the middle, a hill that widens and
+   flattens as it arrives. Everything here is screen-only and sits behind
    prefers-reduced-motion: no-preference: with reduced motion (or in print)
-   the wrappers are plain divs and the page is unchanged. Unlayered on
-   purpose, so `position: sticky` beats the `relative` utility on the same
-   element. */
-.dealt-shade {
+   the wrappers are plain divs, the curve is hidden and the page is
+   unchanged. Unlayered on purpose, so `position: sticky` beats the
+   `relative` utility on the same element. */
+.rise-curve,
+.rise-shade {
   display: none;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .dealt-pin {
+  .rise-pin {
     position: sticky;
     /* Stick once the bottom meets the bottom of the screen; a section
        shorter than the screen sticks at the top instead. Until --pin-h is
        measured, the large fallback keeps it from sticking at all. */
     top: min(0px, calc(100svh - var(--pin-h, 100000px)));
   }
-  /* The section itself is the card face: rounded top corners and a soft
-     shadow cast up onto the section it covers. */
-  .dealt-face > :first-child {
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
-    box-shadow: 0 -16px 40px -16px rgb(16 19 18 / 0.35);
+  /* The curve: an SVG cap standing on the section's top edge, filled with
+     the section's own ground, its outline drawn from scroll position. It
+     overlaps the section by 1px so no seam shows. Up to 28% of the screen
+     tall, less on narrow screens so a phone's hill isn't a steep peak. */
+  .rise-curve {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 100%;
+    bottom: calc(100% - 1px);
+    height: min(28svh, calc(18vw + 40px));
+    overflow: hidden;
+    pointer-events: none;
   }
-  /* Dims whatever is above the card (the held section) as the card rises:
-     at most 28% Carbon, never enough to hide it. */
-  .dealt-shade {
+  .rise-chalk {
+    fill: var(--color-chalk);
+  }
+  .rise-oat {
+    fill: var(--color-oat);
+  }
+  .rise-carbon {
+    fill: var(--color-carbon);
+  }
+  /* The section's own top hairline would draw a straight line through the
+     foot of the hill. */
+  .rise > section {
+    border-top-color: transparent;
+  }
+  /* Dims whatever is above the rising section (the held one): at most 20%
+     Carbon, never enough to hide it. */
+  .rise-shade {
     display: block;
     position: absolute;
     inset-inline: 0;
     bottom: 100%;
     height: 100svh;
     background: var(--color-carbon);
-    opacity: calc(var(--shade, 0) * 0.28);
+    opacity: calc(var(--shade, 0) * 0.2);
     pointer-events: none;
   }
 }
-/* flowTop() in DealtCard.tsx measures anchor targets with pins and tilts off. */
-.dealt-measure .dealt-pin {
+/* flowTop() in CurveRise.tsx measures anchor targets with pins off. */
+.rise-measure .rise-pin {
   position: relative !important;
   top: auto !important;
 }
-.dealt-measure .dealt-face {
-  rotate: none !important;
-}
-/* The tilt is for wider screens; phones get a straight slide. It needs
-   overflow: clip on the group (page.tsx) to keep the page from scrolling
-   sideways, so browsers without it get the straight slide too. The GPU layer
-   (--wc) is only held while the card is tilting. */
-@media screen and (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  .dealt-face {
-    transform-origin: 50% 0;
-    rotate: calc(var(--tilt, 0) * 1deg);
-    will-change: var(--wc, auto);
-  }
-  .dealt-face > :first-child {
-    border-top-left-radius: 1.5rem;
-    border-top-right-radius: 1.5rem;
-  }
-}
-@supports not (overflow-x: clip) {
-  .dealt-face {
-    rotate: none !important;
-  }
-}
+
