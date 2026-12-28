@@ -2664,3 +2664,22 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     toolbar. Tall phones (Pixel 7) keep the full-width pile; the iPhone SE
     keeps a 200px pile and still needs a 48px scroll. The browser check now
     uses six real visible-area sizes, 360x650 to 430x746.
+47. **The card lands first, and the drop no longer stutters.** The pieces
+    waited hidden until their turn, so the first frame each one showed was
+    also the frame the GPU built its shaders and uploaded its textures:
+    the drop paused for a moment per piece and each piece popped in
+    partway down, which read as a blip. The scene now draws everything
+    once into a single pixel before it reports ready and waits for the GPU
+    to finish, so that work happens while nothing moves (a browser check
+    confirms the GPU's shader, texture and shape counts are the same when
+    the drop starts and after it settles). At John's request the entrance
+    is now in two beats: the portrait card drops into place first (a CSS
+    animation on the still, with a bounce; a fade under reduced motion),
+    and the scene's clock and the live layer wait until it has landed
+    before the pieces fall. The still pile's reveal waits for it too. The
+    live layer's fade is 200ms, since it matches the still card exactly.
+48. **Creative Director, capital D.** The portrait card's line now reads
+    "Creative Director, Virginia Beach" and the About heading "Creative
+    Director working across brand". Both stills were regenerated
+    (`poster-card-v2.webp`, `poster-v3.webp`; the old files are removed so
+    caches let them go).

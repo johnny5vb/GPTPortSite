@@ -378,6 +378,14 @@
     color: var(--color-bone);
   }
 
+  /* Home hero: the portrait card drops into place first, from above, with a
+     bounce and a small knock that settles its tilt; the pieces wait for it.
+     The pivot is the card's bottom edge in the still. Nothing is left
+     transformed afterwards, so the still stays as sharp as it was drawn. */
+  .hero-card {
+    transform-origin: 50% 70%;
+    animation: hero-card 0.95s linear backwards;
+  }
   /* Home hero: the still of the whole pile, when it stands in for the live
      scene, is revealed from the top down, as the live pieces drop in. The card
      under it is the same picture, so only the pieces appear to arrive. */
@@ -420,6 +428,9 @@
       mask-image: none;
       animation: hero-fade 600ms ease-out both !important;
     }
+    .hero-card {
+      animation: hero-fade 600ms ease-out backwards !important;
+    }
   }
 }
 
@@ -445,6 +456,38 @@
   }
   to {
     --hero-drop: 100%;
+    opacity: 1;
+  }
+}
+/* Falls (eased in, like gravity), lands, bounces about a sixth of the fall,
+   then a last small hop, as the pieces do. */
+@keyframes hero-card {
+  0% {
+    transform: translateY(-30%) rotate(-3deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  16% {
+    opacity: 1;
+  }
+  50% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  66% {
+    transform: translateY(-4.5%) rotate(0.8deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  80% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  89% {
+    transform: translateY(-0.8%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  100% {
+    transform: none;
     opacity: 1;
   }
 }

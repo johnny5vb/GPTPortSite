@@ -14,7 +14,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import { FRAME, CARD, SLOTS, FRONT_ORDER, TAGS, Z, zFor, unitsPerStage, stageToWorld } from './stage.mjs';
 import { portraitCard, markSticker, tagObject } from './card.js';
 
-export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, onLost, onFail, entrance = () => true, poster = /** @type {string | null} */ (null) }) {
+export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, onLost, onFail, entrance = () => true, held = () => false, poster = /** @type {string | null} */ (null) }) {
 const ac = new AbortController(), signal = ac.signal;
 let raf = 0, alive = true, visible = true, lost = false;
 // The pieces' outlines (data-rects) feed the browser checks only; measuring
@@ -652,7 +652,7 @@ const DT = 1 / 120;
 // farthest, lands in about 0.6 s) and how much speed a bounce keeps.
 const GRAVITY = 4700, BOUNCE = 0.38;
 // for the checks: how many pieces wait unseen, and how each one enters
-const seen = { pieces: 0, hidden: 0, entered: 0, aboveTop: 0, maxSide: 0, bounced: 0 };
+const seen = { pieces: 0, hidden: 0, entered: 0, aboveTop: 0, maxSide: 0, bounced: 0, firstAt: 0 };
 const note = () => { if (forChecks) host.dataset.entrance = JSON.stringify(seen); };
 const still = reduce || !!poster;
 function setHover(i) {
@@ -824,7 +824,7 @@ function shade(g) {
 (async () => {
   const [, cardG, markG] = await Promise.all([
     document.fonts.load(`600 40px ${fontDisplay}`).catch(() => {}), // the tags are drawn at 600
-    portraitCard({ url: assets.portrait, fontDisplay, name: 'John Carman', role: 'Creative director, Virginia Beach', w: CARD.w, h: CARD.h }),
+    portraitCard({ url: assets.portrait, fontDisplay, name: 'John Carman', role: 'Creative Director, Virginia Beach', w: CARD.w, h: CARD.h }),
     markSticker({ url: assets.mark }),
   ]);
   if (!alive) return;
@@ -884,13 +884,38 @@ function shade(g) {
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) label.classList.remove('on'); }, { rootMargin: '120px' });
   io.observe(host); signal.addEventListener('abort', () => io.disconnect());
 
+  // checks only: what the GPU holds when the drop starts and once it settles
+  const gpu = () => ({ programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries });
+  const gpuSeen = {};
+  const noteGpu = (when) => { if (forChecks) { gpuSeen[when] = gpu(); host.dataset.gpu = JSON.stringify(gpuSeen); } };
   const markSettled = () => {
     settled = true;
+    noteGpu('settled');
     delete host.dataset.drop;
     host.dataset.settledAt = String(Math.round(performance.now()));
     host.dataset.settled = '1';
     writeRects();
   };
+  // Warm up: draw everything once while the live layer is still hidden, so the
+  // GPU builds every shader and uploads every texture and shape now. Left to
+  // the frame a piece first shows, that work stalled the drop once per piece
+  // and each piece popped in partway down. Then draw the real first frame.
+  await renderer.compileAsync(scene, camera).catch(() => {});
+  if (!alive) return;
+  // The warm-up draws into one pixel: the GPU still builds and uploads it all,
+  // but rasterizes next to nothing. Reading that pixel back waits for the GPU
+  // to finish, so the pause falls here, while the card is still, and not in
+  // the drop.
+  const was = [], vp = renderer.getViewport(new THREE.Vector4());
+  scene.traverse(o => { if (o.isLight) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+  renderer.setViewport(0, 0, 1, 1);
+  renderer.render(scene, camera);
+  const gl = renderer.getContext();
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  renderer.setViewport(vp);
+  was.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; });
+  renderer.render(scene, camera);
+
   // The entrance plays unless motion is reduced, this is the poster, or the
   // page already showed the still pile (then the scene takes over settled).
   const plays = !still && entrance();
@@ -915,13 +940,15 @@ function shade(g) {
     // (slow phones) would otherwise start the clock negative
     const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000)); prev = now;
     if (!visible || document.hidden) return;
-    // the entrance clock only runs while the hero is on screen
-    clock += dt;
+    // the entrance clock only runs while the hero is on screen, and not while
+    // the page holds it (the portrait card is still dropping into place)
+    if (!held()) clock += dt;
     if (forChecks && !(clock >= clockMin)) { clockMin = clock; host.dataset.clockMin = clock.toFixed(3); }
     if (!settled) {
       bodies.forEach(b => {
         if (b.live || clock < b.delay) return;
         b.live = true; b.liveAt = clock; b.g.visible = true;
+        if (!seen.firstAt) seen.firstAt = Math.round(performance.now());
         b.falling = !!b.drops; b.bounces = 0; b.v.set(0, 0, 0);
         // where it starts, measured now: its center (stage units) and any sideways offset
         const top = SLOTS[b.key].y + b.hs / 2 - (b.p.y - b.home.y) / b.k;
@@ -936,6 +963,7 @@ function shade(g) {
     }
     acc += dt; while (acc >= DT) { step(now / 1000); acc -= DT; }
     sync(now / 1000, dt); renderer.render(scene, camera);
+    if (!gpuSeen.ready) noteGpu('ready');
     followKeyboard();
     if (poster && !drawn) { drawn = true; requestAnimationFrame(() => { host.dataset.poster = 'ready'; }); }
   };
