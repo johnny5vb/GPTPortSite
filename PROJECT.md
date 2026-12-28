@@ -2679,7 +2679,8 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     before the pieces fall. The still pile's reveal waits for it too. The
     live layer's fade is 200ms, since it matches the still card exactly.
 48. **Creative Director, capital D.** The portrait card's line now reads
-    "Creative Director, Virginia Beach" and the About heading "Creative
-    Director working across brand". Both stills were regenerated
+    "Creative Director, Virginia Beach". Both stills were regenerated
     (`poster-card-v2.webp`, `poster-v3.webp`; the old files are removed so
-    caches let them go).
+    caches let them go). The same fix went into `Intro.tsx`, which no page
+    renders. The About heading ("Creative direction, built for
+    complexity") names the discipline, not the title, and is unchanged.
