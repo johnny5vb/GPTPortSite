@@ -13,16 +13,16 @@ export default function Testimonials() {
   if (PUBLISHED_TESTIMONIALS.length === 0) return null;
 
   return (
-    <section className="container-x py-16 md:py-24 rule-top">
-      <div className="grid grid-cols-12 gap-6 md:gap-10">
-        <div className="col-span-12 md:col-span-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
-            // References
-          </p>
-        </div>
-        {/* Two columns once there's more than one quote — at four, a single
-            stacked column at display size runs far too long. */}
-        <div className="col-span-12 md:col-span-8 grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+    // Label above the quotes at the first column, like every section label;
+    // it used to sit in a narrow column beside them. It follows the Oat proof
+    // band on the Leadership page, so the ground changes and it takes `band`.
+    <section className="container-x band">
+      <p className="mb-8 md:mb-10 font-mono text-[11px] uppercase tracking-[0.22em] text-green">
+        {"// References"}
+      </p>
+      {/* Two columns once there's more than one quote — at four, a single
+          stacked column at display size runs far too long. */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-x-10 md:gap-y-12">
           {PUBLISHED_TESTIMONIALS.map((t, i) => (
             <motion.blockquote
               key={i}
@@ -46,7 +46,6 @@ export default function Testimonials() {
               </footer>
             </motion.blockquote>
           ))}
-        </div>
       </div>
     </section>
   );

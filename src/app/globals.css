@@ -401,6 +401,19 @@
     background: var(--color-chalk);
     color: var(--color-carbon);
   }
+  /* Small text inside the Seafoam panel sits on a Chalk card. Carbon on
+     Seafoam is 4.5:1, too faint for 10 to 14px text, and Seafoam itself is
+     never lightened or darkened; Carbon on Chalk is 14:1. The panel's large
+     heading stays on the Seafoam, where 4.5:1 reads fine at display size. */
+  .section-brand .brand-card {
+    background: var(--color-chalk);
+    color: var(--color-carbon);
+    --color-ink: var(--color-chalk);
+    --color-ink-2: var(--color-chalk);
+    --color-bone: var(--color-carbon);
+    --color-mute: var(--color-carbon);
+    --color-line: rgba(32, 37, 36, 0.16);
+  }
 
   /* Primary call to action: the signature Seafoam fill with Carbon type
      (4.5:1), deepening to Carbon with Chalk type on hover. Inverts on a

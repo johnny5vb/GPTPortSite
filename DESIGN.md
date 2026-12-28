@@ -220,7 +220,7 @@ Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`,
 
 **The hero.** A Carbon band. From 960px wide the copy (headline, one line about John, two buttons) sits on the left and the stage on the right, both on the shared gutter; past 1440px the gap (2vw), the stage (56vw, at most 806px) and the headline (4.6vw, at most 66px) hold their 1440 sizes, so a wider screen shows the same composition with wider margins. Below 960px the stage comes first, centered, with the copy under it. The stage is an 800 by 740 drawing scaled as one piece, and its canvas bleeds 8% past it on every side so pieces can hang over its edge. Below 600px the pile takes what the first screen has left once the copy is placed (100svh, the screen with the browser's bars up, less 427px: 76px under the nav, 335px of copy, 16px to spare), so "See the work" shows without a scroll on phones from a 360 by 650 Galaxy to a 430 by 746 iPhone Plus; tall phones keep the full-width pile, and it never drops under 200px wide, so the shortest phones (an iPhone SE) still scroll a little.
 
-Below the hero, Carbon, Chalk and Oat bands alternate. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280), plus 960 for the hero and the 1440 measure. A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception. The leadership page still sets its section headings in a narrow left column and is due to follow the First Column Rule.
+Below the hero, Carbon, Chalk and Oat bands alternate. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280), plus 960 for the hero and the 1440 measure. A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception. The leadership page follows the same rules: its intro headline and every section heading start at the first column, with content below at full width.
 
 ## Elevation & Depth
 
@@ -249,6 +249,8 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 **Practice rows.** Four rows split by hairlines: number, discipline (Display MD), the sentence, and its three detail lines, all visible. Nothing in a row pretends to be a control; no "+", no hover-only content.
 
 **Contact row.** Under the closing statement, one hairline and a row of label / value pairs (Label, small over the value) with no boxes. Email and LinkedIn are links; values break only between words.
+
+**Résumé panel.** The one Seafoam panel: the label, heading, intro line and button sit on the Seafoam, and the summary list sits on a Chalk card inside it (`.brand-card`). Carbon on Seafoam is only 4.5:1, enough for display-size type but too faint for 10 to 14px text, and Seafoam is never lightened or darkened to fix that, so small text moves to Chalk (14:1). Any future small text on Seafoam goes on a `.brand-card` too.
 
 **Case-study frames.** "The work" inside a case study is a stack of framed moments: a single screen with a known aspect fills its frame, pairs and galleries stay whole inside theirs (`object-contain`), and website screenshots sit in a browser-chrome frame with three dots. Captions are Newsreader in Mute at about 0.98rem, measure 64ch, set as sentences rather than mono labels.
 

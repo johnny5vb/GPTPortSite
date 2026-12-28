@@ -2703,3 +2703,25 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     row, with the email no longer breaking mid-word on phones. DESIGN.md's
     Layout section and component list describe the new rules. Still to do:
     the leadership page's section headings sit in a narrow left column.
+
+50. **Leadership page on the same layout.** Approved from preview PR #7.
+    The intro headline and every section heading start on the shared left
+    edge with the label above and the content below at full width (the
+    `Block` helper in `LeadershipPage.tsx` no longer has a sticky narrow
+    label column). Sections use the named spacing steps; Philosophy takes
+    `band-follow` only when References renders above it. Experience runs in
+    newspaper columns (2 from 640px, 3 from 1024px), Proof in hairline rows
+    (2 columns from 1024px), the four principles side by side from 1024px,
+    and References (`Testimonials.tsx`) has its label above the quotes.
+    Featured covers now use the home page's two-up `sizes`, so they no
+    longer load a third-width image. Copy unchanged. The page is about 15%
+    taller on desktop, from headings on their own rows and home-sized cards.
+
+51. **Résumé panel readable.** The owner found the dark text on the home
+    page's Seafoam résumé panel hard to read: Carbon on Seafoam measures
+    4.5:1, the bare minimum, at 10 to 14px. Of three mocks (a lighter
+    Seafoam, a new deep green with light text, or exact Seafoam with the
+    list on a Chalk card), the owner picked the Chalk card: the summary list
+    now sits on `.brand-card` (globals.css) at 14:1, the heading stays on
+    the Seafoam, and the intro line went from 14px to 17px. The lighter
+    Seafoam was ruled out by the brand rule that Seafoam is never tinted.
