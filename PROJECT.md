@@ -2642,3 +2642,15 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     checks that every visible Work image loads at least as many pixels as it
     draws, from a 390 3x phone to a 2560 2x screen. Elsewhere (Leadership
     page, case studies) images already loaded at full size.
+45. **Special Forces Trust recaptured.** The old cover was a 2.3:1 strip of
+    the home hero, whose background is a YouTube video, so a still showed
+    a flat dark band with a title. The new cover is the SFT Programs page
+    (1440x1080 at 2x, 4:3, so the home row and the case study show the
+    whole frame), and the case study's work is four browser-framed
+    captures at 2x: the home page's mission section, How we help, Ways to
+    give, and the events band. Frames are cropped at a section's top edge
+    or keep the site's own fixed header; nothing is retouched. Captures
+    were taken with cookies declined, after a slow scroll so lazy images
+    and fade-ins had loaded, one page load at a time because Squarespace
+    answers bursts with 429. The replaced `v4-cover.png`, `v2-help.png`
+    and `v2-give.png` are removed; the older unused captures are left.

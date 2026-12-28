@@ -1217,8 +1217,8 @@ export const PROJECTS: Project[] = [
     ],
     palette: ["#0a1729", "#1f3a5c", "#8a9bb0", "#e8ecf2"],
     display: "SFT",
-    cover: "/work/special-forces-trust/v4-cover.png",
-    coverAspect: "2.299 / 1",
+    cover: "/work/special-forces-trust/v5-cover.jpg",
+    coverAspect: "1.333 / 1",
     gallery: [],
     externalUrl: "https://www.sftrust.org",
     caseStudy: {
@@ -1263,24 +1263,48 @@ export const PROJECTS: Project[] = [
         "I was proud to work on something that gives back to the military community and their families.",
       work: [
         {
-          kind: "full",
-          aspect: "1.021 / 1",
+          kind: "browser",
+          aspect: "1.600 / 1",
+          url: "sftrust.org",
           image: {
-            src: "/work/special-forces-trust/v2-help.png",
+            src: "/work/special-forces-trust/v5-home.jpg",
+            alt: "Special Forces Trust home page: We take care of Green Berets and their families, with Request Support, Anonymous Therapy and Join the GB Network buttons, the crest, and the mission and vision",
+          },
+          caption:
+            "The home page says who the Trust serves in one line, puts the three things people come for, Request Support, Anonymous Therapy and Join the GB Network, right under it, and sets the mission and vision beside the crest.",
+        },
+        {
+          kind: "browser",
+          aspect: "1.440 / 1",
+          url: "sftrust.org",
+          image: {
+            src: "/work/special-forces-trust/v5-help.jpg",
             alt: "Special Forces Trust, How We Help, with Warrior Family, Warrior Community, and Warrior Heritage cards",
           },
           caption:
             "How we help, built on three pillars, Warrior Family, Warrior Community, and Warrior Heritage, each with its own photography and path to learn more.",
         },
         {
-          kind: "full",
-          aspect: "1.116 / 1",
+          kind: "browser",
+          aspect: "1.440 / 1",
+          url: "sftrust.org/ways-to-give",
           image: {
-            src: "/work/special-forces-trust/v2-give.png",
-            alt: "Special Forces Trust, Ways to Give, with company matching, legacy giving, and the SFT future endowment",
+            src: "/work/special-forces-trust/v5-give.jpg",
+            alt: "Special Forces Trust, Ways to Give, with a Donate button and company matching, legacy giving, and the SFT future endowment",
           },
           caption:
             "Ways to give, structured so a supporter finds the right one: company matching, legacy giving, and the future endowment, each explained plainly.",
+        },
+        {
+          kind: "browser",
+          aspect: "1.600 / 1",
+          url: "sftrust.org",
+          image: {
+            src: "/work/special-forces-trust/v5-events.jpg",
+            alt: "Special Forces Trust, Building a Community Through Experiences, over a photo of a helicopter on an airfield, above Experience the Mission in Action",
+          },
+          caption:
+            "Events sit under one idea, building a community through experiences, with a plain invitation to subscribe and hear when the Trust is next in a city near you.",
         },
       ],
     },
