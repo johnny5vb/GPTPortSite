@@ -238,9 +238,9 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
   `layout.tsx`. Drives the real window scroll (so framer `useScroll` /
   IntersectionObserver keep working) and routes in-page hash links through
   `lenis.scrollTo`. Skipped entirely under `prefers-reduced-motion`.
-- **`CurveRise.tsx`** — `Pin` and `CurveRise`, the home page's curved-edge
+- **`DealtCard.tsx`** — `Pin` and `DealtCard`, the home page's dealt-card
   section transitions (see DESIGN.md). Also exports `flowTop()`, which
-  measures a section's place in the page with pins switched off;
+  measures a section's place in the page with pins and turns switched off;
   `SmoothScroll` uses it for every anchor jump.
 - **`LabPage.tsx`** — `/lab` shell. Sticky tab navigator + IntersectionObserver
   for scroll-spy. Stacks `DesignSystemLab`, `StyleGuideTalksBack`,
@@ -2730,21 +2730,26 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     the Seafoam, and the intro line went from 14px to 17px. The lighter
     Seafoam was ruled out by the brand rule that Seafoam is never tinted.
 
-### Later session — curved-edge section transitions
+### Later session — dealt-card section transitions
 
-52. **Curved-edge transitions.** The owner shared a reel of section
-    transitions. A "dealt card" version (the next section sliding up as a
-    tilted card) went to preview first; the owner preferred the reel's
-    curved edge, so the card was replaced before merge. At the three home
-    chapter breaks where the ground changes (About, Practice, Contact), the
-    outgoing section holds still (`Pin`) and the next one rises over it
-    (`CurveRise`) with its top edge pulled up into a rounded hill that
-    widens and flattens as it lands; `CurveRise.tsx` plus the `.rise-*`
-    rules in `globals.css`. Details in DESIGN.md (Components, Curved-edge
-    transitions). Reduced motion and print get the page exactly as before
-    (checked against live: same height, same section positions). The pins
-    broke anchor jumps, so `SmoothScroll.tsx` now measures targets with
-    pins off (`flowTop()`), and also handles the nav's same-page `/#…`
-    links, pages opened with a hash, and Back/Forward; every jump lands at
-    the section's top edge, as on live. `About` gained `bg-ink` so it is
-    opaque over the held section (the same Chalk as before).
+52. **Dealt-card transitions.** The owner shared a reel of section
+    transitions and picked the "dealt card": the next section slides up
+    over the last as a card, tilted a little, straightening as it lands.
+    Built at the three home chapter breaks where the ground changes (About,
+    Practice, Contact) with `DealtCard.tsx` (`Pin` holds the outgoing
+    section once its bottom meets the bottom of the window; `DealtCard`
+    slides the next one over it) and the `.dealt-*` rules in `globals.css`.
+    Details in DESIGN.md (Components, Dealt-card transitions); the upward
+    shadow is a documented exception to the Flat Plate Rule. Reduced motion
+    and print get the page exactly as before (checked: same height, same
+    section positions, same pixels as live). The pins broke anchor jumps,
+    so `SmoothScroll.tsx` now measures targets with pins and turns off
+    (`flowTop()`), and also handles the nav's same-page `/#…` links, pages
+    opened with a hash, and Back/Forward; every jump lands at the section's
+    top edge, as on live. `About` gained `bg-ink` so its card face is
+    opaque (the same Chalk as before).
+    A curved-edge version (the reel's other option: the next section's top
+    edge pulled up into a hill that flattens as it lands) was built and
+    previewed on the same PR; the owner judged it took away more than it
+    added and went back to the card. It survives in the branch history
+    (commit aadd472, reverted) if it is ever wanted.

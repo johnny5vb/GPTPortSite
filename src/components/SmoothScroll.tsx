@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { useReducedMotion } from "framer-motion";
-import { flowTop } from "./CurveRise";
+import { flowTop } from "./DealtCard";
 
 /**
  * Inertial smooth scrolling via Lenis. Mounted once globally (in layout).
@@ -18,9 +18,10 @@ import { flowTop } from "./CurveRise";
  *   links like the nav's "/#about" are routed through `lenis.scrollTo` so
  *   anchored jumps glide instead of teleport.
  * - Jump targets come from flowTop(), which ignores the home page's pinned
- *   sections (CurveRise.tsx); measuring a pinned section where it is held
- *   would land far off. Arriving with a #hash, or moving back and forward
- *   between hashes, is corrected the same way.
+ *   and tilted sections (DealtCard.tsx); measuring them as they appear would
+ *   land 30px short of a tilted card, or far off for a pinned one. Arriving
+ *   with a #hash, or moving back and forward between hashes, is corrected
+ *   the same way.
  *
  * Renders nothing.
  */
@@ -79,7 +80,7 @@ export default function SmoothScroll() {
     document.addEventListener("click", onClick);
 
     // Arriving with a #hash, or back and forward between hashes: the
-    // browser's own jump measures pinned sections where they are held.
+    // browser's own jump measures pinned and tilted sections as they appear.
     // Only when the page is actually off: an instant scrollTo that doesn't
     // move the page leaves Lenis waiting to skip the next native scroll
     // event, so it would miss the visitor's next scroll (Home key,
