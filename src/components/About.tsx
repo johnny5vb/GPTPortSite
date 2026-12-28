@@ -45,7 +45,7 @@ const STACK = [
 
 export default function About() {
   return (
-    <section id="about" className="relative band container-x rule-top">
+    <section id="about" className="relative band container-x rule-top bg-ink">
       {/* The heading comes first on every screen and starts at the first
           column, like every other section heading; the proof row sits beside
           it from 1024px. */}
