@@ -31,16 +31,16 @@ const SUMMARY = [
 export default function ResumePreview() {
   return (
     <section className="relative container-x band-follow rule-top">
-      <div className="section-brand rounded-2xl p-8 md:p-10">
+      <div className="section-brand rounded-2xl p-6 sm:p-8 md:p-10">
         <div className="grid grid-cols-12 gap-6 md:gap-10 items-start">
           <div className="col-span-12 lg:col-span-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
-              // Résumé
+              {"// Résumé"}
             </p>
             <h2 className="mt-4 t-display-md">
               The short version.
             </h2>
-            <p className="mt-4 text-mute text-sm leading-relaxed max-w-[36ch]">
+            <p className="mt-4 text-mute text-base leading-relaxed max-w-[36ch]">
               The career at a glance, no digging through the About page.
             </p>
             <div className="mt-6">
@@ -56,7 +56,9 @@ export default function ResumePreview() {
           </div>
 
           <div className="col-span-12 lg:col-span-8">
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t border-line">
+            {/* The list sits on a Chalk card (.brand-card in globals.css) so its
+                small text reads at 14:1 instead of 4.5:1 on the Seafoam. */}
+            <dl className="brand-card grid grid-cols-1 sm:grid-cols-2 gap-x-8 rounded-xl px-4 py-1 sm:px-6">
               {SUMMARY.map((row, i) => (
                 <motion.div
                   key={row.label}
@@ -64,7 +66,7 @@ export default function ResumePreview() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.4 }}
                   transition={{ duration: 0.5, delay: i * 0.04 }}
-                  className="grid grid-cols-[7rem_1fr] gap-3 py-3.5 border-b border-line/70 items-baseline"
+                  className="grid grid-cols-[5.75rem_1fr] sm:grid-cols-[7rem_1fr] gap-3 py-3.5 border-b border-line items-baseline last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
                 >
                   <dt className="font-mono text-[10px] uppercase tracking-[0.22em] text-mute">
                     {row.label}

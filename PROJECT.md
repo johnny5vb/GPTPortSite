@@ -2716,3 +2716,12 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     Featured covers now use the home page's two-up `sizes`, so they no
     longer load a third-width image. Copy unchanged. The page is about 15%
     taller on desktop, from headings on their own rows and home-sized cards.
+
+51. **Résumé panel readable.** The owner found the dark text on the home
+    page's Seafoam résumé panel hard to read: Carbon on Seafoam measures
+    4.5:1, the bare minimum, at 10 to 14px. Of three mocks (a lighter
+    Seafoam, a new deep green with light text, or exact Seafoam with the
+    list on a Chalk card), the owner picked the Chalk card: the summary list
+    now sits on `.brand-card` (globals.css) at 14:1, the heading stays on
+    the Seafoam, and the intro line went from 14px to 17px. The lighter
+    Seafoam was ruled out by the brand rule that Seafoam is never tinted.

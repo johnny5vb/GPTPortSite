@@ -250,6 +250,8 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 
 **Contact row.** Under the closing statement, one hairline and a row of label / value pairs (Label, small over the value) with no boxes. Email and LinkedIn are links; values break only between words.
 
+**Résumé panel.** The one Seafoam panel: the label, heading, intro line and button sit on the Seafoam, and the summary list sits on a Chalk card inside it (`.brand-card`). Carbon on Seafoam is only 4.5:1, enough for display-size type but too faint for 10 to 14px text, and Seafoam is never lightened or darkened to fix that, so small text moves to Chalk (14:1). Any future small text on Seafoam goes on a `.brand-card` too.
+
 **Case-study frames.** "The work" inside a case study is a stack of framed moments: a single screen with a known aspect fills its frame, pairs and galleries stay whole inside theirs (`object-contain`), and website screenshots sit in a browser-chrome frame with three dots. Captions are Newsreader in Mute at about 0.98rem, measure 64ch, set as sentences rather than mono labels.
 
 **Proof row.** Three figures over mono labels between two hairlines. Every figure comes from `SCALE` in `src/lib/career.ts` and always travels with its label.
