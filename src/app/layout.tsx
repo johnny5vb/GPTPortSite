@@ -91,6 +91,18 @@ const personLd = {
   ],
 };
 
+/**
+ * The home hero's portrait card drops in with a CSS animation from first
+ * paint. On a slow connection its picture can still be arriving then, and the
+ * card would pop into view partway down. So when the drop starts and the
+ * picture isn't ready, hold the drop at its start (out of sight) and play it
+ * from the top once the picture is decoded, or failed. Registered first thing
+ * in the body, it works before the page's scripts load and when the hero is
+ * shown again after an in-site navigation. Without JavaScript the card simply
+ * drops as before.
+ */
+const holdCardForPicture = `document.addEventListener("animationstart",function(e){var i=e.target;if(!i.hasAttribute||!i.hasAttribute("data-poster-img")||(i.complete&&i.naturalWidth)||!i.decode)return;var a=i.getAnimations()[0];if(!a)return;a.pause();a.currentTime=0;var g=function(){a.play()};i.decode().then(g,g)},true)`;
+
 export default function RootLayout({
   children,
 }: {
@@ -102,6 +114,7 @@ export default function RootLayout({
       className={`${newsreader.variable} ${jetbrains.variable}`}
     >
       <body className="noise-fixed antialiased">
+        <script dangerouslySetInnerHTML={{ __html: holdCardForPicture }} />
         <ViewTransitions>
           <a href="#main-content" className="skip-link">
             Skip to content

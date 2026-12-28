@@ -447,6 +447,19 @@
     transform-origin: 50% 70%;
     animation: hero-card 0.95s linear backwards;
   }
+  /* The entrances above the fold are plain CSS, so they start with the page
+     rather than when its scripts load: the same on every visit, and never
+     stalled while the hero's scene is being built. The headline rises 24px;
+     the nav logo settles in (the mark grows on phones, the wordmark rises). */
+  .hero-rise {
+    animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+  }
+  .nav-mark-in {
+    animation: nav-mark-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .nav-word-in {
+    animation: nav-word-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
   /* Home hero: the still of the whole pile, when it stands in for the live
      scene, is revealed from the top down, as the live pieces drop in. The card
      under it is the same picture, so only the pieces appear to arrive. */
@@ -491,6 +504,13 @@
     }
     .hero-card {
       animation: hero-fade 600ms ease-out backwards !important;
+    }
+    /* No rise for the headline or logo: their delay would otherwise hold
+       them out of place for a moment before they jumped. */
+    .hero-rise,
+    .nav-mark-in,
+    .nav-word-in {
+      animation: none !important;
     }
   }
 }
@@ -550,6 +570,23 @@
   100% {
     transform: none;
     opacity: 1;
+  }
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes nav-mark-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes nav-word-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
   }
 }
 @keyframes hero-fade {

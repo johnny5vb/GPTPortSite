@@ -108,11 +108,21 @@ function canvasTex(w, h, draw) {
   return t;
 }
 
-/* ---------- traced client marks, built as layered solids ---------- */
+/* ---------- pictures the pieces wear ---------- */
+// Every picture a piece wears (logo faces, the mug's label, the key tag) is
+// counted here, and the warm-up waits for them all: one that arrived after it
+// would be uploaded mid-drop (a stall) and its piece would land blank first.
 const texLoader = new THREE.TextureLoader();
+const pictures = [];
+const picture = url => {
+  let done; pictures.push(new Promise(r => { done = r; }));
+  return texLoader.load(url, done, undefined, done);
+};
+
+/* ---------- traced client marks, built as layered solids ---------- */
 function logoObject(L, o = {}) {
   const g = new THREE.Group();
-  const tex = texLoader.load(L.tex); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const tex = picture(L.tex); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const face = new THREE.MeshPhysicalMaterial({ map: tex, roughness: o.rough ?? 0.72, metalness: o.metal ?? 0, clearcoat: o.coat ?? 0, clearcoatRoughness: 0.15, envMapIntensity: o.env ?? 0.3 });
   const ds = o.depth ?? 1;
   const uv = {
@@ -228,7 +238,12 @@ function mugObject() {
   const c = document.createElement('canvas'); c.width = 3000; c.height = 1000;
   const x = c.getContext('2d'); x.fillStyle = '#f6f3ec'; x.fillRect(0, 0, c.width, c.height);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const im = new Image(); im.onload = () => { const H = 820, W = H * im.width / im.height; x.drawImage(im, 1500 - W / 2, 90, W, H); tex.needsUpdate = true; }; im.src = assets.colonyLogo;
+  const im = new Image();
+  pictures.push(new Promise(done => {
+    im.onload = () => { const H = 820, W = H * im.width / im.height; x.drawImage(im, 1500 - W / 2, 90, W, H); tex.needsUpdate = true; done(); };
+    im.onerror = done;
+  }));
+  im.src = assets.colonyLogo;
   const enamel = { roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.1 };
   const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, h, 96, 1, true, Math.PI, Math.PI * 2), new THREE.MeshPhysicalMaterial({ map: tex, ...enamel }));
   const inside = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.94, h, 96, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xf6f3ec, side: THREE.BackSide, ...enamel }));
@@ -446,7 +461,7 @@ function keysObject() {
   const swing = [];
   keys.forEach(d => { const k = key(d); k.position.set(0, -RR + 0.02, d.z); k.rotation.set(0, d.rz * 0.4, d.rz); g.add(k); swing.push({ o: k, z: d.rz, y: d.rz * 0.4, th: 0, w: 0 }); });
   // FRP fob: teal acrylic tag with the logo, on a small jump ring
-  const tex = texLoader.load(assets.frpLogo); tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = picture(assets.frpLogo); tex.colorSpace = THREE.SRGBColorSpace;
   const fw = 0.27, fh = 0.33, fs = rr(new THREE.Shape(), -fw / 2, -fh, fw, fh, 0.05); fs.holes.push(circ(0, -0.04, 0.018));
   const fobGeo = new THREE.ExtrudeGeometry(fs, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 3, curveSegments: 20 });
   fobGeo.translate(0, 0, -0.015);
@@ -900,6 +915,8 @@ function shade(g) {
   // GPU builds every shader and uploads every texture and shape now. Left to
   // the frame a piece first shows, that work stalled the drop once per piece
   // and each piece popped in partway down. Then draw the real first frame.
+  await Promise.all(pictures);
+  if (!alive) return;
   await renderer.compileAsync(scene, camera).catch(() => {});
   if (!alive) return;
   // The warm-up draws into one pixel: the GPU still builds and uploads it all,
