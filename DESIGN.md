@@ -30,7 +30,7 @@ colors:
 typography:
   hero:
     fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(38px, 4.6vw, 76px)"
+    fontSize: "clamp(38px, 4.6vw, 66px)"
     fontWeight: 500
     lineHeight: 1.04
     letterSpacing: "-0.01em"
@@ -95,10 +95,12 @@ rounded:
   xl: "12px"
   full: "9999px"
 spacing:
-  gutter: "clamp(1.25rem, 4vw, 4rem)"
-  section-sm: "64px"
-  section-md: "96px"
-  section-lg: "160px"
+  gutter: "max(clamp(1.25rem, 4vw, 4rem), calc(50vw - 662.4px))"
+  measure: "1440px"
+  band: "4rem"
+  band-md: "6rem"
+  band-lg: "8rem"
+  band-step-down: "2.5rem"
 components:
   button-primary:
     backgroundColor: "{colors.seafoam}"
@@ -192,7 +194,7 @@ Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`,
 **Hero buttons:** the home hero's two buttons are Newsreader (16.5px, 500, sentence case; 15.5px from 960px to 1180px), the same face as the headline and the line above them. Elsewhere, button text keeps the JetBrains Mono label style.
 
 ### Hierarchy
-- **Hero** (500, clamp 38px to 76px at 4.6vw, 1.04, -0.01em, at most 9.5em wide): the home page headline only.
+- **Hero** (500, clamp 38px to 66px at 4.6vw, so it stops growing at 1440px with the rest of the page, 1.04, -0.01em, at most 9.5em wide): the home page headline only.
 - **Display XL** (`t-display-xl`): the page title, one per page.
 - **Display LG** (`t-display-lg`): section headings.
 - **Display MD** (`t-display-md`): band and sub-section headings.
@@ -208,7 +210,17 @@ Components are written against contextual names (`ink`, `ink-2`, `bone`, `mute`,
 
 ## Layout
 
-Content runs full width inside a fluid gutter (`container-x`, clamp 1.25rem to 4rem). Sections stack vertically with generous rhythm (64px, 96px from `sm`, 160px from `md`) and a hairline rule at the top of each (`rule-top`). Headings are left-anchored, never split into a narrow label column beside a wide content column. The home hero is a Carbon band in a grid capped at 1440px. From 960px wide the copy (headline, one line about John, two buttons) sits on the left and the stage on the right; below 960px the stage comes first, centered, with the copy under it. The stage is an 800 by 740 drawing scaled as one piece, and its canvas bleeds 8% past it on every side so pieces can hang over its edge. Below 600px the pile takes what the first screen has left once the copy is placed (100svh, the screen with the browser's bars up, less 427px: 76px under the nav, 335px of copy, 16px to spare), so "See the work" shows without a scroll on phones from a 360 by 650 Galaxy to a 430 by 746 iPhone Plus; tall phones keep the full-width pile, and it never drops under 200px wide, so the shortest phones (an iPhone SE) still scroll a little. Below it, Carbon, Chalk and Oat bands alternate. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280). A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception.
+**One measure.** Content stops growing at 1440px. Every band's content sits inside one shared gutter (`--gutter` on `:root`, used by `container-x`): 4vw (1.25rem to 4rem) up to 1440px, then whatever centers a 1324.8px column, so the nav, the hero and every section start on one left edge at any screen width. Backgrounds and section hairlines still run edge to edge. At 1440 the two halves of the gutter meet (57.6px), so nothing jumps there.
+
+**Section rhythm.** Section padding comes from three named steps in rem, so it grows with the reader's text size: `.band` for a section that changes ground (4rem, 6rem from 768px, 8rem from 1024px); `.band-follow` for a section on the same ground as the one above it, whose top drops a step (2.5rem, 4rem, 6rem) while its top hairline (`rule-top`) marks the break; `.band-sub` for a ground change inside one section, the Work shelves (4rem, 6rem from 1024px). Changes of ground carry the rhythm, not empty space. Don't write new section padding; pick a step.
+
+**The First Column Rule.** Every section heading, and the mono eyebrow above it, starts at the first column. A left margin column is only for small mono notes (numbers, dates, case-study labels), never for a heading. Content inside a section uses a 12-column grid (gaps 1.5rem, 2.5rem where columns hold running text).
+
+**Layout variety.** Each home section has its own composition, so the page doesn't read as one template repeated: the hero puts the copy beside the pile; featured leadership work is a grid of cards; independent work is rows; self-initiated work is an unboxed thumbnail shelf; About is a heading with the proof row beside it, then portrait, story and record in three columns; the résumé summary is the one Seafoam panel; Practice is hairline rows; Contact closes with a statement and one row of details. Boxed cards appear once, for the leadership work.
+
+**The hero.** A Carbon band. From 960px wide the copy (headline, one line about John, two buttons) sits on the left and the stage on the right, both on the shared gutter; past 1440px the gap (2vw), the stage (56vw, at most 806px) and the headline (4.6vw, at most 66px) hold their 1440 sizes, so a wider screen shows the same composition with wider margins. Below 960px the stage comes first, centered, with the copy under it. The stage is an 800 by 740 drawing scaled as one piece, and its canvas bleeds 8% past it on every side so pieces can hang over its edge. Below 600px the pile takes what the first screen has left once the copy is placed (100svh, the screen with the browser's bars up, less 427px: 76px under the nav, 335px of copy, 16px to spare), so "See the work" shows without a scroll on phones from a 360 by 650 Galaxy to a 430 by 746 iPhone Plus; tall phones keep the full-width pile, and it never drops under 200px wide, so the shortest phones (an iPhone SE) still scroll a little.
+
+Below the hero, Carbon, Chalk and Oat bands alternate. Breakpoints are Tailwind's defaults (640, 768, 1024, 1280), plus 960 for the hero and the 1440 measure. A sticky dot rail on the right edge tracks the home page's numbered sections. Nothing scrolls horizontally at 375px; the `/lab` tab strip is the one intentional exception. The leadership page still sets its section headings in a narrow left column and is due to follow the First Column Rule.
 
 ## Elevation & Depth
 
@@ -230,7 +242,13 @@ Gently rounded rectangles for containers: cards 12px (`rounded-xl`), plates, fra
 
 **Leadership cards.** A 12px card on the Carbon band's raised tone, with a hairline border. A 4:3 plate holds the cover, filling the plate edge to edge (`object-cover`); on hover the card lifts, the artwork scales slightly (about 4% over 700ms) and the title turns Seafoam.
 
-**Work rows.** A row on Chalk with a 4:3 thumbnail, a Display SM title and mono meta. The thumbnail scales on hover and a Seafoam arrow slides in.
+**Work rows.** A row on Chalk that reads left to right: number, title with mono meta (a Seafoam arrow slides in beside the meta on hover), the sentence with its chips, and a 4:3 thumbnail at the row's end that scales on hover. Phones show the text without the thumbnail.
+
+**Thumbnail shelf.** Self-initiated work on Oat: a 4:3 thumbnail with a hairline edge, then the number and title, then a line or two of description, with no card around it. Three across from 1024px, two below, so it reads lighter than the leadership cards.
+
+**Practice rows.** Four rows split by hairlines: number, discipline (Display MD), the sentence, and its three detail lines, all visible. Nothing in a row pretends to be a control; no "+", no hover-only content.
+
+**Contact row.** Under the closing statement, one hairline and a row of label / value pairs (Label, small over the value) with no boxes. Email and LinkedIn are links; values break only between words.
 
 **Case-study frames.** "The work" inside a case study is a stack of framed moments: a single screen with a known aspect fills its frame, pairs and galleries stay whole inside theirs (`object-contain`), and website screenshots sit in a browser-chrome frame with three dots. Captions are Newsreader in Mute at about 0.98rem, measure 64ch, set as sentences rather than mono labels.
 

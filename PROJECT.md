@@ -2684,3 +2684,22 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     caches let them go). The same fix went into `Intro.tsx`, which no page
     renders. The About heading ("Creative direction, built for
     complexity") names the discipline, not the title, and is unchanged.
+
+### Later session — layout and rhythm
+
+49. **One measure, one rhythm, a different shape per section.** Approved
+    from preview PR #6. Content stops growing at 1440px through a shared
+    gutter (`--gutter` in `globals.css`), so the nav, hero and every section
+    start on one left edge at any width; at 1920 the hero used to start
+    196px right of everything else. Past 1440 the hero holds its 1440
+    composition (headline 66px, stage 806px). Section padding comes from
+    three named steps (`.band`, `.band-follow`, `.band-sub`; 8rem at most,
+    down from 10rem). Home sections were recomposed: every heading starts at
+    the first column (About and Practice had theirs a third of the way in);
+    independent rows end on the picture; self-initiated work is an unboxed
+    thumbnail shelf; About leads with its heading on phones too; Practice is
+    hairline rows with every detail line visible (they had appeared only on
+    mouse hover, behind a "+" that did nothing); Contact is one unboxed
+    row, with the email no longer breaking mid-word on phones. DESIGN.md's
+    Layout section and component list describe the new rules. Still to do:
+    the leadership page's section headings sit in a narrow left column.
