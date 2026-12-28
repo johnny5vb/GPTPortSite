@@ -338,6 +338,35 @@ async function main() {
     const { page } = await open(390, 844, { javaScriptEnabled: false });
     const src = await page.$eval('[data-poster-img]', (img) => img.currentSrc || img.src);
     assert(/poster-card/.test(decodeURIComponent(src)), `first paint poster is ${src}`);
+    // the card's drop is plain CSS, so it lands without JavaScript too
+    await page.waitForTimeout(1600);
+    const tf = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img).transform);
+    assert(tf === 'none' || tf === 'matrix(1, 0, 0, 1, 0, 0)', `card at rest is transformed: ${tf}`);
+  });
+
+  // The portrait card drops in first, from the top of the screen, and the
+  // pieces start falling only once it has landed.
+  const cardFirst = async (page) => {
+    const a = await page.$eval('[data-poster-img]', (img) => ({ name: getComputedStyle(img).animationName, dur: getComputedStyle(img).animationDuration }));
+    assert(a.name === 'hero-card' && parseFloat(a.dur) >= 0.6, `card animation ${a.name} ${a.dur}`);
+    await settle(page);
+    const landed = Number(await page.getAttribute('[data-stage]', 'data-card-in'));
+    const e = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
+    assert(landed > 0, 'the card never reported landing');
+    assert(e.firstAt >= landed + 150, `first piece fell at ${e.firstAt} ms, the card landed at ${landed} ms`);
+  };
+  await check('the card drops in, then the pieces follow @390x844', async () => {
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await cardFirst(page);
+  });
+  await check('the card drops in, then the pieces follow @1440x900', async () => {
+    const { page } = await open(1440, 900);
+    await cardFirst(page);
+  });
+  await check('reduced motion: the card fades in rather than dropping', async () => {
+    const { page } = await open(390, 844, { reducedMotion: 'reduce' });
+    const a = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img).animationName);
+    assert(a === 'hero-fade', `card animation ${a}`);
   });
 
   // Each piece waits out of sight, then drops in from above the stage's top
@@ -361,6 +390,26 @@ async function main() {
   await check('pieces drop in from the top and bounce @1440x900', async () => {
     const { page } = await open(1440, 900);
     await drops(page);
+  });
+  // Every piece is drawn once out of sight before the drop starts, so the GPU
+  // never has to build a shader or upload a texture or shape on the frame a
+  // piece first shows: that stalled the drop once per piece, and each piece
+  // popped in partway down instead of gliding in from the top.
+  const warmed = async (page) => {
+    await settle(page);
+    const g = JSON.parse((await page.getAttribute(HOST, 'data-gpu')) || '{}');
+    assert(g.ready && g.settled, `no GPU counts reported: ${JSON.stringify(g)}`);
+    for (const k of ['programs', 'textures', 'geometries']) {
+      assert(g.settled[k] === g.ready[k], `${k}: ${g.ready[k]} when the drop started, ${g.settled[k]} after`);
+    }
+  };
+  await check('nothing is built on the GPU once the drop starts @390x844', async () => {
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    await warmed(page);
+  });
+  await check('nothing is built on the GPU once the drop starts @1440x900', async () => {
+    const { page } = await open(1440, 900);
+    await warmed(page);
   });
   // The canvas starts just under the top of the window, above the nav's lower
   // edge: while pieces fall, its top band fades to clear, so nothing appears
@@ -388,7 +437,8 @@ async function main() {
     const { page: still } = await open(1440, 900, { ...opts, javaScriptEnabled: false });
     const t = await still.$eval(LAYER, (el) => ({ op: getComputedStyle(el).opacity, dur: getComputedStyle(el).transitionDuration, prop: getComputedStyle(el).transitionProperty }));
     assert(t.op === '0', `live layer visible before it is ready (opacity ${t.op})`);
-    assert(/opacity|all/.test(t.prop) && parseFloat(t.dur) >= 0.3, `live layer transition ${t.prop} ${t.dur}`);
+    // short: the live card matches the landed still card, and the pieces wait for it
+    assert(/opacity|all/.test(t.prop) && parseFloat(t.dur) >= 0.15, `live layer transition ${t.prop} ${t.dur}`);
     const { page } = await open(1440, 900, opts);
     await settle(page);
     await page.waitForTimeout(1000);
@@ -401,7 +451,7 @@ async function main() {
   await check('without JavaScript the whole pile shows', async () => {
     const { page } = await open(390, 844, { javaScriptEnabled: false });
     const srcs = await page.$$eval('#top [data-stage] img', (imgs) => imgs.map((i) => decodeURIComponent(i.currentSrc || i.src)));
-    assert(srcs.some((s) => /poster-v2/.test(s)), `stage images: ${srcs.join(', ')}`);
+    assert(srcs.some((s) => /poster-v3/.test(s)), `stage images: ${srcs.join(', ')}`);
   });
 
   // Without the live scene, the picture of the pile gathers onto the card.
@@ -425,6 +475,12 @@ async function main() {
     await page.goto(BASE + '/');
     const a = await pileAnim(page);
     assert(a.name === 'hero-drop' && parseFloat(a.dur) >= 0.5, `pile picture animation ${a.name} ${a.dur}`);
+    // and it waits for the card to land
+    const t = await page.evaluate(() => {
+      const pile = document.querySelector('[data-poster-pile]').getAnimations()[0];
+      return { cardIn: Number(document.querySelector('#top [data-stage]').dataset.cardIn), pileStart: pile && pile.startTime };
+    });
+    assert(t.cardIn > 0 && t.pileStart >= t.cardIn - 20, `pile reveal started at ${Math.round(t.pileStart)}, the card landed at ${t.cardIn}`);
   });
   await check('reduced motion without WebGL: the pile picture fades in', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -616,17 +672,31 @@ async function main() {
       x: c.x + ((sx - FRAME.x0) / FRAME.w) * c.w,
       y: c.y + ((sy - FRAME.y0) / FRAME.h) * c.h,
     });
-    for (let fy = 0.5; fy < 0.9; fy += 0.08) {
-      for (let fx = 0.5; fx < 0.9; fx += 0.08) {
-        for (const [ax, ay] of [[fx, fy], [1 - fx, fy], [fx, 1 - fy], [1 - fx, 1 - fy]]) {
-          const pt = toPage(r.x + r.w * ax, r.y + r.h * ay);
-          await page.mouse.move(pt.x, pt.y);
-          await page.waitForTimeout(30);
-          if ((await page.getAttribute(HOST, 'data-hover')) === key) return pt;
-        }
+    // The point deepest inside the piece: hovering lifts a piece toward the
+    // pointer and every piece floats, so a point near its edge can hover it
+    // and still miss a finger a moment later. Sample a grid and keep the
+    // hovering point farthest from any point that doesn't hover.
+    const N = 12, on = new Set();
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const pt = toPage(r.x + (r.w * (i + 0.5)) / N, r.y + (r.h * (j + 0.5)) / N);
+        await page.mouse.move(pt.x, pt.y);
+        await page.waitForTimeout(25);
+        if ((await page.getAttribute(HOST, 'data-hover')) === key) on.add(`${i},${j}`);
       }
     }
-    throw new Error(`no point found on ${key}`);
+    if (!on.size) throw new Error(`no point found on ${key}`);
+    const depth = (k) => {
+      const [i, j] = k.split(',').map(Number);
+      let d = 1;
+      while ([...Array(2 * d + 1).keys()].every((a) => [...Array(2 * d + 1).keys()].every((b) => on.has(`${i + a - d},${j + b - d}`)))) d++;
+      return d;
+    };
+    const best = [...on].sort((a, b) => depth(b) - depth(a))[0].split(',').map(Number);
+    const pt = toPage(r.x + (r.w * (best[0] + 0.5)) / N, r.y + (r.h * (best[1] + 0.5)) / N);
+    await page.mouse.move(pt.x, pt.y);
+    await page.waitForTimeout(30);
+    return pt;
   };
 
   await check('tap opens case study', async () => {

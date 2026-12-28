@@ -1,7 +1,7 @@
 /* Renders the hero's two stills, with transparency, at 2x:
- *   public/hero/poster-card-v1.webp  the portrait card alone, the first paint
+ *   public/hero/poster-card-v2.webp  the portrait card alone, the first paint
  *                                    the live scene's pieces arrive around
- *   public/hero/poster-v2.webp       the whole pile, which stands in for the
+ *   public/hero/poster-v3.webp       the whole pile, which stands in for the
  *                                    scene without WebGL, with Save-Data on,
  *                                    or while a slow scene loads
  * Bump a file's version when its picture changes, so caches let it go.
@@ -19,8 +19,8 @@ const sharp = require('sharp');
 
 const BASE = process.argv[2] || 'http://localhost:3100';
 const STILLS = [
-  ['card', 'poster-card-v1.webp'],
-  ['1', 'poster-v2.webp'],
+  ['card', 'poster-card-v2.webp'],
+  ['1', 'poster-v3.webp'],
 ];
 
 (async () => {

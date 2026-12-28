@@ -21,12 +21,13 @@ export type HeroItem = {
  * piece (stage.mjs); the canvas bleeds 8% past it on every side so pieces can
  * hang over its edge, and the section clips that bleed.
  *
- * First paint shows the portrait card alone (public/hero/poster-card-v1.webp,
- * made by scripts/hero-poster.cjs), so the pieces can arrive around it: the
- * live scene (scene.js, loaded after first paint) fades in over the card and
- * drops them in from above. When the scene can't run (no WebGL, Save-Data, a
+ * First paint shows the portrait card alone (public/hero/poster-card-v2.webp,
+ * made by scripts/hero-poster.cjs), dropping into place with a bounce (plain
+ * CSS, .hero-card). Once it has landed, the live scene (scene.js, loaded after
+ * first paint) fades in over it, matching it exactly, and drops the pieces in
+ * from above; the scene's clock is held until then. When the scene can't run (no WebGL, Save-Data, a
  * lost GL context) or hasn't arrived after 4 s, a still of the whole pile
- * (poster-v2.webp) is revealed top down instead; a scene that arrives after
+ * (poster-v3.webp) is revealed top down instead; a scene that arrives after
  * that takes over already settled. Reduced motion turns both into fades.
  */
 export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
@@ -37,15 +38,39 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
   const [mode, setMode] = useState<"wait" | "live" | "still" | "late">("wait");
   const [pileOn, setPileOn] = useState(false);
   const [pileDone, setPileDone] = useState(false);
+  // the portrait card has dropped into place: the pieces wait for it
+  const [cardIn, setCardIn] = useState(false);
+  const cardInRef = useRef(false);
+  const cardImg = useRef<HTMLImageElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   // the same as pileOn, read by the scene when it is ready: once the still
   // pile has started closing in, the scene skips its entrance
   const pileStarted = useRef(false);
   const live = mode === "live" || mode === "late";
-  const layerIn = mode === "live" || (mode === "late" && pileDone);
+  const layerIn = (mode === "live" && cardIn) || (mode === "late" && pileDone);
   const router = useTransitionRouter();
   const routerRef = useRef(router);
   const itemsRef = useRef(items);
   const reduce = useReducedMotion();
+
+  // The card's drop is a CSS animation that starts with first paint, so it may
+  // be over before this runs: then the card is already in.
+  useEffect(() => {
+    const land = () => {
+      if (cardInRef.current) return;
+      cardInRef.current = true;
+      if (stage.current) stage.current.dataset.cardIn = String(Math.round(performance.now()));
+      setCardIn(true);
+    };
+    const drop = cardImg.current?.getAnimations?.()[0];
+    if (!drop || drop.playState === "finished") land();
+    else drop.finished.then(land, land);
+  }, []);
+
+  // the still pile counts as started once it is actually closing in
+  useEffect(() => {
+    if (pileOn && cardIn) pileStarted.current = true;
+  }, [pileOn, cardIn]);
 
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -83,6 +108,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
         fontDisplay,
         poster: new URLSearchParams(location.search).get("poster"),
         entrance: () => !pileStarted.current,
+        held: () => !cardInRef.current,
         onOpen: (i: number) => {
           const href = list[i]?.href;
           if (href) routerRef.current.push(href);
@@ -112,14 +138,18 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   return (
     <section id="top" className="section-dark relative overflow-hidden bg-carbon">
-      {/* From 960px: the copy lines up with the nav logo, and past 1440px the
-          two columns hold a centered 1440px measure (the mockup's padding). */}
-      <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[2vw] min-[960px]:pb-10 min-[960px]:pl-[max(clamp(1.25rem,4vw,4rem),calc((100vw_-_1440px)/2_+_24px))] min-[960px]:pr-[max(4vw,calc((100vw_-_1440px)/2))] min-[960px]:pt-24">
+      {/* From 960px both columns sit on the site's shared gutter (--gutter in
+          globals.css), so the copy lines up with the nav logo and every
+          section below on any screen. Like the rest of the page the hero
+          stops growing at 1440px: the gap (2vw), the stage (56vw) and the
+          headline (4.6vw) all hold their 1440 sizes past it, so a wider
+          screen shows the same composition with wider margins. */}
+      <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[min(2vw,28.8px)] min-[960px]:pb-10 min-[960px]:px-[var(--gutter)] min-[960px]:pt-24">
         <div
           data-copy
           className="relative z-10 w-full max-w-[640px] justify-self-center px-6 min-[600px]:px-10 min-[960px]:max-w-none min-[960px]:justify-self-stretch min-[960px]:px-0"
         >
-          <h1 className="mb-[0.4em] max-w-[9.5em] text-balance font-display text-[clamp(38px,4.6vw,76px)] font-medium leading-[1.04] tracking-[-0.01em] text-bone">
+          <h1 className="mb-[0.4em] max-w-[9.5em] text-balance font-display text-[clamp(38px,4.6vw,66px)] font-medium leading-[1.04] tracking-[-0.01em] text-bone">
             <motion.span
               className="block"
               initial={reduce ? false : { y: 24 }}
@@ -154,8 +184,9 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
             309px from 430px wide) and 16px to spare. It never drops under
             200px wide, so on the shortest phones the button needs a scroll. */}
         <div
+          ref={stage}
           data-stage
-          className="relative order-first aspect-[800/740] w-[min(100vw,640px,max(200px,calc((100svh_-_427px)*800/740)))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,820px,calc((100svh_-_130px)*800/740))]"
+          className="relative order-first aspect-[800/740] w-[min(100vw,640px,max(200px,calc((100svh_-_427px)*800/740)))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,806px,calc((100svh_-_130px)*800/740))]"
         >
           {/* The stills, under the live layer; hidden once it has faded in. */}
           <div
@@ -165,8 +196,10 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
             }`}
           >
             <Image
+              ref={cardImg}
               data-poster-img
-              src="/hero/poster-card-v1.webp"
+              className="hero-card"
+              src="/hero/poster-card-v2.webp"
               alt=""
               fill
               priority
@@ -175,28 +208,25 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
             {(mode === "still" || mode === "late") && (
               <Image
                 data-poster-pile
-                src="/hero/poster-v2.webp"
+                src="/hero/poster-v3.webp"
                 alt=""
                 fill
                 sizes="(min-width: 960px) 65vw, 116vw"
-                className={pileOn ? "hero-pile" : "opacity-0"}
-                onLoad={() => {
-                  pileStarted.current = true;
-                  setPileOn(true);
-                }}
+                className={pileOn && cardIn ? "hero-pile" : "opacity-0"}
+                onLoad={() => setPileOn(true)}
                 onAnimationEnd={() => setPileDone(true)}
                 onError={() => setPileDone(true)}
               />
             )}
             <noscript>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero/poster-v2.webp" alt="" className="absolute inset-0 h-full w-full" />
+              <img src="/hero/poster-v3.webp" alt="" className="absolute inset-0 h-full w-full" />
             </noscript>
           </div>
           <div
             ref={host}
             data-live-layer
-            className={`absolute inset-[-8cqw] transition-opacity duration-[600ms] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:touch-pan-y ${
+            className={`absolute inset-[-8cqw] transition-opacity duration-200 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:touch-pan-y ${
               layerIn ? "opacity-100" : "opacity-0"
             }`}
           />

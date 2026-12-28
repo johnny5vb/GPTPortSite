@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState } from "react";
 
 type Service = {
   num: string;
@@ -59,100 +58,63 @@ const SERVICES: Service[] = [
 
 export default function Services() {
   return (
-    <section id="services" className="relative py-16 sm:py-24 md:py-40 container-x section-light">
-      <header className="grid grid-cols-12 gap-6 mb-12 md:mb-16">
-        <div className="col-span-12 md:col-span-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green">
-            <span className="sec-num">{"// 03"}</span> – Practice
-          </p>
-        </div>
-        <div className="col-span-12 md:col-span-8">
-          <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="t-display-lg"
-          >
-            How I{" "}
-            work.
-          </motion.h2>
-          <p className="mt-6 text-mute max-w-[54ch] leading-relaxed">
-            Brand, digital, and creative-systems work, across four disciplines
-            that usually overlap.
-          </p>
-        </div>
+    <section id="services" className="relative band container-x section-light">
+      {/* Left-anchored like every section heading: the label sits above the
+          heading, not in a column beside it. */}
+      <header className="mb-12 md:mb-16">
+        <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.22em] text-green">
+          <span className="sec-num">{"// 03"}</span> – Practice
+        </p>
+        <motion.h2
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="t-display-lg"
+        >
+          How I{" "}
+          work.
+        </motion.h2>
+        <p className="mt-6 text-mute max-w-[54ch] leading-relaxed">
+          Brand, digital, and creative-systems work, across four disciplines
+          that usually overlap.
+        </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-line border border-line rounded-lg overflow-hidden">
+      {/* Four rows split by hairlines. These were a boxed 2x2 grid whose "+"
+          suggested something opened, and the bullets only appeared on mouse
+          hover, so keyboard and touch readers never saw them. Now every line
+          is on the page and nothing pretends to be a control. */}
+      <ol className="border-b border-line">
         {SERVICES.map((s, i) => (
-          <ServiceCard key={s.num} service={s} index={i} />
+          <ServiceRow key={s.num} service={s} index={i} />
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
 
-function ServiceCard({ service, index }: { service: Service; index: number }) {
-  const [hover, setHover] = useState(false);
-
+function ServiceRow({ service, index }: { service: Service; index: number }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
+    <motion.li
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.7, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      data-cursor="open"
-      className="relative bg-ink p-8 md:p-10 min-h-[320px] flex flex-col overflow-hidden group"
+      className="grid grid-cols-12 gap-x-6 gap-y-3 border-t border-line py-8 md:py-10"
     >
-      <motion.span
-        aria-hidden
-        initial={false}
-        animate={{ scaleX: hover ? 1 : 0 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-x-0 top-0 h-[3px] origin-left bg-seafoam"
-      />
-      <div className="flex items-baseline justify-between mb-6">
-        <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute">
-          {service.num}
-        </span>
-        <motion.span
-          animate={{ rotate: hover ? 45 : 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-bone/40 group-hover:text-green text-2xl leading-none"
-        >
-          +
-        </motion.span>
-      </div>
-
-      <h3 className="font-display text-3xl md:text-5xl leading-[0.95] tracking-[-0.04em] text-bone group-hover:text-green transition-colors duration-500">
-        {service.title}
-      </h3>
-
-      <p className="mt-4 text-bone/80 leading-relaxed max-w-[42ch]">
+      <span className="col-span-12 md:col-span-1 font-mono text-[11px] uppercase tracking-[0.22em] text-mute md:pt-3">
+        {service.num}
+      </span>
+      <h3 className="col-span-12 md:col-span-4 t-display-md">{service.title}</h3>
+      <p className="col-span-12 md:col-span-7 lg:col-span-4 text-bone/80 leading-relaxed md:pt-2">
         {service.pitch}
       </p>
-
-      <motion.ul
-        initial={false}
-        animate={{ height: hover ? "auto" : 0, opacity: hover ? 1 : 0 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="overflow-hidden mt-6 space-y-1.5"
-      >
+      <ul className="col-span-12 md:col-span-7 md:col-start-6 lg:col-span-3 lg:col-start-auto space-y-1 text-sm text-mute leading-relaxed lg:pt-2.5">
         {service.bullets.map((b) => (
-          <li
-            key={b}
-            className="flex items-start gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-bone/80"
-          >
-            <span className="text-green mt-1">↳</span>
-            {b}
-          </li>
+          <li key={b}>{b}</li>
         ))}
-      </motion.ul>
-
-      <div className="mt-auto pt-8" />
-    </motion.div>
+      </ul>
+    </motion.li>
   );
 }

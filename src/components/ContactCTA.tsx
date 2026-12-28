@@ -20,7 +20,7 @@ export default function ContactCTA() {
   return (
     <section
       id="contact"
-      className="relative py-16 sm:py-24 md:py-40 container-x overflow-hidden section-dark"
+      className="relative band container-x overflow-hidden section-dark"
     >
       {/* Practice strip. This was an availability strip ("open to senior
           creative leadership roles / remote / select hybrid"); it now names
@@ -85,27 +85,50 @@ export default function ContactCTA() {
         </div>
 
         {/* Contact meta */}
-        <div className="mt-14 grid grid-cols-2 md:grid-cols-3 gap-4">
+        <dl className="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-5 border-t border-line pt-6">
           <ContactBlock label="Based in" value={PROFILE.location.base} />
-          <ContactBlock label="Email" value={PROFILE.contact.email} />
-          <ContactBlock label="LinkedIn" value="linkedin.com/in/johncarman" />
-        </div>
+          <ContactBlock label="Email" value={PROFILE.contact.email} href={MAILTO} />
+          <ContactBlock
+            label="LinkedIn"
+            value="linkedin.com/in/johncarman"
+            href={PROFILE.contact.linkedin}
+          />
+        </dl>
       </div>
     </section>
   );
 }
 
-function ContactBlock({ label, value }: { label: string; value: string }) {
+function ContactBlock({
+  label,
+  value,
+  href,
+}: {
+  label: string;
+  value: string;
+  href?: string;
+}) {
+  // No box: label over value, on one hairline shared by the row. Values break
+  // only at word boundaries (the email used to split mid-word on phones).
+  const external = href?.startsWith("http");
   return (
-    // min-w-0: grid children default to min-width:auto and refuse to shrink,
-    // which is what let long values (an email, a profile URL) push past the card.
-    <div className="min-w-0 p-4 rounded-md border border-line bg-ink-2">
-      <div className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-mute mb-2">
+    <div className="min-w-0">
+      <dt className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-mute mb-2">
         {label}
-      </div>
-      <div className="whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-snug text-bone">
-        {value}
-      </div>
+      </dt>
+      <dd className="break-words text-sm leading-snug text-bone">
+        {href ? (
+          <a
+            href={href}
+            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="underline decoration-line-2 underline-offset-4 transition-colors hover:text-green hover:decoration-green"
+          >
+            {value}
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
     </div>
   );
 }

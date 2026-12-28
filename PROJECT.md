@@ -2664,3 +2664,42 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     toolbar. Tall phones (Pixel 7) keep the full-width pile; the iPhone SE
     keeps a 200px pile and still needs a 48px scroll. The browser check now
     uses six real visible-area sizes, 360x650 to 430x746.
+47. **The card lands first, and the drop no longer stutters.** The pieces
+    waited hidden until their turn, so the first frame each one showed was
+    also the frame the GPU built its shaders and uploaded its textures:
+    the drop paused for a moment per piece and each piece popped in
+    partway down, which read as a blip. The scene now draws everything
+    once into a single pixel before it reports ready and waits for the GPU
+    to finish, so that work happens while nothing moves (a browser check
+    confirms the GPU's shader, texture and shape counts are the same when
+    the drop starts and after it settles). At John's request the entrance
+    is now in two beats: the portrait card drops into place first (a CSS
+    animation on the still, with a bounce; a fade under reduced motion),
+    and the scene's clock and the live layer wait until it has landed
+    before the pieces fall. The still pile's reveal waits for it too. The
+    live layer's fade is 200ms, since it matches the still card exactly.
+48. **Creative Director, capital D.** The portrait card's line now reads
+    "Creative Director, Virginia Beach". Both stills were regenerated
+    (`poster-card-v2.webp`, `poster-v3.webp`; the old files are removed so
+    caches let them go). The same fix went into `Intro.tsx`, which no page
+    renders. The About heading ("Creative direction, built for
+    complexity") names the discipline, not the title, and is unchanged.
+
+### Later session — layout and rhythm
+
+49. **One measure, one rhythm, a different shape per section.** Approved
+    from preview PR #6. Content stops growing at 1440px through a shared
+    gutter (`--gutter` in `globals.css`), so the nav, hero and every section
+    start on one left edge at any width; at 1920 the hero used to start
+    196px right of everything else. Past 1440 the hero holds its 1440
+    composition (headline 66px, stage 806px). Section padding comes from
+    three named steps (`.band`, `.band-follow`, `.band-sub`; 8rem at most,
+    down from 10rem). Home sections were recomposed: every heading starts at
+    the first column (About and Practice had theirs a third of the way in);
+    independent rows end on the picture; self-initiated work is an unboxed
+    thumbnail shelf; About leads with its heading on phones too; Practice is
+    hairline rows with every detail line visible (they had appeared only on
+    mouse hover, behind a "+" that did nothing); Contact is one unboxed
+    row, with the email no longer breaking mid-word on phones. DESIGN.md's
+    Layout section and component list describe the new rules. Still to do:
+    the leadership page's section headings sit in a narrow left column.

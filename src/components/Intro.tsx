@@ -35,7 +35,7 @@ export default function Intro() {
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
           <h2 className="t-display-md max-w-[34ch]">
-            Creative director working across brand,{" "}
+            Creative Director working across brand,{" "}
             creative operations, and design.
           </h2>
           <p className="mt-6 text-bone/85 leading-relaxed max-w-[68ch]">
