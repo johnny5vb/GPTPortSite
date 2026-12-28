@@ -2654,3 +2654,13 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     and fade-ins had loaded, one page load at a time because Squarespace
     answers bursts with 429. The replaced `v4-cover.png`, `v2-help.png`
     and `v2-give.png` are removed; the older unused captures are left.
+46. **"See the work" fits on the first screen of a phone.** The phone pile
+    was sized to leave 330px for the copy, but the copy under it runs
+    335px plus 76px under the nav, so the button sat about 80px below the
+    first screen on iPhone 12 to 16 and Galaxy-sized phones (the old check
+    measured 390x844, a screen size, not the 664px Safari shows). The pile
+    now takes 100svh less 427px, with a 200px floor: on an iPhone 14 it is
+    256px wide instead of 361px, and the button ends 16px above the
+    toolbar. Tall phones (Pixel 7) keep the full-width pile; the iPhone SE
+    keeps a 200px pile and still needs a 48px scroll. The browser check now
+    uses six real visible-area sizes, 360x650 to 430x746.

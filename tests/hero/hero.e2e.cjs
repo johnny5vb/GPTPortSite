@@ -532,15 +532,39 @@ async function main() {
     assert(extra.length === 0, `still loading ${extra.join(', ')}`);
   });
 
-  await check('buttons on first screen @390x844', async () => {
-    const { page } = await open(390, 844);
+  // Phones by the area the browser shows with its toolbars up (what svh
+  // resolves to), not the screen size: an iPhone 14's 844px screen leaves
+  // 664px under Safari's bars. "See the work" must end 12px short of that.
+  const PHONES = [[360, 650], [375, 629], [390, 664], [393, 659], [412, 832], [430, 746]];
+  for (const [w, h] of PHONES) {
+    await check(`See the work on the first screen @${w}x${h}`, async () => {
+      const { page } = await open(w, h, { isMobile: true, hasTouch: true });
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
+      for (const name of ['See the work', 'Download résumé']) {
+        const b = await page.getByRole('link', { name, exact: true }).first().boundingBox();
+        assert(b, `${name} missing`);
+        assert(b.height >= 44, `${name} is ${b.height}px tall (touch target 44)`);
+        if (name === 'See the work') {
+          const end = Math.round(b.y + b.height);
+          assert(end <= h - 12, `${name} ends at ${end}px on a ${h}px screen`);
+        }
+      }
+    });
+  }
+
+  await check('on the shortest phones the pile keeps 200px @375x548', async () => {
+    const { page } = await open(375, 548, { isMobile: true, hasTouch: true });
     await page.waitForLoadState('load');
-    for (const name of ['See the work', 'Download résumé']) {
-      const b = await page.getByRole('link', { name, exact: true }).first().boundingBox();
-      assert(b, `${name} missing`);
-      assert(b.y + b.height <= 844, `${name} ends at ${Math.round(b.y + b.height)}px`);
-      assert(b.height >= 44, `${name} is ${b.height}px tall (touch target 44)`);
-    }
+    const w = await page.$eval('[data-stage]', (el) => el.getBoundingClientRect().width);
+    assert(w >= 199.5, `stage is ${w.toFixed(1)}px wide`);
+  });
+
+  await check('a tall phone keeps the full-width pile @412x915', async () => {
+    const { page } = await open(412, 915, { isMobile: true, hasTouch: true });
+    await page.waitForLoadState('load');
+    const w = await page.$eval('[data-stage]', (el) => el.getBoundingClientRect().width);
+    assert(Math.abs(w - 412) < 1, `stage is ${w.toFixed(1)}px wide`);
   });
 
   const posterShows = async (page) => {

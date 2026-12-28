@@ -147,9 +147,15 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
           </div>
         </div>
 
+        {/* Below 600px the pile sits over the copy and takes what the first
+            screen has left, so "See the work" shows without a scroll: 100svh
+            (the screen with the browser's bars up) less 427px, which is the
+            76px under the nav, the copy's 335px (headline, line, buttons;
+            309px from 430px wide) and 16px to spare. It never drops under
+            200px wide, so on the shortest phones the button needs a scroll. */}
         <div
           data-stage
-          className="relative order-first aspect-[800/740] w-[min(100vw,640px,calc((100svh_-_330px)*800/740))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,820px,calc((100svh_-_130px)*800/740))]"
+          className="relative order-first aspect-[800/740] w-[min(100vw,640px,max(200px,calc((100svh_-_427px)*800/740)))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,820px,calc((100svh_-_130px)*800/740))]"
         >
           {/* The stills, under the live layer; hidden once it has faded in. */}
           <div
