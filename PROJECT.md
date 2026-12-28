@@ -2753,3 +2753,49 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     previewed on the same PR; the owner judged it took away more than it
     added and went back to the card. It survives in the branch history
     (commit aadd472, reverted) if it is ever wanted.
+
+### Later session — the hero loads the same way every time
+
+53. **Smooth hero loading.** The owner asked for the hero to load smoothly
+    every time. Measured first (cold and repeat visits, desktop and a
+    throttled phone, unthrottled, 4G and slow 4G, plus frame-by-frame video),
+    which found four causes, each now fixed and pinned by a browser check in
+    `tests/hero/hero.e2e.cjs`:
+    - **The headline's rise and the nav logo's arrival ran on framer-motion
+      from hydration**, so they started at a different moment each visit and
+      froze while the 3D scene was being built (on a repeat visit the
+      headline sat still for about 650ms, then jumped). Both are now plain
+      CSS (`.hero-rise`, `.nav-mark-in`, `.nav-word-in`), starting with the
+      page, never stalled; reduced motion holds them still. This also
+      removes the headline and logo from the reduced-motion hydration
+      mismatch noted under entry 25, and the logo is no longer invisible
+      without JavaScript.
+    - **On a slow connection the card dropped before its picture arrived**
+      and popped into view near the end of its bounce. `holdCardForPicture`
+      (inline, first thing in `layout.tsx`'s body) holds the card's CSS drop
+      at its start until the picture is decoded; the scene's build waits for
+      the card to be moving (`cardMoving`), since restarting the drop needs
+      the page.
+    - **The pieces' pictures were not waited for**: on 4G one could upload
+      mid-drop (a stall, and the piece landing blank). `scene.js` now counts
+      every picture (`picture()`, the mug's label) and the warm-up waits for
+      all of them.
+    - **The scene's files came in three waves** (code and data, then the
+      portrait, then the pictures) and were heavy. `fetchScene` starts them
+      all at once; the logo pictures moved out of the data file
+      (`logos-v1.json`, 652KB over the wire, removed) into WebP files
+      (`public/hero/logos/*-v1.webp`, next to `logos-v2.json`, 55KB of
+      outlines), and the portrait and mug label gained WebP copies
+      (`portrait-hero-v3.webp`, `colony-logo-v1.webp`), all re-encoded at
+      quality 88 (41 to 46 dB, indistinguishable at their size). The old,
+      unused `Hero.tsx` still names the portrait JPEG, so the JPEG stays. The still pile's
+      4 s now count from the page opening rather than from hydration, and
+      the still asks for high fetch priority.
+    On slow 4G the live scene is now ready about 2 s sooner (12.5 s here,
+    against 14.6 s), and the still about a second sooner. This machine
+    renders WebGL in software, so absolute times are slow; the orderings
+    and the absence of stalls are what the checks pin.
+    Also: the phone hero copy now sits on the shared gutter (it was 5px in
+    from every section below, on its own `px-6`); a check pins it at 360,
+    390, 430 and 599px. Tablets (600 to 959px) still center the copy in a
+    640px column, by design so far.

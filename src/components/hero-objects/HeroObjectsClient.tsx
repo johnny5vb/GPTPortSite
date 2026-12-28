@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import { Link, useTransitionRouter } from "next-view-transitions";
 import { PROFILE } from "@/lib/profile";
 
@@ -13,6 +12,59 @@ export type HeroItem = {
   meta: string;
   href: string;
 };
+
+/** Resolves once the card's drop is not held: running, finished or absent. */
+const cardMoving = (img: HTMLImageElement | null) =>
+  new Promise<void>((go) => {
+    const look = () => {
+      const drop = img?.getAnimations?.()[0];
+      if (!drop || drop.playState !== "paused") go();
+      else requestAnimationFrame(look);
+    };
+    look();
+  });
+
+/** The files the live scene needs besides its code. */
+const SCENE = {
+  logos: "/hero/logos-v2.json",
+  assets: {
+    frpLogo: "/hero/frp-logo-v1.jpg",
+    colonyLogo: "/hero/colony-logo-v1.webp",
+    portrait: "/brand/portrait-hero-v3.webp",
+    mark: "/brand/logo-mark.svg",
+  },
+};
+
+/**
+ * Starts every download the scene needs at once, so none waits on another:
+ * left to the scene, the portrait waited for its code and the pieces'
+ * pictures for the portrait, three waves in a row on a slow connection. Each
+ * is asked for the way the scene will ask (its 3D loader asks cross-origin),
+ * so the browser hands the scene the same download. `keep` holds the images
+ * until they arrive; resolves with the logo data.
+ */
+const fetchScene = (keys: string[], keep: HTMLImageElement[]) => {
+  const get = (src: string, cors = false) => {
+    const im = document.createElement("img");
+    if (cors) im.crossOrigin = "anonymous";
+    im.src = src;
+    keep.push(im);
+  };
+  get(SCENE.assets.portrait);
+  get(SCENE.assets.colonyLogo);
+  get(SCENE.assets.mark);
+  get(SCENE.assets.frpLogo, true);
+  return fetch(SCENE.logos)
+    .then((r) => r.json())
+    .then((logos: Record<string, { tex?: string }>) => {
+      for (const k of keys) if (logos[k]?.tex) get(logos[k].tex as string, true);
+      return logos;
+    });
+};
+
+// The still pile's 4 s count from the page opening on its first showing, and
+// from the hero's mount after an in-site navigation.
+let shownBefore = false;
 
 /**
  * The home hero on Carbon: the headline, a line about John and two buttons,
@@ -51,7 +103,6 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
   const router = useTransitionRouter();
   const routerRef = useRef(router);
   const itemsRef = useRef(items);
-  const reduce = useReducedMotion();
 
   // The card's drop is a CSS animation that starts with first paint, so it may
   // be over before this runs: then the card is already in.
@@ -74,20 +125,30 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    // the still pile: at once with Save-Data, or if the scene isn't ready in 4 s
+    // the still pile: at once with Save-Data, or if the scene isn't ready 4 s
+    // in. Counted from the page opening, not from when its scripts arrived:
+    // on a slow connection that left the card alone for seconds.
+    const t0 = shownBefore ? performance.now() : 0;
+    shownBefore = true;
     const slow = setTimeout(
       () => setMode((m) => (m === "wait" ? "still" : m)),
-      conn?.saveData ? 0 : 4000,
+      conn?.saveData ? 0 : Math.max(0, t0 + 4000 - performance.now()),
     );
     if (conn?.saveData) return () => clearTimeout(slow);
     let destroy: (() => void) | undefined;
     let cancelled = false;
     const toStill = () => !cancelled && setMode("still");
+    const keep: HTMLImageElement[] = [];
     (async () => {
       const [{ mountHeroScene }, logos] = await Promise.all([
         import("./scene"),
-        fetch("/hero/logos-v1.json").then((r) => r.json()),
+        fetchScene(itemsRef.current.map((it) => it.key), keep),
       ]);
+      // Building the scene keeps the page busy for a moment. The card's drop
+      // runs without the page once it is under way, but starting it (when its
+      // picture arrives late; see holdCardForPicture in layout.tsx) needs the
+      // page: so the build waits until the card is moving.
+      await cardMoving(cardImg.current);
       if (cancelled || !host.current) return;
       const fontDisplay =
         getComputedStyle(document.documentElement)
@@ -99,12 +160,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
         label: label.current,
         items: list,
         logos,
-        assets: {
-          frpLogo: "/hero/frp-logo-v1.jpg",
-          colonyLogo: "/hero/colony-logo-v1.jpg",
-          portrait: "/brand/portrait-hero-v3.jpg",
-          mark: "/brand/logo-mark.svg",
-        },
+        assets: SCENE.assets,
         fontDisplay,
         poster: new URLSearchParams(location.search).get("poster"),
         entrance: () => !pileStarted.current,
@@ -138,26 +194,23 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   return (
     <section id="top" className="section-dark relative overflow-hidden bg-carbon">
-      {/* From 960px both columns sit on the site's shared gutter (--gutter in
-          globals.css), so the copy lines up with the nav logo and every
-          section below on any screen. Like the rest of the page the hero
+      {/* Below 600px the copy sits on the site's shared gutter (--gutter in
+          globals.css), like every section below it. From 960px both columns
+          sit on it, so the copy lines up with the nav logo and every section
+          below on any screen. Like the rest of the page the hero
           stops growing at 1440px: the gap (2vw), the stage (56vw) and the
           headline (4.6vw) all hold their 1440 sizes past it, so a wider
           screen shows the same composition with wider margins. */}
       <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[min(2vw,28.8px)] min-[960px]:pb-10 min-[960px]:px-[var(--gutter)] min-[960px]:pt-24">
         <div
           data-copy
-          className="relative z-10 w-full max-w-[640px] justify-self-center px-6 min-[600px]:px-10 min-[960px]:max-w-none min-[960px]:justify-self-stretch min-[960px]:px-0"
+          className="relative z-10 w-full max-w-[640px] justify-self-center px-[var(--gutter)] min-[600px]:px-10 min-[960px]:max-w-none min-[960px]:justify-self-stretch min-[960px]:px-0"
         >
           <h1 className="mb-[0.4em] max-w-[9.5em] text-balance font-display text-[clamp(38px,4.6vw,66px)] font-medium leading-[1.04] tracking-[-0.01em] text-bone">
-            <motion.span
-              className="block"
-              initial={reduce ? false : { y: 24 }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-            >
+            {/* The rise is CSS (.hero-rise), so it starts with the page. */}
+            <span className="hero-rise block">
               The idea, the design and the system behind it
-            </motion.span>
+            </span>
           </h1>
           <p className="mb-[1.5em] max-w-[24em] text-pretty font-display text-[clamp(17px,1.45vw,21px)] leading-[1.5] text-bone/80">
             Work that holds up, from logo to launch. I&rsquo;m John Carman, a
@@ -210,6 +263,8 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
                 data-poster-pile
                 src="/hero/poster-v3.webp"
                 alt=""
+                // first in line over the scene's own downloads, still under way
+                fetchPriority="high"
                 fill
                 sizes="(min-width: 960px) 65vw, 116vw"
                 className={pileOn && cardIn ? "hero-pile" : "opacity-0"}
