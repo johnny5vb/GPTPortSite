@@ -19,7 +19,7 @@ export default function Work() {
     <section id="work" className="relative">
       {/* Carbon band: the section heading and the featured leadership work.
           Portfolio imagery stays the focal point; the palette frames it. */}
-      <div className="section-dark container-x py-16 sm:py-24 md:py-36">
+      <div className="section-dark container-x band-follow rule-top">
       {/* Left-anchored, not a 4/8 label split — see the note in Intro.tsx. */}
       <header className="mb-16 md:mb-20">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-green mb-5">
@@ -51,14 +51,14 @@ export default function Work() {
           feature. The grid takes its column count from the published count
           (five lay out 3-up). Everything lower on the page still reads a notch
           quieter through its lighter treatment, not by shrinking these. */}
-      <div className="mb-8 flex items-baseline justify-between border-t border-line pt-6">
-        <h3 className="font-mono text-[11px] uppercase tracking-[0.22em] text-bone">
+      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-line pt-6">
+        <h3 className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.22em] text-bone">
           Featured leadership work
         </h3>
         <Link
           href="/leadership"
           data-cursor="leadership"
-          className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute hover:text-green transition-colors inline-flex items-center gap-2"
+          className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.22em] text-mute hover:text-green transition-colors inline-flex items-center gap-2"
         >
           Leadership overview <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
@@ -75,7 +75,7 @@ export default function Work() {
       </div>
       </div>
 
-      <div className="container-x py-16 sm:py-24 md:py-28">
+      <div className="container-x band-sub">
 
       {/* Selected independent work — real client engagements, deliberately a
           lighter weight than the leadership feature above. */}
@@ -92,7 +92,7 @@ export default function Work() {
       {/* Oat band: self-initiated and secondary work, a warmer, slightly more
           expressive shelf that never competes with the leadership band. */}
       {(SYSTEMS_PROJECTS.length > 0 || SECONDARY_PROJECTS.length > 0) && (
-      <div className="section-light container-x py-16 sm:py-24 md:py-28">
+      <div className="section-light container-x band-sub">
 
       {/* Systems & side projects — self-initiated. A compact shelf at the foot
           of the section so nothing built for myself reads as a client
@@ -107,7 +107,7 @@ export default function Work() {
               Products I&apos;m building, and things I made out of curiosity.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-6 md:gap-y-12">
             {SYSTEMS_PROJECTS.map((p, i) => (
               <SystemCard key={p.slug} project={p} index={i} />
             ))}
@@ -208,8 +208,10 @@ function LeadershipCard({
   );
 }
 
-/* ── System card — compact, self-built tools. Deliberately lighter than the
-      independent rows so the shelf reads as a different class of work. ── */
+/* ── System card — self-built tools, shown as a plain thumbnail with a title
+      and a line, no card border. Deliberately lighter than the leadership
+      cards and the independent rows so the shelf reads as a different class
+      of work. ── */
 function SystemCard({ project, index }: { project: Project; index: number }) {
   return (
     <motion.div
@@ -221,11 +223,11 @@ function SystemCard({ project, index }: { project: Project; index: number }) {
       <Link
         href={`/work/${project.slug}`}
         data-cursor="open case"
-        className="group flex gap-5 rounded-lg border border-line bg-ink-2 p-4 hover:border-line-2 transition-colors h-full"
+        className="group block"
       >
         <div
           style={{ viewTransitionName: `project-${project.slug}` }}
-          className="relative w-28 sm:w-36 shrink-0 self-start aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink"
+          className="relative aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink"
         >
           {project.cover && (
             <Image
@@ -233,27 +235,22 @@ function SystemCard({ project, index }: { project: Project; index: number }) {
               alt={`${project.title} preview`}
               fill
               quality={90}
-              sizes="160px"
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+              sizes="(min-width: 1024px) 30vw, 46vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             />
           )}
         </div>
-        <div className="min-w-0 flex flex-col">
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-mute">
-              {project.num}
-            </span>
-            <h4 className="font-display text-xl leading-tight tracking-[-0.02em] text-bone group-hover:text-green transition-colors">
-              {project.title}
-            </h4>
-          </div>
-          <p className="mt-2 text-sm text-mute leading-relaxed line-clamp-3">
-            {project.blurb}
-          </p>
-          <span className="mt-auto pt-3 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-green">
-            Open <ArrowUpRight className="h-3.5 w-3.5" />
+        <div className="mt-4 flex items-baseline gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-mute">
+            {project.num}
           </span>
+          <h4 className="font-display text-lg sm:text-xl leading-tight tracking-[-0.02em] text-bone group-hover:text-green transition-colors">
+            {project.title}
+          </h4>
         </div>
+        <p className="mt-1.5 text-sm text-mute leading-relaxed line-clamp-3 sm:line-clamp-2">
+          {project.blurb}
+        </p>
       </Link>
     </motion.div>
   );
@@ -317,7 +314,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
       <Link
         href={`/work/${project.slug}`}
         data-cursor="open case"
-        className="grid grid-cols-12 gap-4 md:gap-6 items-center py-6 md:py-7"
+        className="grid grid-cols-12 gap-4 md:gap-6 items-start py-6 md:py-8"
       >
         {/* Hover sweep */}
         <motion.span
@@ -340,12 +337,36 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
           <h4 className="font-display text-2xl md:text-3xl leading-[1.08] tracking-[-0.03em] text-bone group-hover:text-green transition-colors duration-500">
             {project.title}
           </h4>
-          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-mute">
-            {project.client && !project.client.startsWith("TODO")
-              ? project.client
-              : project.category}
-            {project.year ? ` – ${project.year}` : ""}
+          <p className="mt-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-mute">
+            <span>
+              {project.client && !project.client.startsWith("TODO")
+                ? project.client
+                : project.category}
+              {project.year ? ` – ${project.year}` : ""}
+            </span>
+            <motion.span
+              aria-hidden
+              animate={{ x: hover ? 0 : -6, opacity: hover ? 1 : 0 }}
+              transition={{ duration: 0.4 }}
+              className="hidden md:inline-flex text-green"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </motion.span>
           </p>
+        </div>
+
+        <div className="col-span-12 md:col-span-4 text-sm text-mute leading-relaxed md:col-start-6">
+          <p>{project.blurb}</p>
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {project.tags.map((t) => (
+              <span
+                key={t}
+                className="inline-flex items-center font-mono text-[9px] uppercase tracking-[0.18em] text-bone/70 border border-line rounded-full px-2 py-1"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Image thumbnail — morphs into the case-study cover via View Transitions.
@@ -354,7 +375,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
             which keeps the site's colour out of the work. */}
         <div
           style={{ viewTransitionName: `project-${project.slug}` }}
-          className="hidden md:block col-span-3 relative aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink-2"
+          className="hidden md:block md:col-span-3 md:col-start-10 relative aspect-[4/3] overflow-hidden rounded-md border border-line bg-ink-2"
         >
           {project.cover ? (
             <motion.div style={{ y: previewY }} className="absolute inset-0">
@@ -401,28 +422,6 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
           </motion.div>
         </div>
 
-        <div className="col-span-12 md:col-span-4 lg:col-span-3 text-sm text-mute leading-relaxed">
-          {project.blurb}
-        </div>
-
-        <div className="col-span-12 lg:col-span-1 flex lg:justify-end gap-1.5 flex-wrap mt-3 lg:mt-0 lg:pr-9">
-          {project.tags.map((t) => (
-            <span
-              key={t}
-              className="inline-flex items-center font-mono text-[9px] uppercase tracking-[0.18em] text-bone/70 border border-line rounded-full px-2 py-1"
-            >
-              {t}
-            </span>
-          ))}
-        </div>
-
-        <motion.div
-          animate={{ x: hover ? 0 : -8, opacity: hover ? 1 : 0.4 }}
-          transition={{ duration: 0.4 }}
-          className="absolute right-0 top-1/2 -translate-y-1/2 hidden md:flex items-center text-green"
-        >
-          <ArrowUpRight className="h-5 w-5" />
-        </motion.div>
       </Link>
     </motion.article>
   );

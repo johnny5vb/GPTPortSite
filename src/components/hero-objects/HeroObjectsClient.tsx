@@ -138,14 +138,18 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   return (
     <section id="top" className="section-dark relative overflow-hidden bg-carbon">
-      {/* From 960px: the copy lines up with the nav logo, and past 1440px the
-          two columns hold a centered 1440px measure (the mockup's padding). */}
-      <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[2vw] min-[960px]:pb-10 min-[960px]:pl-[max(clamp(1.25rem,4vw,4rem),calc((100vw_-_1440px)/2_+_24px))] min-[960px]:pr-[max(4vw,calc((100vw_-_1440px)/2))] min-[960px]:pt-24">
+      {/* From 960px both columns sit on the site's shared gutter (--gutter in
+          globals.css), so the copy lines up with the nav logo and every
+          section below on any screen. Like the rest of the page the hero
+          stops growing at 1440px: the gap (2vw), the stage (56vw) and the
+          headline (4.6vw) all hold their 1440 sizes past it, so a wider
+          screen shows the same composition with wider margins. */}
+      <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[min(2vw,28.8px)] min-[960px]:pb-10 min-[960px]:px-[var(--gutter)] min-[960px]:pt-24">
         <div
           data-copy
           className="relative z-10 w-full max-w-[640px] justify-self-center px-6 min-[600px]:px-10 min-[960px]:max-w-none min-[960px]:justify-self-stretch min-[960px]:px-0"
         >
-          <h1 className="mb-[0.4em] max-w-[9.5em] text-balance font-display text-[clamp(38px,4.6vw,76px)] font-medium leading-[1.04] tracking-[-0.01em] text-bone">
+          <h1 className="mb-[0.4em] max-w-[9.5em] text-balance font-display text-[clamp(38px,4.6vw,66px)] font-medium leading-[1.04] tracking-[-0.01em] text-bone">
             <motion.span
               className="block"
               initial={reduce ? false : { y: 24 }}
@@ -182,7 +186,7 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
         <div
           ref={stage}
           data-stage
-          className="relative order-first aspect-[800/740] w-[min(100vw,640px,max(200px,calc((100svh_-_427px)*800/740)))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,820px,calc((100svh_-_130px)*800/740))]"
+          className="relative order-first aspect-[800/740] w-[min(100vw,640px,max(200px,calc((100svh_-_427px)*800/740)))] justify-self-center [container-type:inline-size] min-[600px]:w-[min(86vw,620px)] min-[960px]:order-none min-[960px]:w-[min(56vw,806px,calc((100svh_-_130px)*800/740))]"
         >
           {/* The stills, under the live layer; hidden once it has faded in. */}
           <div
