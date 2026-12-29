@@ -52,7 +52,11 @@ async function main() {
     return { ctx, page };
   };
   afterEach = closeAll;
-  const settle = (page, timeout = 30000) =>
+  // Without a GPU (a cloud container) a 1440x900 entrance takes 25 to 30 s of
+  // wall time: its clock advances at most 50 ms a frame, and each frame takes
+  // about 400 ms to draw. The budget is there to catch an entrance that never
+  // settles, not to time it.
+  const settle = (page, timeout = 60000) =>
     page.waitForSelector('#top [data-settled="1"]', { timeout, state: 'attached' });
   const rects = async (page) => {
     const raw = await page.getAttribute(HOST, 'data-rects');
@@ -74,14 +78,19 @@ async function main() {
     }
   };
 
-  // The reference reading every other check compares with.
+  // The reference reading every other check compares with: taken by the
+  // first check, or by a later one that needs it if ONLY skipped that check.
   let normal;
-  await check('reference reading @1440x900', async () => {
-    const { ctx, page } = await open(1440, 900);
-    await settle(page);
-    normal = await rects(page);
-    await ctx.close();
-  });
+  const reference = async () => {
+    if (!normal) {
+      const { ctx, page } = await open(1440, 900);
+      await settle(page);
+      normal = await rects(page);
+      await ctx.close();
+    }
+    return normal;
+  };
+  await check('reference reading @1440x900', reference);
 
   for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1440, 900], [1920, 1080]]) {
     await check(`pieces inside canvas @${w}x${h}`, async () => {
@@ -315,10 +324,13 @@ async function main() {
   /* ---------- an entrance on every device ---------- */
   // The live card replaces the still card, so it must be as sharp: a phone's
   // small canvas renders at the screen's full density (a 2x desktop's larger
-  // one stays at 2x, within the same pixel budget).
+  // one stays at 2x, within the same pixel budget). The density is set when
+  // the canvas is laid out, before the scene reports ready, so this doesn't
+  // wait out the entrance: under software rendering a 2x canvas takes about
+  // 40 s to settle.
   const density = async (w, h, dpr) => {
     const { page } = await open(w, h, { deviceScaleFactor: dpr });
-    await settle(page);
+    await page.waitForSelector('#top [data-ready="1"]', { state: 'attached', timeout: 30000 });
     return page.$eval('#top [data-live-layer] canvas', (c) => c.width / c.clientWidth);
   };
   await check('phone canvas renders at full density @390x844 3x', async () => {
@@ -622,13 +634,25 @@ async function main() {
     await ctx.close();
   });
 
+  // A page opened already scrolled down holds the entrance until the hero
+  // comes into view, then plays it and settles where a page opened at the top
+  // does. At #work the hero sits just above the window, inside the margin the
+  // scene renders ahead in, so the hold must not count that margin.
   await check('loaded scrolled down', async () => {
+    const ref = await reference();
     const { ctx, page } = await open(1440, 900, {}, '/#work');
-    await page.waitForTimeout(4000);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(300);
-    await settle(page, 15000);
-    sameAs(await rects(page), normal);
+    await page.waitForSelector('#top [data-ready="1"]', { state: 'attached', timeout: 30000 });
+    // the card has landed, so only the hero being out of view holds the clock
+    await page.waitForSelector('[data-stage][data-card-in]', { state: 'attached', timeout: 10000 });
+    await page.waitForTimeout(2000);
+    const held = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
+    assert(held.entered === 0, `${held.entered} of ${held.pieces} pieces dropped while the hero was out of view`);
+    const shownAt = await page.evaluate(() => { window.scrollTo(0, 0); return performance.now(); });
+    await settle(page);
+    const e = JSON.parse((await page.getAttribute(HOST, 'data-entrance')) || '{}');
+    assert(e.entered === e.pieces, `${e.entered} of ${e.pieces} pieces entered`);
+    assert(e.firstAt >= shownAt, `first piece fell at ${e.firstAt} ms, the hero came into view at ${Math.round(shownAt)} ms`);
+    sameAs(await rects(page), ref);
     await ctx.close();
   });
 

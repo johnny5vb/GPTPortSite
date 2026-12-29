@@ -2810,3 +2810,25 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     The headline and line already cap their own measure, so nothing runs
     long. The alignment check in `tests/hero/hero.e2e.cjs` now covers 600,
     768, 834 and 959px as well.
+
+### Later session — two hero checks
+
+55. **The hero entrance waits for the hero itself.** A page opened at
+    `/#work` (the nav's Work link from any other page) played the entrance
+    out of sight: the scene's IntersectionObserver starts drawing 120px
+    before the hero scrolls in, and the same flag gated the entrance clock,
+    so with the hero just above the window the pieces dropped unseen and a
+    visitor scrolling up found the pile already settled. A second observer
+    with no head start now gates the clock (`scene.js`); its margin is
+    `-1px`, because with no margin Chrome reports a hero whose edge only
+    touches the window as intersecting. Drawing keeps its 120px start.
+    - **The hero checks fit a machine with no GPU.** Under software
+      rendering each frame of the 1440x900 canvas takes about 420ms (710ms
+      at 2x), and the entrance clock advances at most 50ms a frame, so the
+      2 s entrance takes 25 to 30 s of wall time (about 45 s at 2x). The
+      settle budget is 60 s now (it catches an entrance that never settles,
+      not a slow one); "loaded scrolled down" asserts the hold and that the
+      first piece falls after the hero comes into view, where it used to
+      give 15 s and assert neither; and the density checks read the canvas
+      once the scene is ready, since layout sets the density before the
+      entrance starts.

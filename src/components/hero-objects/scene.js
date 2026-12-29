@@ -16,7 +16,7 @@ import { portraitCard, markSticker, tagObject } from './card.js';
 
 export function mountHeroScene({ host, label, items, logos: LOGOS, assets, onOpen, fontDisplay, onReady, onLost, onFail, entrance = () => true, held = () => false, poster = /** @type {string | null} */ (null) }) {
 const ac = new AbortController(), signal = ac.signal;
-let raf = 0, alive = true, visible = true, lost = false;
+let raf = 0, alive = true, visible = true, onScreen = false, lost = false;
 // The pieces' outlines (data-rects) feed the browser checks only; measuring
 // every vertex is too costly to run for visitors.
 const forChecks = navigator.webdriver === true || new URLSearchParams(location.search).has('rects');
@@ -898,6 +898,13 @@ function shade(g) {
   ro.observe(host); signal.addEventListener('abort', () => ro.disconnect());
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) label.classList.remove('on'); }, { rootMargin: '120px' });
   io.observe(host); signal.addEventListener('abort', () => io.disconnect());
+  // Frames are drawn from 120px out, so the float is ready as the pile scrolls
+  // in, but the entrance waits for the hero to be in the window itself: a page
+  // opened at #work has the hero just above the window, inside that margin,
+  // and would otherwise play the entrance out of sight. With the -1px margin a
+  // hero whose edge only touches the window's edge counts as off screen.
+  const seenIo = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { rootMargin: '-1px 0px' });
+  seenIo.observe(host); signal.addEventListener('abort', () => seenIo.disconnect());
 
   // checks only: what the GPU holds when the drop starts and once it settles
   const gpu = () => ({ programs: renderer.info.programs?.length ?? 0, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries });
@@ -957,9 +964,9 @@ function shade(g) {
     // (slow phones) would otherwise start the clock negative
     const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000)); prev = now;
     if (!visible || document.hidden) return;
-    // the entrance clock only runs while the hero is on screen, and not while
-    // the page holds it (the portrait card is still dropping into place)
-    if (!held()) clock += dt;
+    // the entrance clock only runs while the hero is in the window, and not
+    // while the page holds it (the portrait card is still dropping into place)
+    if ((settled || onScreen) && !held()) clock += dt;
     if (forChecks && !(clock >= clockMin)) { clockMin = clock; host.dataset.clockMin = clock.toFixed(3); }
     if (!settled) {
       bodies.forEach(b => {
