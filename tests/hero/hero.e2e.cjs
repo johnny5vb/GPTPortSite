@@ -381,6 +381,93 @@ async function main() {
     assert(a === 'hero-fade', `card animation ${a}`);
   });
 
+  // Below 960px (phones and tablets) the headline, line and buttons start on
+  // the same left edge as every section below (the site's shared gutter).
+  for (const w of [360, 390, 430, 599, 600, 768, 834, 959]) {
+    await check(`copy lines up with the sections below @${w}`, async () => {
+      const { page } = await open(w, 844, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+      const got = await page.evaluate(() => {
+        const r = document.createRange();
+        r.selectNodeContents(document.querySelector('#top h1 span'));
+        const head = r.getClientRects()[0].left;
+        const sec = [...document.querySelectorAll('main .container-x')].find((e) => e.getBoundingClientRect().top > 0);
+        return { head, sec: sec.getBoundingClientRect().left + parseFloat(getComputedStyle(sec).paddingLeft) };
+      });
+      assert(Math.abs(got.head - got.sec) <= 1, `headline starts at ${got.head.toFixed(1)}px, the sections at ${got.sec.toFixed(1)}px`);
+    });
+  }
+
+  // The entrance is the same on every visit, whatever the connection.
+  // On a slow connection the card's picture can still be arriving at first
+  // paint: the card holds out of sight until it has, so it never pops in
+  // partway down its drop.
+  await check('the card waits for its picture before it drops', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    await ctx.route((u) => u.href.includes('poster-card'), async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    await ctx.addInitScript(() => {
+      const seen = (window.__card = []);
+      const tick = () => {
+        const img = document.querySelector('[data-poster-img]');
+        const a = img?.getAnimations?.()[0];
+        if (img) seen.push([img.complete && img.naturalWidth > 0, a ? Number(a.currentTime) || 0 : null]);
+        if (performance.now() < 15000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    // until it has landed (its animation is done)
+    await page.waitForFunction(() => window.__card.some(([, t]) => t > 40) && !document.querySelector('[data-poster-img]').getAnimations().length, null, { timeout: 15000, polling: 100 }).catch(() => {});
+    const seen = await page.evaluate(() => window.__card);
+    const moving = seen.findIndex(([, t]) => t !== null && t > 40);
+    assert(moving >= 0, 'the card never started its drop');
+    assert(seen[moving][0], `the card was ${Math.round(seen[moving][1])} ms into its drop before its picture had loaded`);
+    const tf = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img).transform);
+    assert(tf === 'none' || tf === 'matrix(1, 0, 0, 1, 0, 0)', `card not at rest: ${tf}`);
+  });
+  // The headline's rise, the nav logo's arrival and the card's drop start
+  // with the page itself, not when its scripts have loaded: they play the
+  // same on every visit, can't stall while the scene is built, and finish
+  // even if the scripts never arrive.
+  const noScripts = async (w, h, opts) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...opts });
+    contexts.push(ctx);
+    await ctx.route((u) => u.pathname.endsWith('.js'), (route) => route.abort());
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(2500);
+    const got = await page.evaluate(() => {
+      const vis = (el) => el && getComputedStyle(el).display !== 'none';
+      const logo = [...document.querySelectorAll('header a[aria-label] > span')].find(vis);
+      return {
+        head: getComputedStyle(document.querySelector('#top h1 > span')).transform,
+        logo: logo ? getComputedStyle(logo).opacity : 'missing',
+        card: getComputedStyle(document.querySelector('[data-poster-img]')).transform,
+      };
+    });
+    const still = (tf) => tf === 'none' || tf === 'matrix(1, 0, 0, 1, 0, 0)';
+    assert(still(got.head), `headline still rising: ${got.head}`);
+    assert(got.logo === '1', `nav logo at opacity ${got.logo}`);
+    assert(still(got.card), `card not at rest: ${got.card}`);
+  };
+  await check('headline, logo and card arrive without the page scripts @390x844', () =>
+    noScripts(390, 844, { hasTouch: true, isMobile: true }));
+  await check('headline, logo and card arrive without the page scripts @1440x900', () =>
+    noScripts(1440, 900));
+  await check('reduced motion: the headline and logo do not move', async () => {
+    const { page } = await open(1440, 900, { reducedMotion: 'reduce' });
+    const got = await page.evaluate(() => {
+      const logo = [...document.querySelectorAll('header a[aria-label] > span')].find((el) => getComputedStyle(el).display !== 'none');
+      return { head: getComputedStyle(document.querySelector('#top h1 > span')).transform, logo: getComputedStyle(logo).opacity };
+    });
+    assert(got.head === 'none' || got.head === 'matrix(1, 0, 0, 1, 0, 0)', `headline at ${got.head}`);
+    assert(got.logo === '1', `nav logo at opacity ${got.logo}`);
+  });
+
   // Each piece waits out of sight, then drops in from above the stage's top
   // edge, straight down onto its slot, bounces and settles. Measured at the
   // moment it starts falling: a resize or layout pass must not put it back.
@@ -422,6 +509,24 @@ async function main() {
   await check('nothing is built on the GPU once the drop starts @1440x900', async () => {
     const { page } = await open(1440, 900);
     await warmed(page);
+  });
+  // On a slower connection the pieces' pictures (logo faces, the mug's
+  // label, the key tag) can arrive after the shapes: the drop still waits
+  // for every one, so none is uploaded mid-drop or lands blank.
+  await check('nothing is built on the GPU once the drop starts, on 4G', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    contexts.push(ctx);
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 85, downloadThroughput: 9e6 / 8, uploadThroughput: 1.5e6 / 8 });
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await settle(page, 90000);
+    const g = JSON.parse((await page.getAttribute(HOST, 'data-gpu')) || '{}');
+    assert(g.ready && g.settled, `no GPU counts reported: ${JSON.stringify(g)}`);
+    for (const k of ['programs', 'textures', 'geometries']) {
+      assert(g.settled[k] === g.ready[k], `${k}: ${g.ready[k]} when the drop started, ${g.settled[k]} after`);
+    }
   });
   // The canvas starts just under the top of the window, above the nav's lower
   // edge: while pieces fall, its top band fades to clear, so nothing appears
@@ -509,7 +614,7 @@ async function main() {
   await check('slow scene: the picture drops in, then the live pile takes over', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     contexts.push(ctx);
-    await ctx.route('**/hero/logos-v1.json', async (r) => { await new Promise((res) => setTimeout(res, 5500)); await r.continue(); });
+    await ctx.route('**/hero/logos-v2.json', async (r) => { await new Promise((res) => setTimeout(res, 5500)); await r.continue(); });
     const page = await ctx.newPage();
     await page.goto(BASE + '/');
     const a = await pileAnim(page);

@@ -447,6 +447,19 @@
     transform-origin: 50% 70%;
     animation: hero-card 0.95s linear backwards;
   }
+  /* The entrances above the fold are plain CSS, so they start with the page
+     rather than when its scripts load: the same on every visit, and never
+     stalled while the hero's scene is being built. The headline rises 24px;
+     the nav logo settles in (the mark grows on phones, the wordmark rises). */
+  .hero-rise {
+    animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+  }
+  .nav-mark-in {
+    animation: nav-mark-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .nav-word-in {
+    animation: nav-word-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
   /* Home hero: the still of the whole pile, when it stands in for the live
      scene, is revealed from the top down, as the live pieces drop in. The card
      under it is the same picture, so only the pieces appear to arrive. */
@@ -491,6 +504,13 @@
     }
     .hero-card {
       animation: hero-fade 600ms ease-out backwards !important;
+    }
+    /* No rise for the headline or logo: their delay would otherwise hold
+       them out of place for a moment before they jumped. */
+    .hero-rise,
+    .nav-mark-in,
+    .nav-word-in {
+      animation: none !important;
     }
   }
 }
@@ -550,6 +570,23 @@
   100% {
     transform: none;
     opacity: 1;
+  }
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes nav-mark-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes nav-word-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
   }
 }
 @keyframes hero-fade {
@@ -736,5 +773,73 @@ html.lenis body {
   .resume-doc {
     max-width: none !important;
     padding-top: 0 !important;
+  }
+}
+
+/* ── Dealt-card section transitions (DealtCard.tsx, DESIGN.md Motion) ──────
+   At the three chapter breaks where the ground changes (About, Practice,
+   Contact) the outgoing section holds still and the next one slides over it
+   as a card. Everything here is screen-only and sits behind
+   prefers-reduced-motion: no-preference: with reduced motion (or in print)
+   the wrappers are plain divs and the page is unchanged. Unlayered on
+   purpose, so `position: sticky` beats the `relative` utility on the same
+   element. */
+.dealt-shade {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .dealt-pin {
+    position: sticky;
+    /* Stick once the bottom meets the bottom of the screen; a section
+       shorter than the screen sticks at the top instead. Until --pin-h is
+       measured, the large fallback keeps it from sticking at all. */
+    top: min(0px, calc(100svh - var(--pin-h, 100000px)));
+  }
+  /* The section itself is the card face: rounded top corners and a soft
+     shadow cast up onto the section it covers. */
+  .dealt-face > :first-child {
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    box-shadow: 0 -16px 40px -16px rgb(16 19 18 / 0.35);
+  }
+  /* Dims whatever is above the card (the held section) as the card rises:
+     at most 28% Carbon, never enough to hide it. */
+  .dealt-shade {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 100svh;
+    background: var(--color-carbon);
+    opacity: calc(var(--shade, 0) * 0.28);
+    pointer-events: none;
+  }
+}
+/* flowTop() in DealtCard.tsx measures anchor targets with pins and tilts off. */
+.dealt-measure .dealt-pin {
+  position: relative !important;
+  top: auto !important;
+}
+.dealt-measure .dealt-face {
+  rotate: none !important;
+}
+/* The tilt is for wider screens; phones get a straight slide. It needs
+   overflow: clip on the group (page.tsx) to keep the page from scrolling
+   sideways, so browsers without it get the straight slide too. The GPU layer
+   (--wc) is only held while the card is tilting. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .dealt-face {
+    transform-origin: 50% 0;
+    rotate: calc(var(--tilt, 0) * 1deg);
+    will-change: var(--wc, auto);
+  }
+  .dealt-face > :first-child {
+    border-top-left-radius: 1.5rem;
+    border-top-right-radius: 1.5rem;
+  }
+}
+@supports not (overflow-x: clip) {
+  .dealt-face {
+    rotate: none !important;
   }
 }

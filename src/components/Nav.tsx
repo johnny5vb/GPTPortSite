@@ -74,25 +74,17 @@ export default function Nav() {
           data-cursor="home"
           aria-label="Carman Creative, home"
         >
-          <motion.span
-            initial={{ scale: 0.6, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="block h-8 w-8 md:hidden"
-          >
+          {/* Their entrances are CSS (globals.css), so they play with the
+              page rather than when its scripts arrive. */}
+          <span className="nav-mark-in block h-8 w-8 md:hidden">
             <CCMark className="h-full w-full" />
-          </motion.span>
-          <motion.span
-            initial={{ y: 8, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden md:block text-bone transition-colors duration-500"
-          >
+          </span>
+          <span className="nav-word-in hidden md:block text-bone transition-colors duration-500">
             <CCWordmark
               variant="horiz"
               className="h-5 w-auto"
             />
-          </motion.span>
+          </span>
         </a>
 
         <nav className="hidden md:flex items-center gap-1">

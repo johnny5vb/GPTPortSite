@@ -238,6 +238,10 @@ Retired from the home page in #64 (files kept, unimported): `Intro.tsx`,
   `layout.tsx`. Drives the real window scroll (so framer `useScroll` /
   IntersectionObserver keep working) and routes in-page hash links through
   `lenis.scrollTo`. Skipped entirely under `prefers-reduced-motion`.
+- **`DealtCard.tsx`** — `Pin` and `DealtCard`, the home page's dealt-card
+  section transitions (see DESIGN.md). Also exports `flowTop()`, which
+  measures a section's place in the page with pins and turns switched off;
+  `SmoothScroll` uses it for every anchor jump.
 - **`LabPage.tsx`** — `/lab` shell. Sticky tab navigator + IntersectionObserver
   for scroll-spy. Stacks `DesignSystemLab`, `StyleGuideTalksBack`,
   `CampaignFactory`, `Atelier`.
@@ -2726,9 +2730,90 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     the Seafoam, and the intro line went from 14px to 17px. The lighter
     Seafoam was ruled out by the brand rule that Seafoam is never tinted.
 
+### Later session — dealt-card section transitions
+
+52. **Dealt-card transitions.** The owner shared a reel of section
+    transitions and picked the "dealt card": the next section slides up
+    over the last as a card, tilted a little, straightening as it lands.
+    Built at the three home chapter breaks where the ground changes (About,
+    Practice, Contact) with `DealtCard.tsx` (`Pin` holds the outgoing
+    section once its bottom meets the bottom of the window; `DealtCard`
+    slides the next one over it) and the `.dealt-*` rules in `globals.css`.
+    Details in DESIGN.md (Components, Dealt-card transitions); the upward
+    shadow is a documented exception to the Flat Plate Rule. Reduced motion
+    and print get the page exactly as before (checked: same height, same
+    section positions, same pixels as live). The pins broke anchor jumps,
+    so `SmoothScroll.tsx` now measures targets with pins and turns off
+    (`flowTop()`), and also handles the nav's same-page `/#…` links, pages
+    opened with a hash, and Back/Forward; every jump lands at the section's
+    top edge, as on live. `About` gained `bg-ink` so its card face is
+    opaque (the same Chalk as before).
+    A curved-edge version (the reel's other option: the next section's top
+    edge pulled up into a hill that flattens as it lands) was built and
+    previewed on the same PR; the owner judged it took away more than it
+    added and went back to the card. It survives in the branch history
+    (commit aadd472, reverted) if it is ever wanted.
+
+### Later session — the hero loads the same way every time
+
+53. **Smooth hero loading.** The owner asked for the hero to load smoothly
+    every time. Measured first (cold and repeat visits, desktop and a
+    throttled phone, unthrottled, 4G and slow 4G, plus frame-by-frame video),
+    which found four causes, each now fixed and pinned by a browser check in
+    `tests/hero/hero.e2e.cjs`:
+    - **The headline's rise and the nav logo's arrival ran on framer-motion
+      from hydration**, so they started at a different moment each visit and
+      froze while the 3D scene was being built (on a repeat visit the
+      headline sat still for about 650ms, then jumped). Both are now plain
+      CSS (`.hero-rise`, `.nav-mark-in`, `.nav-word-in`), starting with the
+      page, never stalled; reduced motion holds them still. This also
+      removes the headline and logo from the reduced-motion hydration
+      mismatch noted under entry 25, and the logo is no longer invisible
+      without JavaScript.
+    - **On a slow connection the card dropped before its picture arrived**
+      and popped into view near the end of its bounce. `holdCardForPicture`
+      (inline, first thing in `layout.tsx`'s body) holds the card's CSS drop
+      at its start until the picture is decoded; the scene's build waits for
+      the card to be moving (`cardMoving`), since restarting the drop needs
+      the page.
+    - **The pieces' pictures were not waited for**: on 4G one could upload
+      mid-drop (a stall, and the piece landing blank). `scene.js` now counts
+      every picture (`picture()`, the mug's label) and the warm-up waits for
+      all of them.
+    - **The scene's files came in three waves** (code and data, then the
+      portrait, then the pictures) and were heavy. `fetchScene` starts them
+      all at once; the logo pictures moved out of the data file
+      (`logos-v1.json`, 652KB over the wire, removed) into WebP files
+      (`public/hero/logos/*-v1.webp`, next to `logos-v2.json`, 55KB of
+      outlines), and the portrait and mug label gained WebP copies
+      (`portrait-hero-v3.webp`, `colony-logo-v1.webp`), all re-encoded at
+      quality 88 (41 to 46 dB, indistinguishable at their size). The old,
+      unused `Hero.tsx` still names the portrait JPEG, so the JPEG stays. The still pile's
+      4 s now count from the page opening rather than from hydration, and
+      the still asks for high fetch priority.
+    On slow 4G the live scene is now ready about 2 s sooner (12.5 s here,
+    against 14.6 s), and the still about a second sooner. This machine
+    renders WebGL in software, so absolute times are slow; the orderings
+    and the absence of stalls are what the checks pin.
+    Also: the phone hero copy now sits on the shared gutter (it was 5px in
+    from every section below, on its own `px-6`); a check pins it at 360,
+    390, 430 and 599px. Tablets (600 to 959px) still center the copy in a
+    640px column, by design so far.
+
+### Later session — the tablet hero on the gutter
+
+54. **Tablet hero copy on the gutter.** At the owner's request the hero copy
+    between 600 and 959px no longer sits in a centered 640px column (it was
+    19 to 164px in from every section below); it sits on `--gutter` like
+    the phones and the desktop, so the headline, line and buttons start on
+    the nav logo's edge at every width. The stage stays centered above it.
+    The headline and line already cap their own measure, so nothing runs
+    long. The alignment check in `tests/hero/hero.e2e.cjs` now covers 600,
+    768, 834 and 959px as well.
+
 ### Later session — two hero checks
 
-52. **The hero entrance waits for the hero itself.** A page opened at
+55. **The hero entrance waits for the hero itself.** A page opened at
     `/#work` (the nav's Work link from any other page) played the entrance
     out of sight: the scene's IntersectionObserver starts drawing 120px
     before the hero scrolls in, and the same flag gated the entrance clock,
