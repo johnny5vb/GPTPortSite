@@ -316,9 +316,12 @@ async function main() {
   // The live card replaces the still card, so it must be as sharp: a phone's
   // small canvas renders at the screen's full density (a 2x desktop's larger
   // one stays at 2x, within the same pixel budget).
+  // The density is set when the canvas is laid out, before the scene reports
+  // ready, so there is no need to wait out the drop (which takes 20 s or more
+  // on a software renderer at 2x, where a frame advances it at most 50ms).
   const density = async (w, h, dpr) => {
     const { page } = await open(w, h, { deviceScaleFactor: dpr });
-    await settle(page);
+    await page.waitForSelector('#top [data-ready="1"]', { timeout: 30000, state: 'attached' });
     return page.$eval('#top [data-live-layer] canvas', (c) => c.width / c.clientWidth);
   };
   await check('phone canvas renders at full density @390x844 3x', async () => {
@@ -627,7 +630,9 @@ async function main() {
     await page.waitForTimeout(4000);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
-    await settle(page, 15000);
+    // the drop starts as the hero comes into view, so it gets the same time
+    // to settle as on a page opened at the top
+    await settle(page);
     sameAs(await rects(page), normal);
     await ctx.close();
   });

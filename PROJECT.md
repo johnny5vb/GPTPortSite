@@ -2810,3 +2810,21 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     The headline and line already cap their own measure, so nothing runs
     long. The alignment check in `tests/hero/hero.e2e.cjs` now covers 600,
     768, 834 and 959px as well.
+
+### Later session — the hero checks pass in full
+
+55. **Two hero checks that always failed, fixed.** `desktop canvas stays
+    within budget @1440x900 2x` and `loaded scrolled down` had failed for
+    several sessions, on the live site as well as locally, both by timing
+    out waiting for the scene to settle. Cause: the scene advances at most
+    50ms a frame (`scene.js`, so a slow device sees the drop in slow motion
+    rather than pieces jumping), and the machine these checks run on draws
+    WebGL in software at about 3 frames a second, so the 2-second drop
+    takes 15 to 26 seconds there. The page itself was fine: traced, the
+    scrolled-down page held its entrance until the hero came into view,
+    then played it in full. Fixes, both in `tests/hero/hero.e2e.cjs`: the
+    three density checks wait for the scene to be ready, not settled (the
+    density is set at layout, before ready, so they measure the same thing
+    without waiting out the drop); the scrolled-down check gets the
+    suite's usual 30 s to settle instead of a one-off 15 s. No site code
+    changed.
