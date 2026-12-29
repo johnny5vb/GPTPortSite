@@ -2799,3 +2799,14 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     from every section below, on its own `px-6`); a check pins it at 360,
     390, 430 and 599px. Tablets (600 to 959px) still center the copy in a
     640px column, by design so far.
+
+### Later session — the tablet hero on the gutter
+
+54. **Tablet hero copy on the gutter.** At the owner's request the hero copy
+    between 600 and 959px no longer sits in a centered 640px column (it was
+    19 to 164px in from every section below); it sits on `--gutter` like
+    the phones and the desktop, so the headline, line and buttons start on
+    the nav logo's edge at every width. The stage stays centered above it.
+    The headline and line already cap their own measure, so nothing runs
+    long. The alignment check in `tests/hero/hero.e2e.cjs` now covers 600,
+    768, 834 and 959px as well.

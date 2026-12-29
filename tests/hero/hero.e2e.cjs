@@ -369,10 +369,10 @@ async function main() {
     assert(a === 'hero-fade', `card animation ${a}`);
   });
 
-  // On phones the headline, line and buttons start on the same left edge as
-  // every section below (the site's shared gutter).
-  for (const w of [360, 390, 430, 599]) {
-    await check(`phone copy lines up with the sections below @${w}`, async () => {
+  // Below 960px (phones and tablets) the headline, line and buttons start on
+  // the same left edge as every section below (the site's shared gutter).
+  for (const w of [360, 390, 430, 599, 600, 768, 834, 959]) {
+    await check(`copy lines up with the sections below @${w}`, async () => {
       const { page } = await open(w, 844, { hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
       const got = await page.evaluate(() => {
         const r = document.createRange();
