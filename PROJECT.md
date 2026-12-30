@@ -2799,3 +2799,32 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     from every section below, on its own `px-6`); a check pins it at 360,
     390, 430 and 599px. Tablets (600 to 959px) still center the copy in a
     640px column, by design so far.
+
+### Later session — the hero checks on a machine without a GPU
+
+54. **Three browser checks failed in a GPU-less cloud container; the hero
+    was not at fault.** Each was measured before anything changed.
+    - **The entrance is counted in frames.** Its clock moves at most 50 ms
+      a frame (`scene.js`), so the pile settles after about 53 frames on any
+      screen. Software WebGL draws a frame in about 0.4 s at 1440x900 1x and
+      0.65 s at 2x, so the pile settles 21 to 35 s after the scene is ready.
+      "desktop canvas stays within budget @1440x900 2x" waited 30 s and
+      "loaded scrolled down" 15 s (the entrance waits, correctly, while the
+      hero is off screen, and plays once it is scrolled back). The checks'
+      settle wait is now 60 s (the 4G check keeps 90 s). Don't fix this by
+      lifting the 50 ms cap: real screens draw a frame in about 16 ms, and
+      the cap is what stops a slow frame from making the pieces jump.
+    - **"tap opens case study" failed once and would not fail again** in 17
+      instrumented runs (idle, every core busy, two full suites). The
+      suspect, a press timed over 600 ms, is ruled out: Playwright's
+      Chromium tap sends touch start and end together and the browser stamps
+      both on arrival, so the scene measured 0 to 4 ms even when the events
+      reached the page a second late. The tap and finger-jitter checks now
+      say why when no case study opens: whether the press hit a piece, its
+      length by the events' stamps, how far it moved, and whether the scene
+      asked for the page and it came late or never. For a finger, pointer
+      capture is no sign of a hit (browsers capture every touch); the
+      scene's grabbing cursor is.
+    - A background server in a cloud session stops after 30 minutes and a
+      full suite takes about 25, so for repeated runs start it detached
+      (`setsid nohup npx next start -p 3100 &`) and stop it by its PID.
