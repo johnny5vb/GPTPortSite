@@ -44,9 +44,11 @@ async function main() {
   // so a page left rendering never slows the checks after it.
   const contexts = [];
   const closeAll = () => Promise.all(contexts.splice(0).map((c) => c.close().catch(() => {})));
-  const open = async (w, h, opts = {}, url = '/') => {
+  // opts.init, if given, runs in the page before its own scripts
+  const open = async (w, h, { init, ...opts } = {}, url = '/') => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...opts });
     contexts.push(ctx);
+    if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
     await page.goto(BASE + url, { waitUntil: 'domcontentloaded' });
     return { ctx, page };
@@ -350,8 +352,17 @@ async function main() {
     const { page } = await open(390, 844, { javaScriptEnabled: false });
     const src = await page.$eval('[data-poster-img]', (img) => img.currentSrc || img.src);
     assert(/poster-card/.test(decodeURIComponent(src)), `first paint poster is ${src}`);
-    // the card's drop is plain CSS, so it lands without JavaScript too
-    await page.waitForTimeout(1600);
+    // the card's drop is plain CSS, so it lands without JavaScript too. It
+    // starts once the stylesheet is in, which on a busy machine can be well
+    // after DOMContentLoaded, so wait for it to end rather than a set time.
+    await page.waitForLoadState('load');
+    const drop = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img).animationName);
+    assert(drop === 'hero-card', `card animation ${drop}`);
+    // polled from here: a wait that runs inside the page can't, with scripts off
+    for (const until = Date.now() + 10000; await page.$eval('[data-poster-img]', (img) => img.getAnimations().length);) {
+      assert(Date.now() < until, 'the card was still dropping after 10 s');
+      await page.waitForTimeout(100);
+    }
     const tf = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img).transform);
     assert(tf === 'none' || tf === 'matrix(1, 0, 0, 1, 0, 0)', `card at rest is transformed: ${tf}`);
   });
@@ -828,12 +839,62 @@ async function main() {
     return pt;
   };
 
+  // What the scene saw of a tap, so a check that expects a case study to open
+  // can say why none did: whether the press hit a piece (the scene shows a
+  // grabbing cursor only then; pointer capture is no sign, since a browser
+  // captures every finger), how long it lasted and how far it moved by the
+  // events' own stamps (the scene's 600 ms and 12 px rules), and whether the
+  // scene asked for the page (the router starts a view transition for it).
+  const tapLog = () => {
+    const log = (window.__tap = { ev: [], hit: false, asked: false });
+    let id = null;
+    const rec = (e) => {
+      if (e.type === 'pointerdown' && id === null) id = e.pointerId;
+      if (e.pointerId === id) log.ev.push({ type: e.type, ts: e.timeStamp, x: e.clientX, y: e.clientY });
+    };
+    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) addEventListener(t, rec, true);
+    // bubbling, so this runs after the scene's own handler on the canvas
+    addEventListener('pointerdown', (e) => { if (e.pointerId === id) log.hit = e.target?.style?.cursor === 'grabbing'; });
+    const svt = document.startViewTransition;
+    if (svt) document.startViewTransition = function (...a) { if (id !== null) log.asked = true; return svt.apply(this, a); };
+  };
+  const CASE_STUDY = /\/work\/beacon-carelon-transformation$/;
+  const opensCaseStudy = async (page) => {
+    const t0 = Date.now();
+    try {
+      await page.waitForURL(CASE_STUDY, { timeout: 3000 });
+      return;
+    } catch {}
+    const t = await page.evaluate(() => window.__tap).catch(() => null);
+    const down = t?.ev.find((e) => e.type === 'pointerdown');
+    const up = t?.ev.find((e) => e.type === 'pointerup');
+    let why;
+    if (!down) why = 'no press reached the page';
+    else {
+      const far = Math.max(...t.ev.map((e) => Math.hypot(e.x - down.x, e.y - down.y)));
+      why = [
+        `the press ${t.hit ? 'hit' : 'missed'} a piece`,
+        up ? `it lasted ${(up.ts - down.ts).toFixed(1)} ms by its stamps (a tap is under 600)`
+          : t.ev.some((e) => e.type === 'pointercancel') ? 'it was cancelled' : 'no release reached the page',
+        `it moved ${far.toFixed(1)} px (a finger's tap is under 12)`,
+      ].join(', ');
+      if (!t.asked) why += ', and the scene did not ask for the page';
+      else {
+        // it asked: was the page only slow, or did it never come?
+        const late = await page.waitForURL(CASE_STUDY, { timeout: 10000 }).then(() => true, () => false);
+        why += late ? `, and the scene asked for the page, which arrived after ${((Date.now() - t0) / 1000).toFixed(1)} s`
+          : ', and the scene asked for the page, which never arrived';
+      }
+    }
+    throw new Error(`no case study within 3 s: ${why}`);
+  };
+
   await check('tap opens case study', async () => {
-    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+    const { page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1, init: tapLog });
     await settle(page);
     const pt = await pointOn(page, 'carelon');
     await page.touchscreen.tap(pt.x, pt.y);
-    await page.waitForURL(/\/work\/beacon-carelon-transformation$/, { timeout: 3000 });
+    await opensCaseStudy(page);
   });
 
   await check('drag does not open', async () => {
@@ -862,12 +923,12 @@ async function main() {
   };
   for (const path of [[[2, 1], [4, 1], [2, 2], [3, 0]], [[3, 2], [5, 3]]]) {
     await check(`touch tap with finger jitter opens case study ${JSON.stringify(path)}`, async () => {
-      const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      const { ctx, page } = await open(390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 1, init: tapLog });
       await settle(page);
       const pt = await pointOn(page, 'carelon');
       await page.mouse.move(5, 5);
       await touchPath(ctx, page, pt, path);
-      await page.waitForURL(/\/work\/beacon-carelon-transformation$/, { timeout: 3000 });
+      await opensCaseStudy(page);
     });
   }
 

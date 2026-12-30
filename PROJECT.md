@@ -2832,3 +2832,35 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       give 15 s and assert neither; and the density checks read the canvas
       once the scene is ready, since layout sets the density before the
       entrance starts.
+
+### Later session — the tap and first-paint checks
+
+56. **Two more hero checks that failed in a GPU-less container, and the
+    hero was not at fault in either.**
+    - **"tap opens case study" failed once and would not fail again** in 17
+      instrumented runs (idle, every core busy, two full suites). The
+      suspect, a press timed over 600 ms, is ruled out: Playwright's
+      Chromium tap sends touch start and end together and the browser stamps
+      both on arrival, so the scene measured 0 to 4 ms even when the events
+      reached the page a second late. The tap and finger-jitter checks now
+      say why when no case study opens: whether the press hit a piece, its
+      length by the events' stamps, how far it moved, and whether the scene
+      asked for the page and it came late or never. For a finger, pointer
+      capture is no sign of a hit (browsers capture every touch); the
+      scene's grabbing cursor is.
+    - **"first paint shows the portrait card alone"** read the card 1.6 s
+      after DOMContentLoaded. With scripts off that event fires before the
+      stylesheet applies, and the CSS drop starts only once it has, so on a
+      busy machine the card was still landing (reproduced by holding the
+      stylesheet back 800 ms). It now waits for the load event, checks the
+      drop is `hero-card`, and polls until the drop ends. Waits that run
+      inside the page (`waitForFunction`) never answer with scripts off.
+      A route set after `open()` changes nothing, since `open()` has already
+      loaded the page; set it on a fresh context first.
+    - Don't make the entrance faster under software rendering by lifting
+      its 50 ms-a-frame cap (entry 55): real screens draw a frame in about
+      16 ms, and the cap is what stops a slow frame from making the pieces
+      jump.
+    - A background server in a cloud session stops after 30 minutes and a
+      full suite takes about 27, so for repeated runs start it detached
+      (`setsid nohup npx next start -p 3100 &`) and stop it by its PID.
