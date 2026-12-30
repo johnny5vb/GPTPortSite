@@ -345,8 +345,17 @@ async function main() {
     const { page } = await open(390, 844, { javaScriptEnabled: false });
     const src = await page.$eval('[data-poster-img]', (img) => img.currentSrc || img.src);
     assert(/poster-card/.test(decodeURIComponent(src)), `first paint poster is ${src}`);
-    // the card's drop is plain CSS, so it lands without JavaScript too
-    await page.waitForTimeout(1600);
+    // the card's drop is plain CSS, so it lands without JavaScript too. It
+    // starts once the stylesheet is in, which on a busy machine can be well
+    // after DOMContentLoaded, so wait for it to end rather than a set time.
+    await page.waitForLoadState('load');
+    const drop = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img).animationName);
+    assert(drop === 'hero-card', `card animation ${drop}`);
+    // polled from here: a wait that runs inside the page can't, with scripts off
+    for (const until = Date.now() + 10000; await page.$eval('[data-poster-img]', (img) => img.getAnimations().length);) {
+      assert(Date.now() < until, 'the card was still dropping after 10 s');
+      await page.waitForTimeout(100);
+    }
     const tf = await page.$eval('[data-poster-img]', (img) => getComputedStyle(img).transform);
     assert(tf === 'none' || tf === 'matrix(1, 0, 0, 1, 0, 0)', `card at rest is transformed: ${tf}`);
   });

@@ -2825,6 +2825,15 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       asked for the page and it came late or never. For a finger, pointer
       capture is no sign of a hit (browsers capture every touch); the
       scene's grabbing cursor is.
+    - **"first paint shows the portrait card alone"** read the card 1.6 s
+      after DOMContentLoaded. With scripts off that event fires before the
+      stylesheet applies, and the CSS drop starts only once it has, so on a
+      busy machine the card was still landing (reproduced by holding the
+      stylesheet back 800 ms). It now waits for the load event, checks the
+      drop is `hero-card`, and polls until the drop ends. Waits that run
+      inside the page (`waitForFunction`) never answer with scripts off.
+      A route set after `open()` changes nothing, since `open()` has already
+      loaded the page; set it on a fresh context first.
     - A background server in a cloud session stops after 30 minutes and a
-      full suite takes about 25, so for repeated runs start it detached
+      full suite takes about 27, so for repeated runs start it detached
       (`setsid nohup npx next start -p 3100 &`) and stop it by its PID.
