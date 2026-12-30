@@ -2688,6 +2688,173 @@ export const PROJECTS: Project[] = [
       ],
     },
   },
+  {
+    slug: "pirate-coast",
+    num: "S07",
+    tier: "systems",
+    title: "The Pirate Coast",
+    client: "Self-initiated",
+    year: "2026",
+    category: "Scroll Film / Web",
+    tags: ["Web", "Motion", "History"],
+    blurb:
+      "A one-page scroll film about the pirates of Hampton Roads and the Outer Banks, 1700 to 1719: a museum hall, three paintings, and a continuous film through each that plays as you scroll.",
+    oneLiner: "Three pictures. One coast.",
+    brief:
+      "The pirates who worked the coast from Cape Henry to Ocracoke left little to look at: a few engravings, the court record and a channel still called Teach's Hole. The Pirate Coast tells their short run as a single scroll. It opens in a museum hall in front of a painting, flies into the canvas, and travels through three chapters of film, from Blackbeard's week of rum at Ocracoke to the fight that killed him and the hangings at Williamsburg, then pulls back out into the same hall, now in ruins.",
+    process: [
+      {
+        label: "Real pictures first",
+        body: "Every chapter rests on a period picture. Peter Monamy's harbor scene, painted in Blackbeard's lifetime, hangs in the hall; J. L. G. Ferris's Capture of the Pirate, Blackbeard anchors the fight; Howard Pyle's Marooned closes the story. Each opens full size with its label, so the original is always one tap away from the film.",
+      },
+      {
+        label: "One take per chapter",
+        body: "Each chapter is a single camera move, generated with Kling 4.0 in Higgsfield from five or six keyframes: the paintings themselves, and new frames painted after Charles Ellms's 1837 engravings and Frank Schoonover's 1922 Blackbeard. The last frame of one chapter is the first of the next, so the film never cuts.",
+      },
+      {
+        label: "The scroll sets the pace",
+        body: "Scrolling scrubs every frame, forward and back. The words come and go on the film's own timeline, the sound moves from calm to storm to night, and phones and tablets get their own layouts.",
+      },
+    ],
+    services: ["Concept & story", "Picture research", "Art direction", "Film direction", "Copy"],
+    palette: ["#0f0b08", "#c8a823", "#38473c", "#fbf8ee"],
+    display: "PIRATE COAST",
+    cover: "/work/pirate-coast/cover.jpg",
+    coverAspect: "4 / 3",
+    gallery: [],
+    externalUrl: "https://pirate-coast.netlify.app/",
+    caseStudy: {
+      overview: [
+        { label: "Project", value: "Self-initiated" },
+        { label: "Role", value: "Concept, story, direction" },
+        { label: "Year", value: "2026" },
+        { label: "Format", value: "Scroll film, one page" },
+        { label: "Tools", value: "Claude, Higgsfield, three.js" },
+      ],
+      challenge:
+        "Pirate history on this coast usually arrives as a list of dates or a costume. The story itself is short and vivid: about two years of Blackbeard, one fight in an inlet, a head on a pole, and a shoreline that went on wrecking ships for centuries. It had to be told in about a minute of film, with pictures true to the period and nothing that read as a theme park.",
+      mandate:
+        "Make a piece a reader would scroll to the end: accurate on its dates and names, built from real paintings and engravings wherever they exist, and honest about where the film paints what no one painted.",
+      context:
+        "Built on my own time in December 2026 as a studio piece. It started from uberdesigner's build kit for a scroll film of Thomas Cole's The Course of Empire, which supplies the 3D museum hall, the scroll engine and three ambient sound beds. Everything the reader follows is new: the story, the words, the picture research, every keyframe and all three chapter films.",
+      role: [
+        "Defined the idea: the coast's pirate years told in three pictures, from high tide at Ocracoke to the empty shore",
+        "Set the voice: short, plain and a little salty, with the facts underneath taken from the record",
+        "Chose the pictures: public-domain paintings and engravings with the warm, painted look of the hall",
+        "Directed the rebuild of all three chapters as continuous journeys when the first cut felt static",
+      ],
+      team: ["Self-initiated. Concept and direction by John Carman; copy, picture research, keyframes and films built with Claude and Higgsfield. The 3D hall, scroll engine and ambient sound come from uberdesigner's Course of Empire build kit"],
+      decisions: [
+        {
+          title: "Paint only what no one painted",
+          body: "Wherever a period picture exists, the film uses it: the Monamy in the hall, the Ferris in the fight, Bradford's wreck off the Banks, the Pyle on the sandbar. New frames were painted only for moments nobody recorded, like the week of rum or the gallows at Williamsburg, and each is credited to the engraving it was painted after.",
+        },
+        {
+          title: "One journey, no cuts",
+          body: "The first version drifted across a single painting per chapter, and it felt static. The final films are one continuous camera move per chapter, chained end to start, so the reader travels from the hall to the sandbar and back without a cut.",
+        },
+        {
+          title: "The original is never hidden",
+          body: "The painting card and the chapter rail open each chapter's canvas with its label, two paragraphs of history and a note that the journey is an interpretation of it. A film this free with its sources owes the reader the way back to them.",
+        },
+        {
+          title: "Salt in the voice, not in the facts",
+          body: "The words are short and a little piratey (\"Not one of 'em is watching the sea.\"), but what they say comes from the record: Maynard's count of five shot and twenty cuts, thirteen of the crew hanged at Williamsburg, Israel Hands turning King's evidence and walking free.",
+        },
+      ],
+      outcomes: [
+        "A live one-page film, about a minute long, in three chapters with sound and its own phone and tablet layouts",
+        "Every original canvas on the site is public domain and opens full size with its label",
+        "A method I can reuse: keyframes taken from period pictures, chained into continuous takes and driven by the scroll",
+      ],
+      reflection:
+        "The first version was faithful and a little static: it drifted across one painting per chapter and asked the reader to admire it. What fixed it wasn't more pictures. It was movement with a direction, each chapter a journey that starts where the last one ended and goes somewhere. The research mattered as much as the film. The strongest moments are the ones where a real picture exists, and the painted frames work because they only fill the gaps between them.",
+      work: [
+        {
+          kind: "video",
+          src: "/work/pirate-coast/pirate-coast-film-v1.mp4",
+          poster: "/work/pirate-coast/poster.jpg",
+          alt: "The Pirate Coast, a recording of the whole scroll: the museum hall, the dive into the painting, three chapters of film and the way back out",
+          caption: "The whole scroll, with the site's own sound. On the site, the reader's scroll drives every frame.",
+        },
+        {
+          kind: "full",
+          aspect: "1.778 / 1",
+          image: {
+            src: "/work/pirate-coast/ch1.jpg",
+            alt: "Chapter I: Blackbeard on the deck of his sloop at Ocracoke, under the title High tide at Ocracoke, with the painting card and the chapter rail",
+          },
+          caption:
+            "Chapter I, high tide at Ocracoke. Blackbeard's deck is a new frame painted after Schoonover's 1922 Blackbeard, and the painting card and chapter rail follow the film.",
+        },
+        {
+          kind: "full",
+          aspect: "1.718 / 1",
+          image: {
+            src: "/work/pirate-coast/keyframes-ch2.jpg",
+            alt: "Four keyframes for chapter II: a painted dawn over Ocracoke Inlet, the Ferris painting of the fight, and two frames repainted from Ellms's engravings of the duel and the head on the bowsprit",
+          },
+          caption:
+            "Chapter II's keyframes, in order: a painted dawn over Ocracoke Inlet, Ferris's fight, and two frames repainted from Ellms's 1837 engravings. The take opens on the smoke that ends chapter I and closes on the haze that opens chapter III.",
+        },
+        {
+          kind: "full",
+          aspect: "1.778 / 1",
+          image: {
+            src: "/work/pirate-coast/fight.jpg",
+            alt: "Chapter II: Blackbeard and Lieutenant Maynard fighting on deck, under the title Five shot, twenty cuts",
+          },
+          caption: "Five shot, twenty cuts: the duel on deck, with Maynard's own count over it.",
+        },
+        {
+          kind: "pair",
+          aspect: "1.778 / 1",
+          labelA: "Chapter III",
+          a: {
+            src: "/work/pirate-coast/graveyard.jpg",
+            alt: "Chapter III: William Bradford's painting of a ship wrecked in heavy surf, under the title The Graveyard of the Atlantic",
+          },
+          labelB: "The way out",
+          b: {
+            src: "/work/pirate-coast/finale.jpg",
+            alt: "The museum hall in ruins, Howard Pyle's Marooned in the frame, under the line Every pirate swears he'll die in his bed",
+          },
+          caption:
+            "Bradford's wreck stands in for the Graveyard of the Atlantic. At the end the camera pulls back out of the Pyle into the hall, now in ruins.",
+        },
+        {
+          kind: "full",
+          aspect: "1.778 / 1",
+          image: {
+            src: "/work/pirate-coast/overlay.jpg",
+            alt: "The painting overlay for chapter II: the Ferris canvas full size, its label, two paragraphs of history and a note that the film is an interpretation",
+          },
+          caption:
+            "Each chapter's original opens from the card or the rail, with its label, the history and a note that the film is an interpretation of it.",
+        },
+        {
+          kind: "full",
+          aspect: "1.6 / 1",
+          image: {
+            src: "/work/pirate-coast/phones.jpg",
+            alt: "Three phone screens of The Pirate Coast: the museum hall, a chapter of the film and the painting overlay",
+          },
+          caption: "On a phone, the hall, the film and the overlay each get a layout of their own.",
+        },
+      ],
+      credits: {
+        note: "The paintings and engravings are public domain; Schoonover's 1922 plates are public domain in the US. In the films, the engravings and Schoonover's Blackbeard are repainted in oil as new keyframes, credited here to the originals.",
+        items: [
+          { work: "Peter Monamy, Harbor Scene: An English Ship with Sails Loosened Firing a Gun, before 1749", source: "The Met", href: "https://www.metmuseum.org/art/collection/search/437103", license: "Open Access, CC0" },
+          { work: "J. L. G. Ferris, The Capture of the Pirate, Blackbeard, 1718, painted 1920", source: "Wikimedia Commons", href: "https://commons.wikimedia.org/wiki/File:Capture-of-Blackbeard.jpg", license: "Public domain" },
+          { work: "Howard Pyle, Marooned, 1909", source: "Delaware Art Museum", href: "https://emuseum.delart.org/objects/7914/marooned", license: "Public domain" },
+          { work: "William Bradford, Shipwreck off Nantucket, ca. 1860 – 61", source: "The Met", href: "https://www.metmuseum.org/art/collection/search/10209", license: "Open Access, CC0" },
+          { work: "Charles Ellms, The Pirates Own Book, 1837: Black Beard and Vane carousing; Death of Black Beard; Black Beard's head on the bowsprit; Captain Kidd hanging in chains", source: "Project Gutenberg", href: "https://www.gutenberg.org/ebooks/12216", license: "Public domain, repainted as keyframes" },
+          { work: "Frank Schoonover, cover for Ralph D. Paine, Blackbeard: Buccaneer, 1922", source: "Project Gutenberg", href: "https://www.gutenberg.org/ebooks/25472", license: "Public domain in the US, repainted as a keyframe" },
+        ],
+      },
+    },
+  },
 ];
 
 /**

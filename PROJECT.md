@@ -128,7 +128,7 @@ carry emphasis by tone, not hue (#93):** `.hl-lead` dims the setup clause
 | `/leadership` | `LeadershipPage` | Career context: experience, what John can lead, flagship case studies, leadership proof, testimonials, philosophy, résumé/contact CTAs. Neutral in tone since the copy-deck pass — it's background, not a pitch |
 | `/resume` | `ResumePage` | Print-friendly on-page résumé ("Print / Save as PDF"). No PDF committed yet — `PROFILE.resumePdf` is `null` with a TODO |
 | `/lab` | `LabPage` (renders all 4 AI systems with sticky tab nav) | AI & Creative Systems — status-labeled demos on *fictional* brands. **Unlinked since #79**: off the nav, out of the sitemap, and no longer in the footer either. The route still serves for anyone sent the link. The real AI work is the Systems shelf in Work |
-| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S06** (self-initiated, own shelf) — `pathway-dental` (moved off the leadership shelf), `premier-friends-club`, `carman-os`, `mara` (added in #88), `visual-history` (added in #89), `field-day` (added in #93). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
+| `/work/[slug]` | `ProjectDetail` (branches: flagship leadership template vs. standard client layout) | Leadership flagships — `beacon-carelon-transformation` (L01), `creative-operations-marketing-bench` (L02), `stamp-out-stigma` (L03, display label `SOS`), **`cqap` (L04, promoted off the systems shelf in #79)**; `workfront-workflow-transformation` (L05) is drafted out. Independent 01–05 — `friends-rehab`, `colony-coffee`, `special-forces-trust`, `spikes-k9-fund`, `atromitos`; `evermark` is drafted out. **`important-colorado` was removed from the array outright** (not drafted), though its 33 files remain under `public/work/important-colorado/`. **Systems S01–S07** (self-initiated, own shelf) — `pathway-dental` (moved off the leadership shelf), `premier-friends-club`, `carman-os`, `mara` (added in #88), `visual-history` (added in #89), `field-day` (added in #93), `pirate-coast` (added in #57 of the later log). **No `secondary` project exists any more** — the tier and its helper stay in the code, but `harrison-bounds` and `beacon-van` are gone |
 | `/capabilities` | `CapabilitiesDeck` | Snap-scrolling capabilities deck, **six slides since #83** (cover, hello, services, selected work, process, contact). Unlinked from the site since #79; share the URL directly |
 
 Project data is sourced from `src/lib/projects.ts` (note: **`src/lib/`**, not
@@ -2832,3 +2832,35 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       give 15 s and assert neither; and the density checks read the canvas
       once the scene is ready, since layout sets the density before the
       entrance starts.
+
+### Later session — The Pirate Coast
+
+57. **The Pirate Coast added as S07 (2026-12-30).** A self-initiated scroll
+    film about the pirates of Hampton Roads and the Outer Banks, 1700 to
+    1719, live at `pirate-coast.netlify.app` (source in the private repo
+    `johnny5vb/pirate-coast`). Systems shelf, after Field Day. Assets in
+    `public/work/pirate-coast/`: `pirate-coast-film-v1.mp4` (the whole
+    scroll recorded frame by frame at 1920×1080, 24 fps, with the site's own
+    sound mixed in; no captions, since nothing is narrated), `poster.jpg`
+    (the dive toward the painting), `cover.jpg` (the hall with the title,
+    1200×900 CSS ×2), five stills at 1440×810 CSS ×2 (`ch1`, `fight`,
+    `graveyard`, `finale`, `overlay`), `keyframes-ch2.jpg` (chapter II's four
+    painted keyframes, 2×2, 1.718) and `phones.jpg` (2400×1500, three iPhone
+    frames on the site's own ink `#0f0b08`).
+    - **Authorship, stated plainly on the page.** The 3D museum hall, the
+      scroll engine and the three ambient sound beds come from uberdesigner's
+      build kit for a Course of Empire scroll film, used as shipped. The
+      story, words, picture research, keyframes and the three chapter films
+      are new. The team line says so; keep it if the case study is edited.
+    - **Generated frames are labeled as such.** Each chapter film is one
+      Kling 4.0 take through keyframes: real paintings (Monamy, Ferris,
+      Bradford, Pyle) plus Nano Banana 3 frames painted after Ellms's 1837
+      engravings and Schoonover's 1922 Blackbeard. Captions and the Image
+      credits name the originals; nothing generated is presented as a period
+      picture.
+    - Stills come from the local build with the timeline posed at a chosen
+      moment (`window.__hero3d.pose`), the film frame decoded, the hall
+      frozen and every text fade run to its end. Mid-move film frames ghost
+      (two images blended), so pick still frames by eye: the fight still is
+      28.9 s, where the take holds.
+
