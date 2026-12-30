@@ -194,17 +194,18 @@ export default function HeroObjectsClient({ items }: { items: HeroItem[] }) {
 
   return (
     <section id="top" className="section-dark relative overflow-hidden bg-carbon">
-      {/* Below 600px the copy sits on the site's shared gutter (--gutter in
-          globals.css), like every section below it. From 960px both columns
-          sit on it, so the copy lines up with the nav logo and every section
-          below on any screen. Like the rest of the page the hero
+      {/* The copy sits on the site's shared gutter (--gutter in globals.css)
+          at every width: below 960px under the centered stage, from 960px
+          beside it, with the stage on the gutter too. So it lines up with the
+          nav logo and every section below on any screen; the headline and
+          line cap their own measure. Like the rest of the page the hero
           stops growing at 1440px: the gap (2vw), the stage (56vw) and the
           headline (4.6vw) all hold their 1440 sizes past it, so a wider
           screen shows the same composition with wider margins. */}
       <div className="grid grid-cols-1 items-center pb-9 pt-[76px] min-[960px]:grid-cols-[minmax(0,1fr)_auto] min-[960px]:gap-[min(2vw,28.8px)] min-[960px]:pb-10 min-[960px]:px-[var(--gutter)] min-[960px]:pt-24">
         <div
           data-copy
-          className="relative z-10 w-full max-w-[640px] justify-self-center px-[var(--gutter)] min-[600px]:px-10 min-[960px]:max-w-none min-[960px]:justify-self-stretch min-[960px]:px-0"
+          className="relative z-10 w-full px-[var(--gutter)] min-[960px]:px-0"
         >
           <h1 className="mb-[0.4em] max-w-[9.5em] text-balance font-display text-[clamp(38px,4.6vw,66px)] font-medium leading-[1.04] tracking-[-0.01em] text-bone">
             {/* The rise is CSS (.hero-rise), so it starts with the page. */}

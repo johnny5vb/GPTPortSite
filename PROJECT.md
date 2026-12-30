@@ -2800,20 +2800,43 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
     390, 430 and 599px. Tablets (600 to 959px) still center the copy in a
     640px column, by design so far.
 
-### Later session — the hero checks on a machine without a GPU
+### Later session — the tablet hero on the gutter
 
-54. **Three browser checks failed in a GPU-less cloud container; the hero
-    was not at fault.** Each was measured before anything changed.
-    - **The entrance is counted in frames.** Its clock moves at most 50 ms
-      a frame (`scene.js`), so the pile settles after about 53 frames on any
-      screen. Software WebGL draws a frame in about 0.4 s at 1440x900 1x and
-      0.65 s at 2x, so the pile settles 21 to 35 s after the scene is ready.
-      "desktop canvas stays within budget @1440x900 2x" waited 30 s and
-      "loaded scrolled down" 15 s (the entrance waits, correctly, while the
-      hero is off screen, and plays once it is scrolled back). The checks'
-      settle wait is now 60 s (the 4G check keeps 90 s). Don't fix this by
-      lifting the 50 ms cap: real screens draw a frame in about 16 ms, and
-      the cap is what stops a slow frame from making the pieces jump.
+54. **Tablet hero copy on the gutter.** At the owner's request the hero copy
+    between 600 and 959px no longer sits in a centered 640px column (it was
+    19 to 164px in from every section below); it sits on `--gutter` like
+    the phones and the desktop, so the headline, line and buttons start on
+    the nav logo's edge at every width. The stage stays centered above it.
+    The headline and line already cap their own measure, so nothing runs
+    long. The alignment check in `tests/hero/hero.e2e.cjs` now covers 600,
+    768, 834 and 959px as well.
+
+### Later session — two hero checks
+
+55. **The hero entrance waits for the hero itself.** A page opened at
+    `/#work` (the nav's Work link from any other page) played the entrance
+    out of sight: the scene's IntersectionObserver starts drawing 120px
+    before the hero scrolls in, and the same flag gated the entrance clock,
+    so with the hero just above the window the pieces dropped unseen and a
+    visitor scrolling up found the pile already settled. A second observer
+    with no head start now gates the clock (`scene.js`); its margin is
+    `-1px`, because with no margin Chrome reports a hero whose edge only
+    touches the window as intersecting. Drawing keeps its 120px start.
+    - **The hero checks fit a machine with no GPU.** Under software
+      rendering each frame of the 1440x900 canvas takes about 420ms (710ms
+      at 2x), and the entrance clock advances at most 50ms a frame, so the
+      2 s entrance takes 25 to 30 s of wall time (about 45 s at 2x). The
+      settle budget is 60 s now (it catches an entrance that never settles,
+      not a slow one); "loaded scrolled down" asserts the hold and that the
+      first piece falls after the hero comes into view, where it used to
+      give 15 s and assert neither; and the density checks read the canvas
+      once the scene is ready, since layout sets the density before the
+      entrance starts.
+
+### Later session — the tap and first-paint checks
+
+56. **Two more hero checks that failed in a GPU-less container, and the
+    hero was not at fault in either.**
     - **"tap opens case study" failed once and would not fail again** in 17
       instrumented runs (idle, every core busy, two full suites). The
       suspect, a press timed over 600 ms, is ruled out: Playwright's
@@ -2834,6 +2857,10 @@ session (`framer-motion`, `lenis`, `next-view-transitions` already present).
       inside the page (`waitForFunction`) never answer with scripts off.
       A route set after `open()` changes nothing, since `open()` has already
       loaded the page; set it on a fresh context first.
+    - Don't make the entrance faster under software rendering by lifting
+      its 50 ms-a-frame cap (entry 55): real screens draw a frame in about
+      16 ms, and the cap is what stops a slow frame from making the pieces
+      jump.
     - A background server in a cloud session stops after 30 minutes and a
       full suite takes about 27, so for repeated runs start it detached
       (`setsid nohup npx next start -p 3100 &`) and stop it by its PID.
